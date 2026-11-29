@@ -1378,7 +1378,7 @@ function miDetail(d) {
     else if (/^none$/i.test(os.trim())) body = `<div>NEW มีกลุ่ม <b>"${esc(ns)}"</b> แต่ OLD ไม่มี — ต้องลบออก</div>`;
     else { const sets = S._miSets || [], lo = x => String(x || '').trim().toLowerCase();
       const st = sets.find(x => lo(x.n) === lo(os)) || sets.find(x => lo(x.n).startsWith(lo(ns)) && (x.o || []).length) || null;
-      return `<div class="mdet"><div class="mdt">ชื่อหัวข้อกลุ่มตัวเลือกไม่ตรง <span class="small muted">(ชื่อที่ลูกค้าเห็นตอนกดเลือกเมนู)</span></div>
+      return `<div class="mdet"><div class="mdt">"Name" ของกลุ่มตัวเลือกไม่เหมือนกัน (OLD ≠ NEW) <span class="small muted">— ชื่อหัวข้อที่ลูกค้าเห็นตอนกดเลือกเมนู</span></div>
         <table class="mpair"><thead><tr><th>ต้องเป็น (OLD)</th><th></th><th>NEW ตอนนี้</th></tr></thead><tbody><tr><td><b>${esc(os)}</b></td><td>→</td><td>${esc(ns)}</td></tr></tbody></table>
         <div class="mact">ต้องทำ: NEW admin › Menus › Option Sets › <b>${esc(st ? st.n : os)}</b> › กด ✏️ Edit › ช่อง <b>Display Name</b> เปลี่ยนเป็น <b>"${esc(os)}"</b> › Save
         <div class="small muted">แก้ครั้งเดียว ทุกเมนูในการ์ดนี้เปลี่ยนตาม${st ? '' : ' · หา Option Set ที่มีตัวเลือกชุดนี้'} · ถ้าทีมตกลงใช้ชื่อสั้นใน NEW โดยตั้งใจ ข้ามข้อนี้ได้</div></div></div>`; }
