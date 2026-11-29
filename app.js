@@ -1376,7 +1376,12 @@ function miDetail(d) {
     const gm = os.match(/^(.*?)\s*Options?:\s*(.*)$/i);
     if (gm && /^missing$/i.test(ns.trim())) body = `<div>NEW ยังไม่มีกลุ่ม <b>"${esc(gm[1])}"</b> — ต้องเพิ่มพร้อมตัวเลือก:</div>${miChips(gm[2].split(/,\s*/).filter(Boolean), 'add')}`;
     else if (/^none$/i.test(os.trim())) body = `<div>NEW มีกลุ่ม <b>"${esc(ns)}"</b> แต่ OLD ไม่มี — ต้องลบออก</div>`;
-    else body = `<div class="mov"><span>OLD: <b>${esc(os)}</b></span><span>NEW: <b>${esc(ns)}</b></span></div>`;
+    else { const sets = S._miSets || [], lo = x => String(x || '').trim().toLowerCase();
+      const st = sets.find(x => lo(x.n) === lo(os)) || sets.find(x => lo(x.n).startsWith(lo(ns)) && (x.o || []).length) || null;
+      return `<div class="mdet"><div class="mdt">ชื่อหัวข้อกลุ่มตัวเลือกไม่ตรง <span class="small muted">(ชื่อที่ลูกค้าเห็นตอนกดเลือกเมนู)</span></div>
+        <table class="mpair"><thead><tr><th>ต้องเป็น (OLD)</th><th></th><th>NEW ตอนนี้</th></tr></thead><tbody><tr><td><b>${esc(os)}</b></td><td>→</td><td>${esc(ns)}</td></tr></tbody></table>
+        <div class="mact">ต้องทำ: NEW admin › Menus › Option Sets › <b>${esc(st ? st.n : os)}</b> › กด ✏️ Edit › ช่อง <b>Display Name</b> เปลี่ยนเป็น <b>"${esc(os)}"</b> › Save
+        <div class="small muted">แก้ครั้งเดียว ทุกเมนูในการ์ดนี้เปลี่ยนตาม${st ? '' : ' · หา Option Set ที่มีตัวเลือกชุดนี้'} · ถ้าทีมตกลงใช้ชื่อสั้นใน NEW โดยตั้งใจ ข้ามข้อนี้ได้</div></div></div>`; }
   } else body = `<div class="mov"><span>OLD: <b>${esc(o.join(', ') || '—')}</b></span><span>NEW: <b>${esc(n.join(', ') || '—')}</b></span></div>`;
   return `<div class="mdet"><div class="mdt">${esc(t[1])}</div>${body}${act && !['add', 'del', 'pair'].includes(t[2]) && t[2] !== 'group' ? `<div class="mact">ต้องทำ: ${esc(act)}</div>` : ''}</div>`;
 }
@@ -1405,7 +1410,7 @@ function menuIssuesHtml(r) {
   const gangs = {}; Object.values(share).filter(g => g.items.length > 1).forEach(g => { const k = g.items.join('\u0001'); (gangs[k] = gangs[k] || { items: g.items, cats: g.cats, ds: [] }).ds.push(g.d); });
   const gangList = Object.values(gangs).sort((a, b) => b.items.length - a.items.length);
   const own = mi.map(x => ({ x, ds: (x.d || []).filter(d => share[dsig(d)].items.length === 1) })).filter(o => o.ds.length || MI_ST[o.x.st]);
-  const sets = Array.isArray(r.summary.optionSets) ? r.summary.optionSets : [];
+  const sets = Array.isArray(r.summary.optionSets) ? r.summary.optionSets : []; S._miSets = sets;
   const setFor = ds => { const names = new Set(); ds.forEach(d => [...miList(d.n), ...miList(d.o)].forEach(x => names.add(String(x).replace(/\s*[+-]\d+(\.\d+)?$/, '').trim().toLowerCase())));
     let best = null, bs = 0; sets.forEach(st => { const hit = (st.o || []).filter(o => names.has(String(o).toLowerCase())).length; if (hit > bs) { bs = hit; best = st; } }); return bs >= 2 ? best : null; };
   const setLine = st => st ? `<div class="mset">🧩 Option Set ใน NEW: <b>${esc(st.n)}</b> · ${st.r === true ? 'บังคับเลือก (Required)' : st.r === false ? 'ไม่บังคับ' : ''}${st.i && st.i.length ? ` · ใช้กับ ${st.i.length} เมนู` : ''}<div class="small muted">แก้ที่ Menus › Option Sets › ${esc(st.n)} › Edit ครั้งเดียว ทุกเมนูที่ใช้ชุดนี้จะเปลี่ยนตาม</div></div>` : '';
