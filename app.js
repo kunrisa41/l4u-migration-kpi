@@ -1718,7 +1718,7 @@ function recHowto() {
   const tag = k => k === 'man' ? '<span class="badge b-bad">ต้องทำเอง</span>' : k === 'auto' ? '<span class="badge b-good">อัตโนมัติ</span>' : '<span class="badge">เริ่มต้น</span>';
   return `<div class="recvid"><div class="sec">🎬 วิดีโอสอนใช้ — ตั้งแต่ติดตั้งจนตรวจเสร็จ (ตัดจากรอบจริง 41 นาที เหลือ 5 นาที)</div>
     <div class="recvgrid"><div><video id="recv" controls playsinline preload="metadata" style="width:100%;border-radius:10px;background:#0f172a"></video>
-      <div class="small muted" style="margin-top:4px">ป้ายแดงในวิดีโอ = ต้องทำเอง · ป้ายเขียว = ระบบทำเอง ปล่อยไว้ได้</div></div>
+      <div class="small muted" style="margin-top:4px">🔊 มีเสียงบรรยายภาษาอังกฤษ · ป้ายแดงในวิดีโอ = ต้องทำเอง · ป้ายเขียว = ระบบทำเอง ปล่อยไว้ได้</div></div>
     <div><div class="small" style="font-weight:700;margin-bottom:4px">กดข้ามไปตอนที่ต้องการ</div>${REC_CH.map(c => `<button class="recch" data-rcs="${c[0]}"><span class="small muted">${mm(c[0])}</span> ${tag(c[2])} ${esc(c[1])}</button>`).join('')}</div></div>
     <details class="recfix"><summary>🛠️ ติดปัญหา / กดผิด — แก้ยังไง (${REC_FIX.length} เรื่อง)</summary><table class="t"><tbody>${REC_FIX.map(f => `<tr><td style="width:38%"><b>${esc(f[0])}</b></td><td>${f[1]}</td></tr>`).join('')}</tbody></table></details></div>`;
 }
