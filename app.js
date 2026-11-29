@@ -312,9 +312,9 @@ function toolsEditor() {
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['prelive', 'Pre-Live Checklist'], ['flow', 'LIVE Process Flow'],
   ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['perf', 'Team Performance'], ['audit', 'Audit Reports'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
-const KPI_TABS = [['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat']];
+const KPI_TABS = [['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
-  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
+  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hres: () => viewHealthRes(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
   S.charts.forEach(c => c.destroy()); S.charts = [];
   document.documentElement.classList.remove('noscroll');
@@ -2266,7 +2266,11 @@ async function viewHealth() {
     const b = f.querySelector('button[type=submit]'); b.disabled = true;
     const { error } = await sb.rpc('health_submit', { p_scores: sc, p_texts: tx, p_talk: !!fd.get('talk') });
     if (error) { toast('ส่งไม่ได้: ' + error.message); b.disabled = false; return; } toast('ส่งแล้ว ขอบคุณมาก 💚'); viewHealth(); };
-  if (S.me && S.me.is_manager) healthSummary();
+}
+async function viewHealthRes() {
+  $('#main').innerHTML = '<div id="hsum"><div class="card"><p class="muted">กำลังโหลด…</p></div></div>';
+  if (!(S.me && S.me.is_manager)) { $('#hsum').innerHTML = '<div class="card">เฉพาะ Manager</div>'; return; }
+  await healthSummary();
 }
 async function healthSummary() {
   const { data: h, error } = await sb.rpc('health_summary'); const box = $('#hsum'); if (!box || error || !h) return;
