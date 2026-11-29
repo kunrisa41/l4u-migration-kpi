@@ -1694,9 +1694,37 @@ function recorderCard(compact) {
       <li>ล็อกอินหลังบ้าน / เลือกร้านในหน้าต่างที่เปิดขึ้นถ้าระบบขอ</li>
       <li>โหมด <b>Final Proof</b> อัปโหลดผลเข้า <b>MIG Audit Check</b> ให้อัตโนมัติ</li>
       <li>ตรวจเสร็จ คะแนน + Compare Report (PDF) ขึ้นในแท็บ <b>Audit Reports</b> และ Log การตรวจเช็คบน Dashboard เอง ไม่ต้องอัปโหลด</li></ol>
-      <p class="small muted">ถ้าเปิด localhost:3210 ไม่ขึ้น: ดับเบิลคลิก RESTART-LFY-SERVICE.command ในโฟลเดอร์ที่แตกไว้</p></div></div>` : ''}</div>`;
+      <p class="small muted">ถ้าเปิด localhost:3210 ไม่ขึ้น: ดับเบิลคลิก RESTART-LFY-SERVICE.command ในโฟลเดอร์ที่แตกไว้</p></div></div>
+    ${recHowto()}` : ''}</div>`;
+}
+/* วิดีโอสอนใช้ Team Pack (ตัดจากรอบตรวจจริง 41 นาที เหลือ ~5 นาที) */
+const REC_VID = 'recorder/howto.mp4';
+const REC_CH = [[4, 'ติดตั้งครั้งแรก + Mac ไม่ให้เปิดไฟล์', 'info'], [37, 'เปิด LFY Recorder + เตรียมลิงก์ NEW / OLD', 'info'], [85, 'ใส่ข้อมูล → กด START', 'man'],
+  [102, 'ตรวจเมนู OLD ซ้าย | NEW ขวา', 'auto'], [136, 'เปิดเฉพาะเมนูที่ต้องแก้ (ซ้าย-ขวา)', 'auto'], [168, 'ล็อกอินหลังบ้าน OLD', 'man'], [212, 'เลือกร้าน → CONTINUE', 'man'],
+  [242, 'อ่านหลังบ้าน OLD', 'auto'], [254, 'ล็อกอินหลังบ้าน NEW', 'man'], [280, 'ตรวจหลังบ้าน NEW + Default Settings', 'auto'], [307, 'เสร็จ → ผลขึ้น Migration Tracker', 'auto']];
+const REC_FIX = [
+  ['Mac บอกเปิด BOOTSTRAP ไม่ได้ / Apple could not verify', 'System Settings › Privacy & Security › เลื่อนลง กด <b>Open Anyway</b> แล้วดับเบิลคลิกไฟล์อีกครั้ง'],
+  ['เปิด localhost:3210 ไม่ขึ้น', 'ดับเบิลคลิก <b>RESTART-LFY-SERVICE.command</b> ในโฟลเดอร์ Team Pack แล้วกดปุ่มเขียวอีกครั้ง'],
+  ['กด STOP แล้วปุ่ม START สีเทา กดไม่ได้', 'กด STOP แดงอีก 1 ครั้ง หรือรอ 15 วินาที ปุ่ม START จะกลับมา'],
+  ['กดผิด / ค้าง / อยากเริ่มใหม่', 'กดปุ่มแดง <b>STOP LFY AUDIT</b> ที่มุมหน้าต่าง แล้วกด START ใหม่ได้เลย ไม่มีอะไรเสีย'],
+  ['หลังบ้าน OLD ขึ้น You have been logged out', 'กด <b>OK</b> แล้วล็อกอินใหม่ในหน้าต่างเดิม'],
+  ['ร้านเปิดเป็นแท็บใหม่', 'ปกติ — ระบบตามไปเอง กด <b>CONTINUE OLD BACKEND AUDIT</b> ในกล่องมุมขวา'],
+  ['ไม่มีสิทธิ์เข้าหลังบ้าน OLD', 'กด <b>SKIP OLD BACKEND</b> ระบบไปต่อหลังบ้าน NEW และยังให้คะแนนเมนู'],
+  ['รายงานขึ้น NEW menu could not be checked / Now not available', 'ร้านปิดอยู่ตอนตรวจ — รันใหม่ตอนร้านเปิด (ดูเวลาเปิดในหน้าร้าน แล้วลบ 3–4 ชม. เป็นเวลาไทย)'],
+  ['Google ขอให้ล็อกอินตอนอัปโหลด', 'ล็อกอินบัญชี Local For You ที่เข้า MIG Audit Check ได้ (ครั้งแรกครั้งเดียว)'],
+  ['ระหว่างระบบทำเอง (ป้ายเขียวในวิดีโอ)', 'อย่าคลิกในหน้าต่าง Recorder / อย่าปิดหน้าต่าง / ไม่ต้องขยายจอ — ปล่อยไว้ไปทำอย่างอื่นได้']];
+function recHowto() {
+  const mm = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  const tag = k => k === 'man' ? '<span class="badge b-bad">ต้องทำเอง</span>' : k === 'auto' ? '<span class="badge b-good">อัตโนมัติ</span>' : '<span class="badge">เริ่มต้น</span>';
+  return `<div class="recvid"><div class="sec">🎬 วิดีโอสอนใช้ — ตั้งแต่ติดตั้งจนตรวจเสร็จ (ตัดจากรอบจริง 41 นาที เหลือ 5 นาที)</div>
+    <div class="recvgrid"><div><video id="recv" controls playsinline preload="metadata" style="width:100%;border-radius:10px;background:#0f172a"></video>
+      <div class="small muted" style="margin-top:4px">ป้ายแดงในวิดีโอ = ต้องทำเอง · ป้ายเขียว = ระบบทำเอง ปล่อยไว้ได้</div></div>
+    <div><div class="small" style="font-weight:700;margin-bottom:4px">กดข้ามไปตอนที่ต้องการ</div>${REC_CH.map(c => `<button class="recch" data-rcs="${c[0]}"><span class="small muted">${mm(c[0])}</span> ${tag(c[2])} ${esc(c[1])}</button>`).join('')}</div></div>
+    <details class="recfix"><summary>🛠️ ติดปัญหา / กดผิด — แก้ยังไง (${REC_FIX.length} เรื่อง)</summary><table class="t"><tbody>${REC_FIX.map(f => `<tr><td style="width:38%"><b>${esc(f[0])}</b></td><td>${f[1]}</td></tr>`).join('')}</tbody></table></details></div>`;
 }
 function bindRecorder() {
+  if ($('#recv')) { amigoUrls([REC_VID]).then(u => { const v = $('#recv'); if (v && u[REC_VID]) v.src = u[REC_VID]; });
+    document.querySelectorAll('[data-rcs]').forEach(b => b.onclick = () => { const v = $('#recv'); if (!v) return; v.currentTime = +b.dataset.rcs; v.play().catch(() => { }); }); }
   if ($('#rh')) $('#rh').onclick = () => { const f = $('#rh').textContent.includes('ซ่อน'); S.recHelp = !f; render(); };
   if ($('#rdl')) $('#rdl').onclick = async () => {
     const f = recFile(); const { data, error } = await sb.storage.from('tools').createSignedUrl(f.path, 300, { download: f.name });
