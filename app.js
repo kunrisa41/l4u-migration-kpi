@@ -166,7 +166,7 @@ function unlockModal() {
     const m = S.members.find(x => x.user_id === data.user.id);
     if (!m || !m.is_manager) { await c.auth.signOut(); $('#mok').disabled = false; return toast('บัญชีนี้ไม่ใช่ Manager', true); }
     sbMgr = c; sb = c; S.mgrOn = true; S.mgrUid = data.user.id; S.lastAct = Date.now();
-    closeModal(); S.tab = 'dash';
+    closeModal(); S.tab = 'score';
     try { await loadAll(); } catch (e) { toast(e.message || String(e), true); }
     render(); toast('ปลดล็อก Manager แล้ว');
   };
@@ -312,7 +312,7 @@ function toolsEditor() {
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['prelive', 'Pre-Live Checklist'], ['flow', 'LIVE Process Flow'],
   ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['perf', 'Team Performance'], ['audit', 'Audit Reports'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
-const KPI_TABS = [['score', '⭐ Scorecard'], ['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
+const KPI_TABS = [['score', '⭐ Scorecard'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
   perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
@@ -337,7 +337,7 @@ function render() {
     <div class="who">${S.me.via_team ? `<button class="btn s" id="actor" title="เปลี่ยนคนที่ใช้งาน">👤 ${esc(S.me.name)} ▾</button>` : `${esc(S.me.name)} · ${esc(S.me.role)}`}${isMgr() ? ' ⭐' : ''}</div>
     ${S.mgrOn ? '<button class="btn s r" id="mlock">🔒 ล็อก Manager</button>' : `${S.me.via_team ? '' : '<button class="btn s" id="chpw">🔑 เปลี่ยนรหัส</button>'}<button class="btn s" id="out">Sign out</button>`}</div>
     <nav class="tabs">${STAFF_TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}
-      ${isMgr() ? `<button data-tab="${kpiOn ? S.tab : 'dash'}" class="kpitab ${kpiOn ? 'on' : ''}">🔓 KPI (Manager)</button>` : '<button class="kpitab" id="munlock">🔒 KPI (Manager)</button>'}</nav>
+      ${isMgr() ? `<button data-tab="${kpiOn ? S.tab : 'score'}" class="kpitab ${kpiOn ? 'on' : ''}">🔓 KPI (Manager)</button>` : '<button class="kpitab" id="munlock">🔒 KPI (Manager)</button>'}</nav>
     ${kpiOn ? `<nav class="tabs sub">${KPI_TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>` : ''}<main id="main"></main>`;
   if ($('#out')) $('#out').onclick = () => { if (confirm('Sign out จาก Browser นี้? ครั้งหน้าต้องล็อกอินบัญชีทีมใหม่')) sbMain.auth.signOut(); };
   if ($('#mlock')) $('#mlock').onclick = () => lockMgr();
@@ -2184,6 +2184,14 @@ async function viewFlow() {
 
 // --- Team Performance ---
 function viewPerf() {
+  /* Team Performance = team overview + Weekly KPI + Individual KPI (per person) in one place */
+  const sub = S.perfSub || 'team';
+  if (sub === 'weekly') viewWeekly(); else if (sub === 'indiv') viewIndiv(); else viewPerfTeam();
+  const bar = `<div class="card perfsub"><div class="row" style="gap:6px">${[['team', '👥 ภาพรวมทีม'], ['weekly', '📅 Weekly KPI'], ['indiv', '👤 Individual KPI (แยกคน)']].map(([k, t]) => `<button class="btn s ${sub === k ? 'p' : ''}" data-psub="${k}">${t}</button>`).join('')}</div></div>`;
+  $('#main').insertAdjacentHTML('afterbegin', bar);
+  document.querySelectorAll('[data-psub]').forEach(b => b.onclick = () => { S.perfSub = b.dataset.psub; render(); });
+}
+function viewPerfTeam() {
   const months = [...new Set((S.acts || []).map(a => (a.kind === 'appointment' ? apptDay(a) : a.act_date).slice(0, 7)).concat([C.iso(C.today()).slice(0, 7)]))].sort().reverse();
   const mo = S.perfMonth ?? '';
   const inP = d => !mo || (d || '').startsWith(mo);
@@ -2360,7 +2368,7 @@ function scPeriods() { const t = C.today(), dow = (t.getDay() + 6) % 7; const mo
 function scLiveTarget(a, b) { /* per person: before go-live start 4 / week; from start = team week target / 2 */
   const start = C.parseD(S.settings.start) || new Date(2026, 11, 21); let tgt = 0;
   for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) { const wd = d.getDay(); if (wd === 0 || wd === 6) continue;
-    if (d < start) tgt += 4 / 5; else { const w = (S.settings.weeks || []).find(w => d >= C.parseD(w.start) && d <= C.parseD(w.end)); tgt += w ? (+w.live || 0) / 2 / Math.max(1, C.workdays(C.parseD(w.start), C.parseD(w.end), C.holidaySet(S.settings))) : 0; } }
+    if (d < start) tgt += 2 / 5; else { const w = (S.settings.weeks || []).find(w => d >= C.parseD(w.start) && d <= C.parseD(w.end)); tgt += w ? (+w.live || 0) / 2 / Math.max(1, C.workdays(C.parseD(w.start), C.parseD(w.end), C.holidaySet(S.settings))) : 0; } }
   return Math.round(tgt); }
 function scColor(v) { return v == null ? 'scx' : v >= 90 ? 'scg' : v >= 70 ? 'scy' : 'scr'; }
 function viewScore() {
@@ -2395,7 +2403,7 @@ function viewScore() {
   const star = (x, n) => `<button class="scstar${x.cust_rating >= n ? ' on' : ''}" data-scr="${x.id}" data-n="${n}" title="${n} ดาว">★</button>`;
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">⭐ Scorecard <small>คะแนนเต็ม 100 · ไม่ได้ดูแค่จำนวน LIVE แต่ดูคุณภาพและความพอใจของร้านด้วย</small></h2>
       <select id="scp" style="width:auto">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${S.scP === k ? 'selected' : ''}>${v[0]} (${fd(C.iso(v[1]))} – ${fd(C.iso(v[2]))})</option>`).join('')}</select></div>
-    <p class="small muted" style="margin:6px 0 0">🟢 90+ ดีมาก · 🟡 70–89 พอใช้ · 🔴 ต่ำกว่า 70 ต้องช่วย · เรื่องไหนยังไม่มีข้อมูล ไม่นับ และคิดจากเรื่องที่มีข้อมูล · เป้า LIVE ก่อน ${fd(S.settings.start || '2026-12-21')} = 4 ร้าน/สัปดาห์/คน</p></div>
+    <p class="small muted" style="margin:6px 0 0">🟢 90+ ดีมาก · 🟡 70–89 พอใช้ · 🔴 ต่ำกว่า 70 ต้องช่วย · เรื่องไหนยังไม่มีข้อมูล ไม่นับ และคิดจากเรื่องที่มีข้อมูล · เป้า LIVE ก่อน ${fd(S.settings.start || '2026-12-21')} = ทีม 4 ร้าน/สัปดาห์ (คนละ 2)</p></div>
     <div class="scgrid">${people.map(card).join('') || '<div class="card muted">ยังไม่มีสมาชิก</div>'}</div>
     <div class="card"><h2>⭐ ให้คะแนนจากร้าน <small>ออมโทรถามร้านหลัง LIVE แล้วกดดาว 1–5 ที่นี่ · ร้าน LIVE ใน 60 วันที่ยังไม่มีคะแนน (${wait.length})</small></h2>
       ${wait.length ? `<table class="small"><thead><tr><th>วันที่ LIVE</th><th>ร้าน</th><th>ทำโดย</th><th>คะแนนจากร้าน</th><th>ร้านพูดว่า (ถ้ามี)</th></tr></thead><tbody>${wait.map(x => `<tr><td>${fd(x.act_date)}</td><td><b>${esc(x.store_name)}</b></td><td>${esc(memberName(x.member_code))}</td><td style="white-space:nowrap">${[1, 2, 3, 4, 5].map(n => star(x, n)).join('')}</td><td><input class="scnote" data-scn="${x.id}" placeholder="เช่น ชอบ ใช้ง่าย / ปริ้นช้า"></td></tr>`).join('')}</tbody></table>` : '<p class="small muted">ไม่มีร้านรอคะแนน 🎉</p>'}
