@@ -312,9 +312,9 @@ function toolsEditor() {
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['prelive', 'Pre-Live Checklist'], ['flow', 'LIVE Process Flow'],
   ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['perf', 'Team Performance'], ['audit', 'Audit Reports'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
-const KPI_TABS = [['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
+const KPI_TABS = [['score', '⭐ Scorecard'], ['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
-  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hres: () => viewHealthRes(), fy27: () => viewFy27(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
+  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
   S.charts.forEach(c => c.destroy()); S.charts = [];
   document.documentElement.classList.remove('noscroll');
@@ -2350,6 +2350,63 @@ async function viewHealth() {
     if (error) { toast('ส่งไม่ได้: ' + error.message); b.disabled = false; return; } toast('ส่งแล้ว ขอบคุณมาก 💚'); viewHealth(); };
 }
 
+
+/* ⭐ Scorecard — one page: quantity (LIVE) + quality (Recorder first check) + customer stars + follow-up on time */
+const SC_W = { live: 40, qual: 30, cust: 20, fu: 10 };
+const SC_AREA = { TON: { k: 'backend_percent', t: 'หลังบ้าน / Default Settings' }, PHAT: { k: 'menu_percent', t: 'เมนู & เว็บไซต์' } };
+function scPeriods() { const t = C.today(), dow = (t.getDay() + 6) % 7; const mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - dow);
+  const add = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  return { tw: ['สัปดาห์นี้', mon, add(mon, 6)], lw: ['สัปดาห์ที่แล้ว', add(mon, -7), add(mon, -1)], tm: ['เดือนนี้', new Date(t.getFullYear(), t.getMonth(), 1), new Date(t.getFullYear(), t.getMonth() + 1, 0)], lm: ['เดือนที่แล้ว', new Date(t.getFullYear(), t.getMonth() - 1, 1), new Date(t.getFullYear(), t.getMonth(), 0)] }; }
+function scLiveTarget(a, b) { /* per person: before go-live start 4 / week; from start = team week target / 2 */
+  const start = C.parseD(S.settings.start) || new Date(2026, 11, 21); let tgt = 0;
+  for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) { const wd = d.getDay(); if (wd === 0 || wd === 6) continue;
+    if (d < start) tgt += 4 / 5; else { const w = (S.settings.weeks || []).find(w => d >= C.parseD(w.start) && d <= C.parseD(w.end)); tgt += w ? (+w.live || 0) / 2 / Math.max(1, C.workdays(C.parseD(w.start), C.parseD(w.end), C.holidaySet(S.settings))) : 0; } }
+  return Math.round(tgt); }
+function scColor(v) { return v == null ? 'scx' : v >= 90 ? 'scg' : v >= 70 ? 'scy' : 'scr'; }
+function viewScore() {
+  if (!isMgr()) { $('#main').innerHTML = '<div class="card">เฉพาะ Manager</div>'; return; }
+  const P = scPeriods(); S.scP = S.scP || 'tw'; const [plabel, a, b] = P[S.scP]; const inP = d => { const x = C.parseD(d); return x && x >= a && x <= b; };
+  const people = S.members.filter(m => m.active && !m.is_manager && !m.is_team);
+  /* first Recorder check per store = quality before corrections */
+  const first = {}; [...(S.runs || [])].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))).forEach(r => { const k = String(r.store_name || '').trim().toLowerCase(); if (k && !first[k]) first[k] = r; });
+  const firsts = Object.values(first).filter(r => inP(String(r.created_at).slice(0, 10)));
+  const lives = (S.acts || []).filter(a => a.kind === 'live');
+  const card = m => {
+    const code = String(m.code || '').toUpperCase(), area = SC_AREA[code];
+    const myL = lives.filter(x => x.member_code === m.code && inP(x.act_date)); const tgt = scLiveTarget(a, b);
+    const pLive = tgt ? Math.min(100, Math.round(100 * myL.length / tgt)) : null;
+    const qv = area ? firsts.map(r => r[area.k]).filter(v => v != null).map(Number) : []; const qAvg = qv.length ? qv.reduce((x, y) => x + y, 0) / qv.length : null;
+    const pQual = qAvg == null ? null : Math.min(100, Math.round(qAvg / 90 * 100));
+    const rated = myL.filter(x => x.cust_rating); const cAvg = rated.length ? rated.reduce((x, y) => x + y.cust_rating, 0) / rated.length : null;
+    const pCust = cAvg == null ? null : Math.min(100, Math.round(cAvg / 4.5 * 100));
+    const bl = (S.blockers || []).filter(x => x.employee === m.code && inP(x.fu_due) && (x.status === 'Resolved' || C.parseD(x.fu_due) < C.today()));
+    const ok = bl.filter(x => x.status === 'Resolved' && (!x.res_date || x.res_date <= x.fu_due)).length; const pFu = bl.length ? Math.round(100 * ok / bl.length) : null;
+    const parts = [['live', '🚀 LIVE ตามเป้า', pLive, `${myL.length} / ${tgt} ร้าน`], ['qual', `🔍 คุณภาพงาน${area ? ' · ' + area.t : ''}`, pQual, qAvg == null ? 'ยังไม่มีผลตรวจ Recorder ในช่วงนี้' : `เฉลี่ย ${qAvg.toFixed(1)}% จาก ${qv.length} ร้าน (ตรวจครั้งแรก · เป้า 90%)`],
+      ['cust', '⭐ ร้านพอใจ', pCust, cAvg == null ? 'ยังไม่มีคะแนนจากร้าน' : `เฉลี่ย ${cAvg.toFixed(1)} / 5 จาก ${rated.length} ร้าน (เป้า 4.5)`], ['fu', '✅ ตามปัญหาทันเวลา', pFu, bl.length ? `${ok} / ${bl.length} เรื่อง ทันกำหนด` : 'ไม่มีปัญหาที่ครบกำหนดในช่วงนี้']];
+    const have = parts.filter(p => p[2] != null); const wSum = have.reduce((x, p) => x + SC_W[p[0]], 0);
+    const total = wSum ? Math.round(have.reduce((x, p) => x + p[2] * SC_W[p[0]], 0) / wSum) : null;
+    return `<div class="card sccard"><div class="schead"><div><div class="scname">${esc(m.name)}</div><div class="small muted">${esc(m.role || '')}</div></div><div class="sctot ${scColor(total)}">${total == null ? '–' : total}<small>/100</small></div></div>
+      ${parts.map(([k, t, v, d]) => `<div class="scrow"><div class="sct">${t} <span class="small muted">· ${SC_W[k]} คะแนน</span></div><div class="scbar"><i class="${scColor(v)}" style="width:${v == null ? 0 : v}%"></i></div><div class="scv ${scColor(v)}">${v == null ? '–' : v + '%'}</div><div class="small muted scd">${esc(d)}</div></div>`).join('')}</div>`;
+  };
+  /* stars: LIVE shops (last 60 days) waiting for the customer's score — Aom calls them */
+  const since = new Date(C.today().getTime() - 60 * C.DAY);
+  const wait = lives.filter(x => !x.cust_rating && C.parseD(x.act_date) >= since).sort((x, y) => String(y.act_date).localeCompare(String(x.act_date)));
+  const done = lives.filter(x => x.cust_rating).sort((x, y) => String(y.rated_at || '').localeCompare(String(x.rated_at || ''))).slice(0, 15);
+  const star = (x, n) => `<button class="scstar${x.cust_rating >= n ? ' on' : ''}" data-scr="${x.id}" data-n="${n}" title="${n} ดาว">★</button>`;
+  $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">⭐ Scorecard <small>คะแนนเต็ม 100 · ไม่ได้ดูแค่จำนวน LIVE แต่ดูคุณภาพและความพอใจของร้านด้วย</small></h2>
+      <select id="scp" style="width:auto">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${S.scP === k ? 'selected' : ''}>${v[0]} (${fd(C.iso(v[1]))} – ${fd(C.iso(v[2]))})</option>`).join('')}</select></div>
+    <p class="small muted" style="margin:6px 0 0">🟢 90+ ดีมาก · 🟡 70–89 พอใช้ · 🔴 ต่ำกว่า 70 ต้องช่วย · เรื่องไหนยังไม่มีข้อมูล ไม่นับ และคิดจากเรื่องที่มีข้อมูล · เป้า LIVE ก่อน ${fd(S.settings.start || '2026-12-21')} = 4 ร้าน/สัปดาห์/คน</p></div>
+    <div class="scgrid">${people.map(card).join('') || '<div class="card muted">ยังไม่มีสมาชิก</div>'}</div>
+    <div class="card"><h2>⭐ ให้คะแนนจากร้าน <small>ออมโทรถามร้านหลัง LIVE แล้วกดดาว 1–5 ที่นี่ · ร้าน LIVE ใน 60 วันที่ยังไม่มีคะแนน (${wait.length})</small></h2>
+      ${wait.length ? `<table class="small"><thead><tr><th>วันที่ LIVE</th><th>ร้าน</th><th>ทำโดย</th><th>คะแนนจากร้าน</th><th>ร้านพูดว่า (ถ้ามี)</th></tr></thead><tbody>${wait.map(x => `<tr><td>${fd(x.act_date)}</td><td><b>${esc(x.store_name)}</b></td><td>${esc(memberName(x.member_code))}</td><td style="white-space:nowrap">${[1, 2, 3, 4, 5].map(n => star(x, n)).join('')}</td><td><input class="scnote" data-scn="${x.id}" placeholder="เช่น ชอบ ใช้ง่าย / ปริ้นช้า"></td></tr>`).join('')}</tbody></table>` : '<p class="small muted">ไม่มีร้านรอคะแนน 🎉</p>'}
+      ${done.length ? `<details style="margin-top:10px"><summary class="small"><b>ให้คะแนนแล้วล่าสุด (${done.length})</b></summary><table class="small"><tbody>${done.map(x => `<tr><td>${fd(x.act_date)}</td><td><b>${esc(x.store_name)}</b></td><td>${esc(memberName(x.member_code))}</td><td style="white-space:nowrap">${[1, 2, 3, 4, 5].map(n => star(x, n)).join('')}</td><td class="muted">${esc(x.cust_note || '')}</td></tr>`).join('')}</tbody></table></details>` : ''}</div>`;
+  $('#scp').onchange = e => { S.scP = e.target.value; viewScore(); };
+  document.querySelectorAll('[data-scr]').forEach(btn => btn.onclick = async () => { const id = btn.dataset.scr, n = +btn.dataset.n;
+    const note = (document.querySelector(`[data-scn="${id}"]`) || {}).value; const x = (S.acts || []).find(y => String(y.id) === id); if (!x) return;
+    const patch = { cust_rating: n, rated_at: new Date().toISOString(), rated_by: S.me.name }; if (note != null && note !== '') patch.cust_note = note;
+    const { error } = await sb.from('activities').update(patch).eq('id', x.id); if (error) return toast(error.message, true);
+    Object.assign(x, patch); toast(`บันทึก ${n} ดาว · ${x.store_name}`); viewScore(); });
+}
 /* 🎯 FY2027 goals from the management meeting — Manager only (table mgr_docs, RLS = manager) · tick what is done */
 async function viewFy27() {
   $('#main').innerHTML = '<div class="card"><p class="muted">กำลังโหลด…</p></div>';
