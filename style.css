@@ -682,3 +682,9 @@ tr.blkhi td{background:#FEF9C3 !important;box-shadow:inset 0 2px 0 #F59E0B,inset
 .scv{font-weight:800;text-align:right}.scg{color:#15803d}.scy{color:#b45309}.scr{color:#b91c1c}.scx{color:#94a3b8}
 .scstar{background:none;border:0;font-size:22px;color:#cbd5e1;cursor:pointer;padding:0 1px}.scstar.on{color:#f59e0b}.scstar:hover{color:#fbbf24}
 .scnote{min-width:180px}
+
+.hgcard{border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 12px;background:#fafafa}
+.hggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:6px}
+.hghead{margin-bottom:6px}.hgrow{display:flex;gap:8px;margin:4px 0;white-space:pre-wrap}.hgrow>span{flex:0 0 20px}
+.hghelp{background:#fff7e6;border-radius:6px;padding:4px 6px}
+#hgform select{width:100%}
