@@ -1556,7 +1556,7 @@ function annCard() {
     const done = need.filter(m => acks.some(k => k.code === m.code)), wait = need.filter(m => !acks.some(k => k.code === m.code));
     const cls = !need.length || !wait.length ? 'ann-all' : done.length ? 'ann-some' : 'ann-none';
     const mine = S.me && need.some(m => m.code === S.me.code) && !acks.some(k => k.code === S.me.code);
-    return `<div class="annrow ${cls}"><div class="annd">${fd(a.d)}${a.d === td ? ' <span class="badge b-ok">วันนี้</span>' : ''}</div><div class="annb"><b class="annt" data-annopen="1">${esc(a.t)}<span class="annmore"> ›</span></b>${a.b ? `<div class="annx">${esc(a.b)}</div>` : ''}<div class="small muted">โดย ${esc(a.by || '')}</div>
+    return `<div class="annrow ${cls}"><div class="annd">${fd(a.d)}${a.d === td ? ' <span class="badge b-ok">วันนี้</span>' : ''}</div><div class="annb"><b class="annt" data-annopen="1">${esc(a.t)}<span class="annmore"> ›</span></b>${a.b ? `<div class="annx">${esc(a.b)}</div>` : ''}${Array.isArray(a.img) && a.img.length ? `<div class="bimgs annimgs" data-annimg="${esc(JSON.stringify(a.img))}"></div>` : ''}<div class="small muted">โดย ${esc(a.by || '')}</div>
       <div class="annack small">${acks.length ? `✅ รับทราบแล้ว: ${acks.map(k => `<b>${esc(k.name)}</b> <span class="muted">(${hm(k.at)})</span>`).join(' · ')}` : '<span class="annwait">ยังไม่มีใครรับทราบ</span>'}${wait.length ? ` <span class="annwait">· รอ: ${wait.map(m => esc(m.name)).join(', ')}</span>` : ''}</div></div>
       <div class="annact"><button class="btn s" data-anncp="${a.id}" title="คัดลอกหัวข้อ + รายละเอียด">📋 คัดลอก</button>${mine ? `<button class="btn s t" data-annack="${a.id}">👍 รับทราบ</button>` : ''}${isMgr() ? `<button class="btn s" data-anned="${a.id}">แก้ไข</button><button class="btn s" data-anndel="${a.id}">ลบ</button>` : ''}</div></div>`;
   };
@@ -1630,23 +1630,41 @@ function annModal(a) {
   a = a || { d: C.iso(C.today()), t: '', b: '' };
   openModal(`<h2>${a.id ? 'แก้ไขประกาศ' : '📢 ประกาศใหม่'}</h2><label>วันที่</label><input id="and" type="date" value="${esc(a.d)}">
     <label>หัวข้อ</label><input id="ant" value="${esc(a.t)}" placeholder="เช่น Recorder V18.41 — Final Proof ซ้าย-ขวา">
-    <label>รายละเอียด (ไม่ใส่ก็ได้)</label><textarea id="anb" rows="5" placeholder="อัปเดตอะไร / ทีมต้องทำอะไร">${esc(a.b || '')}</textarea>
+    <label>รายละเอียด (ไม่ใส่ก็ได้)</label><textarea id="anb" rows="5" placeholder="อัปเดตอะไร / ทีมต้องทำอะไร · 📋 ก็อปรูปแล้วกด Cmd+V วางในช่องนี้ได้เลย">${esc(a.b || '')}</textarea>
+    <div class="bimgs" id="animgs"></div><p class="small muted" style="margin:4px 0 0">📋 วางรูปได้: ก็อปรูป / แคปหน้าจอ (Cmd+Ctrl+Shift+4) แล้วคลิกช่องรายละเอียด กด <b>Cmd+V</b> · หรือ <label style="display:inline;cursor:pointer;color:var(--accT,#2563eb);text-decoration:underline">เลือกรูปจากเครื่อง<input type="file" id="animgf" accept="image/*" multiple style="display:none"></label></p>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="anchat" checked style="width:auto"> ส่งเข้าแชทกลุ่ม Google Chat ด้วย</label>
     <div class="actions"><button class="btn" id="ancx">ยกเลิก</button><button class="btn p" id="ansv">บันทึก</button></div>`);
   $('#ancx').onclick = closeModal;
+  /* pasted / chosen images -> storage "blocker-images" (folder ann/), paths kept in the announcement */
+  const imgs = Array.isArray(a.img) ? [...a.img] : []; let upN = 0;
+  const drawImgs = async () => { const box = $('#animgs'); if (!box) return; if (!imgs.length && !upN) { box.innerHTML = ''; return; }
+    const urls = await blkImgUrls(imgs);
+    box.innerHTML = imgs.map((p, i) => `<div class="bimg"><a href="${esc(urls[p] || '#')}" target="_blank" rel="noopener"><img src="${esc(urls[p] || '')}" alt=""></a><button type="button" data-animgx="${i}" title="เอารูปนี้ออก">×</button></div>`).join('') + (upN ? `<div class="bimg up">กำลังอัปโหลด ${upN}…</div>` : '');
+    box.querySelectorAll('[data-animgx]').forEach(x => x.onclick = () => { imgs.splice(+x.dataset.animgx, 1); drawImgs(); }); };
+  const addFiles = async files => { for (const f of files) { if (!/^image\//.test(f.type)) continue; if (f.size > 10 * 1024 * 1024) { toast('รูปใหญ่เกิน 10 MB', true); continue; }
+      upN++; drawImgs(); const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'); const path = `ann/${new Date().toISOString().slice(0, 7)}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from('blocker-images').upload(path, f, { contentType: f.type }); upN--;
+      if (error) toast('อัปโหลดรูปไม่สำเร็จ: ' + error.message, true); else imgs.push(path); drawImgs(); } };
+  $('#anb').addEventListener('paste', e => { const files = [...(e.clipboardData?.items || [])].filter(it => it.kind === 'file' && /^image\//.test(it.type)).map(it => it.getAsFile()).filter(Boolean);
+    if (files.length) { e.preventDefault(); addFiles(files); toast('กำลังแนบรูป ' + files.length + ' รูป…'); } });
+  $('#animgf').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+  drawImgs();
   $('#ansv').onclick = async () => {
     const t = $('#ant').value.trim(); if (!t) return toast('ใส่หัวข้อก่อน', true);
-    const L = annList(); const rec = { id: a.id || Date.now(), d: $('#and').value || C.iso(C.today()), t, b: $('#anb').value.trim(), by: a.by || S.me.name }; if (a.blk) rec.blk = a.blk;
+    if (upN) return toast('รอรูปอัปโหลดให้เสร็จก่อนนะ', true);
+    const L = annList(); const rec = { id: a.id || Date.now(), d: $('#and').value || C.iso(C.today()), t, b: $('#anb').value.trim(), by: a.by || S.me.name }; if (a.blk) rec.blk = a.blk; if (imgs.length) rec.img = imgs;
     const i = L.findIndex(x => x.id === a.id); if (i >= 0) L[i] = rec; else L.push(rec);
     const chat = $('#anchat').checked;
     closeModal(); const ok = await save(sb.from('content').upsert({ key: 'announcements', body: JSON.stringify(L), updated_at: new Date().toISOString() }, { onConflict: 'key' }), 'บันทึกประกาศแล้ว');
     if (ok && chat) {
-      const txt = `${a.id ? '✏️ *แก้ไขประกาศ*' : '📢 *ประกาศใหม่*'} (${fd(rec.d)})\n*${rec.t}*${rec.b ? '\n' + rec.b : ''}\n— ${rec.by}\n👍 กดรับทราบที่ Dashboard: ${location.origin}/`;
+      const txt = `${a.id ? '✏️ *แก้ไขประกาศ*' : '📢 *ประกาศใหม่*'} (${fd(rec.d)})\n*${rec.t}*${rec.b ? '\n' + rec.b : ''}\n— ${rec.by}${imgs.length ? `\n📷 มีรูปประกอบ ${imgs.length} รูป — ดูที่ Dashboard` : ''}\n👍 กดรับทราบที่ Dashboard: ${location.origin}/`;
       const r = await sb.rpc('gchat_post', { p_text: txt }); toast(r.error ? 'บันทึกแล้ว แต่ส่ง Google Chat ไม่สำเร็จ: ' + r.error.message : 'บันทึกแล้ว + ส่งเข้า Google Chat แล้ว', !!r.error);
     }
   };
 }
 function bindAnn() {
+  document.querySelectorAll('[data-annimg]').forEach(async box => { let L = []; try { L = JSON.parse(box.dataset.annimg); } catch { } if (!L.length) return;
+    const urls = await blkImgUrls(L); box.innerHTML = L.map(p => urls[p] ? `<div class="bimg"><a href="${esc(urls[p])}" target="_blank" rel="noopener" title="เปิดรูปขนาดเต็ม"><img src="${esc(urls[p])}" alt=""></a></div>` : '').join(''); });
   document.querySelectorAll('[data-annopen]').forEach(t => t.onclick = () => { if (window.matchMedia('(max-width:700px)').matches) t.closest('.annrow').classList.toggle('open'); });
   document.querySelectorAll('[data-anncp]').forEach(b => b.onclick = async () => {
     const a = annList().find(x => String(x.id) === b.dataset.anncp); if (!a) return;
