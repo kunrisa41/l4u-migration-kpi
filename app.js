@@ -2375,7 +2375,7 @@ async function viewHbank() {
   const log = rows.filter(r => !S.hbF || r.member_code === S.hbF).slice(0, 300);
   main.innerHTML = `<div class="card"><h2>⏳ Hour Bank <small>ทำงานเกินเวลา ➔ เก็บเข้าธนาคารชั่วโมง ➔ ใช้เพื่อออกงานเร็วได้</small></h2>
       <div class="hbmine"><div><div class="small muted">คงเหลือของฉัน</div><div class="hbbig">${hbHM(my.b)}</div></div>
-        <div class="small muted">สะสมรวม <b>${hbHM(my.e)}</b> · ใช้ไปแล้ว <b>${hbHM(my.u)}</b>${my.p ? ` · รออนุมัติ <b>${hbHM(my.p)}</b>` : ''}</div></div></div>
+        <div class="small muted">สะสมรวม <b>${hbHM(my.e)}</b> · ใช้ไปแล้ว <b>${hbHM(my.u)}</b></div></div></div>
     <div class="hbgrid">
       <form class="card" id="hbuse"><h2>🏃 ใช้ชั่วโมง (ออกงานเร็ว)</h2>
         <label>วันที่ต้องการใช้</label><input type="date" name="d" value="${today}" required>
@@ -2383,25 +2383,19 @@ async function viewHbank() {
         <label>หมายเหตุ</label><input name="n" placeholder="เช่น ออกเร็ว 1 ชม. ไปหาหมอ">
         <button class="btn" style="width:100%;margin-top:8px" ${my.b <= 0 ? 'disabled' : ''}>− ใช้ชั่วโมง</button>
         <div class="small muted" style="margin-top:6px">${my.b <= 0 ? 'ยังไม่มีชั่วโมงคงเหลือ' : 'กดแล้วหักทันที และแจ้งเข้า Google Chat ของทีมให้อัตโนมัติ'}</div></form>
-      <form class="card" id="hbreq"><h2>➕ แจ้งทำงานเกินเวลา ${mgr ? '' : '<small>Manager อนุมัติแล้วถึงเข้า Bank</small>'}</h2>
-        <label>วันที่ทำงาน</label><input type="date" name="d" value="${today}" required>
-        <label>ทำเกินไปกี่ชั่วโมง</label>${hm('r')}
-        <label>ประเภท</label><select name="t"><option value="OT">${HB_TY.OT}</option><option value="Holiday">${HB_TY.Holiday}</option></select>
-        <label>ทำอะไร</label><input name="n" required placeholder="เช่น โทร LIVE ร้าน Aharn Thai จนถึง 20:00">
-        <button class="btn s" style="width:100%;margin-top:8px">ส่งให้ Manager อนุมัติ</button></form>
+      <div class="card"><h2>➕ ทำงานเกินเวลา?</h2>
+        <p>ส่งแชทบอก <b>ออม</b> ว่าทำเกินวันไหน กี่ชั่วโมง และทำอะไร</p>
+        <p class="small muted">ออมเป็นคนเดียวที่ใส่ชั่วโมงเข้า Bank ได้ ใส่แล้วจะขึ้นในตารางด้านล่างทันที</p></div>
     </div>
-    ${mgr ? `<div class="card"><h2>👑 Manager <small>อนุมัติคำขอ และเพิ่มชั่วโมงให้ทีม</small></h2>
-      <div class="hsec">คำขอรออนุมัติ (${pend.length})</div>
-      ${pend.length ? `<table class="small"><thead><tr><th>ชื่อ</th><th>วันที่ทำงาน</th><th>ประเภท</th><th>ชม.</th><th>ทำอะไร</th><th></th></tr></thead><tbody>${pend.map(r => `<tr><td><b>${esc(memberName(r.member_code))}</b></td><td>${fd(r.occ_date)}</td><td>${esc(HB_TY[r.etype])}</td><td><b>${hbHM(r.minutes)}</b></td><td>${esc(r.note || '')}</td>
-        <td style="white-space:nowrap"><button class="btn s" data-hbok="${r.id}">✅ อนุมัติ</button> <button class="btn s ghost" data-hbno="${r.id}">✖</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">ไม่มีคำขอค้าง</p>'}
+    ${mgr ? `<div class="card"><h2>👑 ใส่ชั่วโมงเข้า Bank <small>เฉพาะออม · ติ๊กตัวเองได้ด้วย</small></h2>
       <div class="hsec">เพิ่มชั่วโมงให้ทีม (เข้า Bank ทันที)</div>
       <form id="hbadd" class="hbadd"><div><label>วันที่ทำงาน</label><input type="date" name="d" value="${today}" required></div><div><label>ชั่วโมง</label>${hm('a')}</div>
         <div><label>ประเภท</label><select name="t"><option value="OT">${HB_TY.OT}</option><option value="Holiday">${HB_TY.Holiday}</option></select></div>
         <div style="flex:2"><label>หมายเหตุ</label><input name="n" placeholder="เช่น ประชุม Management วันเสาร์"></div>
         <div style="flex-basis:100%"><label>ให้ใคร</label><label class="hbchk"><input type="checkbox" id="hball"> <b>เลือกทั้งหมด</b></label>${people.map(m => `<label class="hbchk"><input type="checkbox" name="c" value="${esc(m.code)}"> ${esc(m.name)}</label>`).join('')}</div>
         <button class="btn">+ บันทึกชั่วโมงให้คนที่เลือก</button></form></div>` : ''}
-    <div class="card"><h2>👥 ยอดคงเหลือทีม</h2><table class="small"><thead><tr><th>ชื่อ</th><th class="num">สะสมรวม</th><th class="num">ใช้ไปแล้ว</th><th class="num">คงเหลือ</th><th class="num">รออนุมัติ</th></tr></thead>
-      <tbody>${people.map(m => { const x = bal(m.code); return `<tr${m.code === me ? ' class="hbme"' : ''}><td><b>${esc(m.name)}</b></td><td class="num">${hbHM(x.e)}</td><td class="num">${hbHM(x.u)}</td><td class="num"><b>${hbHM(x.b)}</b></td><td class="num muted">${x.p ? hbHM(x.p) : '–'}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="card"><h2>👥 ยอดคงเหลือทีม</h2><table class="small"><thead><tr><th>ชื่อ</th><th class="num">สะสมรวม</th><th class="num">ใช้ไปแล้ว</th><th class="num">คงเหลือ</th></tr></thead>
+      <tbody>${people.map(m => { const x = bal(m.code); return `<tr${m.code === me ? ' class="hbme"' : ''}><td><b>${esc(m.name)}</b></td><td class="num">${hbHM(x.e)}</td><td class="num">${hbHM(x.u)}</td><td class="num"><b>${hbHM(x.b)}</b></td></tr>`; }).join('')}</tbody></table></div>
     <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📜 ประวัติทุกรายการ <small>ลบไม่ได้ · Manager ยกเลิกได้พร้อมเหตุผล</small></h2>
       <select id="hbf" style="width:auto"><option value="">ทุกคน</option>${people.map(m => `<option value="${esc(m.code)}" ${S.hbF === m.code ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
       ${log.length ? `<div class="tw"><table class="small"><thead><tr><th>บันทึกเมื่อ</th><th>ชื่อ</th><th>รายการ</th><th>วันที่</th><th class="num">ชม.</th><th>หมายเหตุ</th><th>สถานะ</th>${mgr ? '<th></th>' : ''}</tr></thead><tbody>
@@ -2417,23 +2411,20 @@ async function viewHbank() {
     const { data: left, error: e2 } = await sb.rpc('hb_use', { p_date: fu.d.value, p_minutes: m, p_note: fu.n.value }); if (e2) return toast(e2.message, true);
     await chat(`🏦 *Hour Bank* — ${S.me.name} ใช้ ${hbHM(m)} (ออกงานเร็ว) วันที่ ${fd(fu.d.value)}${fu.n.value ? ` · ${fu.n.value}` : ''}\nคงเหลือ ${hbHM(left)}`);
     toast(`ใช้ ${hbHM(m)} แล้ว · คงเหลือ ${hbHM(left)} · แจ้งทีมใน Google Chat แล้ว`); viewHbank(); };
-  const fr = $('#hbreq'); fr.onsubmit = async e => { e.preventDefault(); const m = mins(fr, 'r'); if (m <= 0) return toast('ใส่จำนวนชั่วโมงหรือนาที', true);
-    const { error: e2 } = await sb.rpc('hb_request', { p_date: fr.d.value, p_minutes: m, p_type: fr.t.value, p_note: fr.n.value }); if (e2) return toast(e2.message, true);
-    if (!mgr) await chat(`⏳ *Hour Bank* — ${S.me.name} แจ้งทำงานเกินเวลา ${hbHM(m)} วันที่ ${fd(fr.d.value)} · ${fr.n.value}\nรอ Manager อนุมัติ`);
-    toast(mgr ? 'เพิ่มเข้า Bank แล้ว' : 'ส่งคำขอแล้ว — รอ Manager อนุมัติ'); viewHbank(); };
   document.querySelectorAll('[data-hbok],[data-hbno],[data-hbvoid]').forEach(b => b.onclick = async () => {
     const id = b.dataset.hbok || b.dataset.hbno || b.dataset.hbvoid; const st = b.dataset.hbok ? 'approved' : b.dataset.hbno ? 'rejected' : 'void';
     const r = rows.find(x => String(x.id) === id); let note = '';
     if (st !== 'approved') { note = prompt(st === 'void' ? 'เหตุผลที่ยกเลิกรายการนี้' : 'เหตุผลที่ไม่อนุมัติ (ไม่บังคับ)') ; if (note === null) return; if (st === 'void' && !note.trim()) return toast('กรุณาใส่เหตุผล', true); }
     const { error: e2 } = await sb.rpc('hb_decide', { p_id: +id, p_status: st, p_note: note }); if (e2) return toast(e2.message, true);
     if (r && st === 'approved') await chat(`✅ *Hour Bank* — อนุมัติ ${hbHM(r.minutes)} ให้ ${memberName(r.member_code)} (${fd(r.occ_date)})`);
-    toast(st === 'approved' ? 'อนุมัติแล้ว' : st === 'rejected' ? 'ไม่อนุมัติ' : 'ยกเลิกรายการแล้ว'); viewHbank(); });
+    toast('ยกเลิกรายการแล้ว'); viewHbank(); });
   const fa = $('#hbadd'); if (fa) {
     $('#hball').onchange = e => fa.querySelectorAll('input[name=c]').forEach(c => c.checked = e.target.checked);
     fa.onsubmit = async e => { e.preventDefault(); const m = mins(fa, 'a'); const codes = [...fa.querySelectorAll('input[name=c]:checked')].map(c => c.value);
       if (m <= 0) return toast('ใส่จำนวนชั่วโมงหรือนาที', true); if (!codes.length) return toast('เลือกคนอย่างน้อย 1 คน', true);
       if (!confirm(`เพิ่ม ${hbHM(m)} ให้ ${codes.map(memberName).join(', ')}?`)) return;
       const { error: e2 } = await sb.rpc('hb_add', { p_codes: codes, p_date: fa.d.value, p_minutes: m, p_type: fa.t.value, p_note: fa.n.value }); if (e2) return toast(e2.message, true);
+      await chat(`🏦 *Hour Bank* — ออมเพิ่ม ${hbHM(m)} (${fa.t.value === 'OT' ? 'OT' : 'วันหยุด'} ${fd(fa.d.value)}) ให้ ${codes.map(memberName).join(', ')}${fa.n.value ? ` · ${fa.n.value}` : ''}`);
       toast(`เพิ่มเข้า Bank แล้ว ${codes.length} คน`); viewHbank(); };
   }
 }
