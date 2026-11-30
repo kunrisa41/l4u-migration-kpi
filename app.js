@@ -1348,6 +1348,31 @@ const recheckUrl = r => { const sm = r.summary || {}; const q = new URLSearchPar
 const recheckBtn = r => `<button class="btn s t" data-recheck="${r.id}" title="เปิด LFY Recorder ด้วยร้านและลิงก์เดิม แล้วเริ่มตรวจเองใน 5 วินาที">🔁 Recheck (ลิงก์เดิม)</button>`;
 function bindRecheck() { document.querySelectorAll('[data-recheck]').forEach(b => b.onclick = e => { e.stopPropagation(); const r = (S.runs || []).find(x => String(x.id) === b.dataset.recheck); if (!r) return;
   window.open(recheckUrl(r), '_blank', 'noopener'); toast('เปิด LFY Recorder แล้ว · จะเริ่มตรวจเองใน 5 วินาที (ต้อง login NEW ตามปกติ) · ตรวจเสร็จผลใหม่จะขึ้นที่นี่เอง'); }); }
+/* backend check: say only what to change (e.g. "ปิด Confirm"), not the whole list */
+const ckVal = v => String(v == null ? '' : v).replace(/\s*\(\+\s*Check@gmail\.com\)/i, '').replace(/^\s*(default|standard)\s*:\s*/i, '').trim();
+const ckList = v => ckVal(v).split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
+function ckDiff(c) {
+  const o = ckVal(c.old), n = ckVal(c.new); if (!o && !n) return null;
+  const isNum = x => /^-?\d+(\.\d+)?$/.test(x);
+  if (isNum(o) && isNum(n)) return { kind: 'num', o, n };
+  const ol = ckList(c.old), nl = ckList(c.new);
+  if ((ol.length > 1 || nl.length > 1) && ol.length && nl.length) {
+    const lo = x => x.toLowerCase(); const off = nl.filter(x => !ol.map(lo).includes(lo(x))), on = ol.filter(x => !nl.map(lo).includes(lo(x)));
+    if (off.length || on.length) return { kind: 'list', off, on };
+  }
+  return null;
+}
+function ckAct(c) {
+  const d = ckDiff(c);
+  if (d && d.kind === 'list') return [d.off.length ? `ปิด <b>${d.off.map(esc).join(', ')}</b>` : '', d.on.length ? `เปิด <b>${d.on.map(esc).join(', ')}</b>` : ''].filter(Boolean).join(' · ');
+  if (d && d.kind === 'num') return `เปลี่ยน ${esc(d.n)} → <b>${esc(d.o)}</b>`;
+  return esc(c.action);
+}
+function ckNew(c) {
+  const d = ckDiff(c);
+  if (d && d.kind === 'list' && d.off.length) return ckList(c.new).map(x => d.off.some(y => y.toLowerCase() === x.toLowerCase()) ? `<b style="color:var(--badT,#b91c1c);text-decoration:line-through">${esc(x)}</b>` : esc(x)).join(', ');
+  return esc(c.new);
+}
 const hideCheck = c => /check@gmail/i.test(c.field || '') || /receipt logo/i.test((c.field || '') + ' ' + (c.area || ''));
 /* menu issues: grouped (same problem in many items = one card), lists as chips, Thai titles */
 const MI_T = [[/extra prefix/i, 'ต้องเติม "Extra" หน้าชื่อตัวเลือก (กลุ่มไม่บังคับ / Extra — เครื่องปริ้นไม่พิมพ์ชื่อกลุ่ม)', 'pair'], [/option missing|missing from new|option presence/i, 'ตัวเลือกที่ NEW ยังไม่มี → ต้องเพิ่ม', 'add'], [/extra option/i, 'ตัวเลือกที่ NEW มีเกิน → ต้องลบ', 'del'],
@@ -1451,7 +1476,7 @@ function backendIssuesHtml(r) {
   if (!bad.length) return '<p class="small" style="color:var(--goodT)">✅ หลังบ้านตรงทุกจุดที่ตรวจ</p>';
   const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
   return Object.entries(groups).map(([g, l]) => `<div class="sec" style="margin-top:6px">${esc(g)} (${l.length})</div><table class="small issues"><thead><tr><th></th><th>รายการ</th><th>OLD / ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
-    ${l.slice(0, 80).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${esc(c.new)}</td><td>${esc(c.action)}</td></tr>`).join('')}</tbody></table>`).join('');
+    ${l.slice(0, 80).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${ckNew(c)}</td><td>${ckAct(c)}</td></tr>`).join('')}</tbody></table>`).join('');
 }
 function viewRun() {
   const r = (S.runs || []).find(x => x.id === S.runId);
@@ -1485,7 +1510,7 @@ function recLog() {
       <td class="num">${pctB(r.menu_percent)}${r.items_need_fixing ? `<div class="small">ต้องแก้ ${r.items_need_fixing}</div>` : ''}</td><td class="num">${pctB(r.backend_percent)}${bad.length ? `<div class="small">${bad.length} จุด</div>` : ''}</td><td class="num">${pctB(r.overall_percent)}</td>
       <td>${bad.length || r.items_need_fixing ? badge('ต้องแก้', 'bad') : badge('✓ ผ่าน', 'good')}${pdfOf(r) ? ' <span title="มี PDF">📄</span>' : ''}</td><td class="small">${open ? '▲' : '▼'}</td></tr>
       ${open ? `<tr><td colspan="9" style="background:#F8FAFC">${bad.length ? Object.entries(groups).map(([g, l]) => `<div class="sec" style="margin-top:6px">${esc(g)} (${l.length})</div><table class="small issues"><thead><tr><th></th><th>รายการ</th><th>OLD / ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
-        ${l.slice(0, 80).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${esc(c.new)}</td><td>${esc(c.action)}</td></tr>`).join('')}</tbody></table>`).join('')
+        ${l.slice(0, 80).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${ckNew(c)}</td><td>${ckAct(c)}</td></tr>`).join('')}</tbody></table>`).join('')
         : '<p class="small" style="color:var(--goodT)">✅ หลังบ้านตรงทุกจุดที่ตรวจ</p>'}${menuIssuesHtml(r)}
         <div class="row" style="margin-top:6px">${runChatBtn(r)}${runLinkBtn(r)}${recheckBtn(r)}${pdfOf(r) ? `<button class="btn s p" data-dl="${pdfOf(r).id}">📄 เปิด Compare Report (PDF)</button>` : ''}<button class="btn s" data-rlpl="${esc(r.store_name)}">เปิด Pre-Live ของร้านนี้</button>${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอใน MIG Audit Check</a>` : ''}</div></td></tr>` : ''}`; };
   return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">🧪 Log การตรวจเช็ค (LFY Recorder) <small>คะแนน + สิ่งที่ต้องแก้ ส่งมาเองทุกครั้งที่ตรวจเสร็จ (PDF ส่งมาด้วยตั้งแต่ V18.29)</small></h2>
@@ -1792,7 +1817,7 @@ function viewPrelive() {
         ['หลังบ้าน (Backend)', run.backend_percent, `${bad.length} จุดต้องดู`], ['รวม (Overall)', run.overall_percent, '']].map(x => `<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1] === null || x[1] === undefined ? '–' : x[1] + '%'}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>
       ${bad.length ? `<details open style="margin-top:8px"><summary><b>รายการที่ Recorder พบว่าไม่ตรง / ต้องแก้ (${bad.length})</b> — OLD มีอะไร / NEW เป็นอะไร</summary>
         ${Object.entries(groups).map(([g, list]) => `<div class="sec">${esc(g)}</div><table class="small"><thead><tr><th></th><th>รายการ</th><th>OLD / ค่าที่ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
-          ${list.slice(0, 60).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${esc(c.new)}</td><td>${esc(c.action)}</td></tr>`).join('')}</tbody></table>`).join('')}</details>` : '<p class="small" style="color:var(--goodT)">✅ หลังบ้านตรงตามมาตรฐานทุกจุดที่ Recorder ตรวจ</p>'}${menuIssuesHtml(run) ? `<details open style="margin-top:8px"><summary><b>🍽️ เมนูที่ต้องแก้ (${(run.summary && run.summary.menuIssuesTotal) || run.items_need_fixing || 0})</b></summary>${menuIssuesHtml(run)}</details>` : ''}
+          ${list.slice(0, 60).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${ckNew(c)}</td><td>${ckAct(c)}</td></tr>`).join('')}</tbody></table>`).join('')}</details>` : '<p class="small" style="color:var(--goodT)">✅ หลังบ้านตรงตามมาตรฐานทุกจุดที่ Recorder ตรวจ</p>'}${menuIssuesHtml(run) ? `<details open style="margin-top:8px"><summary><b>🍽️ เมนูที่ต้องแก้ (${(run.summary && run.summary.menuIssuesTotal) || run.items_need_fixing || 0})</b></summary>${menuIssuesHtml(run)}</details>` : ''}
       ${ck.old_system && (ck.old_system.o6 || ck.old_system.o8 || ck.old_system.o10) ? `<p class="small" style="margin:8px 0 0">🏚️ <b>ระบบเก่า (OLD) มี:</b> ${(ck.old_system.o6 || []).map(x => `<span class="badge b-blue">${esc(x)}</span>`).join(' ')} ${(ck.old_system.o8 || []).map(x => `<span class="badge b-grey">💳 ${esc(x)}</span>`).join(' ')} ${(ck.old_system.o10 || []).map(x => `<span class="badge b-warn">🌐 ${esc(x)}${x === 'GF Web' ? ' → คุณต้น LIVE เว็บ' : ''}</span>`).join(' ')} <span class="muted">— เลือกไว้ให้ในข้อ All Services และ Payment แล้ว</span></p>` : ''}
       <p class="small muted" style="margin:6px 0 0">ข้อที่ Recorder ตรวจแล้วผ่านจะติ๊กให้อัตโนมัติ ข้อที่ไม่ผ่านจะไม่ติ๊ก — แก้ใน NEW แล้วรัน Recorder ใหม่ หรือติ๊กเองได้</p></div>`; })() : '';
   $('#main').innerHTML = `${restList()}${wordingCard()}<div class="two">
