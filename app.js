@@ -312,9 +312,9 @@ function toolsEditor() {
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['prelive', 'Pre-Live Checklist'], ['flow', 'LIVE Process Flow'],
   ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['perf', 'Team Performance'], ['audit', 'Audit Reports'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
-const KPI_TABS = [['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล']];
+const KPI_TABS = [['dash', 'KPI Dashboard'], ['weekly', 'Weekly KPI'], ['indiv', 'Individual KPI'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
-  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hres: () => viewHealthRes(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
+  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hres: () => viewHealthRes(), fy27: () => viewFy27(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
   S.charts.forEach(c => c.destroy()); S.charts = [];
   document.documentElement.classList.remove('noscroll');
@@ -2348,6 +2348,29 @@ async function viewHealth() {
     const b = f.querySelector('button[type=submit]'); b.disabled = true;
     const { error } = await sb.rpc('health_submit', { p_scores: sc, p_texts: tx, p_talk: !!fd.get('talk') });
     if (error) { toast('ส่งไม่ได้: ' + error.message); b.disabled = false; return; } toast('ส่งแล้ว ขอบคุณมาก 💚'); viewHealth(); };
+}
+
+/* 🎯 FY2027 goals from the management meeting — Manager only (table mgr_docs, RLS = manager) · tick what is done */
+async function viewFy27() {
+  $('#main').innerHTML = '<div class="card"><p class="muted">กำลังโหลด…</p></div>';
+  if (!isMgr()) { $('#main').innerHTML = '<div class="card">เฉพาะ Manager</div>'; return; }
+  const { data, error } = await sb.from('mgr_docs').select('body,updated_at').eq('key', 'fy2027').maybeSingle();
+  if (error || !data) { $('#main').innerHTML = `<div class="card">โหลดไม่ได้ ${esc(error ? error.message : '')}</div>`; return; }
+  const doc = data.body; doc.done = doc.done || {};
+  const key = (gi, bi, ri, ii) => `${gi}.${bi}.${ri}.${ii}`;
+  const cnt = (gi, bi) => { let n = 0, d = 0; doc.groups[gi].blocks[bi].rows.forEach((r, ri) => r.items.forEach((_, ii) => { n++; if (doc.done[key(gi, bi, ri, ii)]) d++; })); return [d, n]; };
+  const qcls = q => /Q1/.test(q) ? 'q1' : /Q2/.test(q) ? 'q2' : /Q3/.test(q) ? 'q3' : 'qx';
+  const html = doc.groups.map((g, gi) => `<div class="card fyg"><h2>${gi === 0 ? '🏢' : '🌏'} ${esc(g.name)}</h2>
+    ${g.blocks.map((b, bi) => { const [d, n] = cnt(gi, bi); const pc = n ? Math.round(100 * d / n) : 0;
+      return `<div class="fyb"><div class="fyh"><b>${esc(b.h)}</b><span class="fyp"><i style="width:${pc}%"></i></span><span class="small muted">${d}/${n} เสร็จ</span></div>
+      <div class="fyrows">${b.rows.map((r, ri) => `<div class="fyr"><div class="fyq ${qcls(r.q)}">${esc(r.q)}</div><div><div class="fyf">${esc(r.focus)}</div>
+        ${r.items.map((it, ii) => { const k = key(gi, bi, ri, ii), on = doc.done[k]; return `<label class="fyi${on ? ' on' : ''}"><input type="checkbox" data-fy="${k}" ${on ? 'checked' : ''}> <span>${esc(it)}</span>${on ? ` <span class="small muted">✓ ${fd(on)}</span>` : ''}</label>`; }).join('')}</div></div>`).join('')}</div></div>`; }).join('')}</div>`).join('');
+  $('#main').innerHTML = `<div class="card"><h2>🎯 ${esc(doc.title || 'เป้าหมาย FY2027')} <small>🔒 เห็นเฉพาะ Manager · ติ๊กเมื่อทำสำเร็จ · อัปเดตล่าสุด ${fd(String(data.updated_at).slice(0, 10))}</small></h2>
+    <p class="small muted" style="margin:4px 0 0">ตัวเลขจริงของ CW (LIVE ต่อวัน/สัปดาห์/เดือน) ดูที่ KPI Dashboard · Setup accuracy ดูที่ Audit Reports · ความพึงพอใจทีมดูที่ Health Check ผล</p></div>${html}`;
+  document.querySelectorAll('[data-fy]').forEach(c => c.onchange = async () => {
+    if (c.checked) doc.done[c.dataset.fy] = C.iso(C.today()); else delete doc.done[c.dataset.fy];
+    const { error: e2 } = await sb.from('mgr_docs').update({ body: doc, updated_at: new Date().toISOString() }).eq('key', 'fy2027');
+    if (e2) toast(e2.message, true); viewFy27(); });
 }
 async function viewHealthRes() {
   $('#main').innerHTML = '<div id="hsum"><div class="card"><p class="muted">กำลังโหลด…</p></div></div>';
