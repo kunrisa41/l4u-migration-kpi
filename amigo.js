@@ -490,7 +490,7 @@ export const AMIGO_GUIDES = [
 {
 "n": 8,
 "t": "ตั้ง Proxy status",
-"d": "ในวิดีโอกด Edit ทีละ record เปลี่ยน Proxy status เป็น Proxied (เมฆสีส้ม) แล้ว Save",
+"d": "กด Edit ทีละ record (ทั้ง A และ CNAME) เปลี่ยน Proxy status เป็น Proxied (เมฆสีส้ม) แล้ว Save · ต้องเป็น Proxied ทั้ง 2 record",
 "en": "Set the proxy status",
 "ed": "Edit each record, set Proxy status to Proxied, and save.",
 "img": "amigo/connect-domain/s08.jpg",

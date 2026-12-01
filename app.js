@@ -1700,7 +1700,7 @@ function annModal(a) {
     <label>หัวข้อ</label><input id="ant" value="${esc(a.t)}" placeholder="เช่น Recorder V18.41 — Final Proof ซ้าย-ขวา">
     <label>รายละเอียด (ไม่ใส่ก็ได้)</label><textarea id="anb" rows="5" placeholder="อัปเดตอะไร / ทีมต้องทำอะไร · 📋 ก็อปรูปแล้วกด Cmd+V วางในช่องนี้ได้เลย">${esc(a.b || '')}</textarea>
     <div class="bimgs" id="animgs"></div><p class="small muted" style="margin:4px 0 0">📋 วางรูปได้: ก็อปรูป / แคปหน้าจอ (Cmd+Ctrl+Shift+4) แล้วคลิกช่องรายละเอียด กด <b>Cmd+V</b> · หรือ <label style="display:inline;cursor:pointer;color:var(--accT,#2563eb);text-decoration:underline">เลือกรูปจากเครื่อง<input type="file" id="animgf" accept="image/*" multiple style="display:none"></label></p>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="anchat" style="width:auto"> ส่งเข้าแชทกลุ่ม Google Chat ด้วย <span class="small muted">(ปกติไม่ต้อง ทุกคนเห็นใน Dashboard)</span></label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="anchat" checked style="width:auto"> ส่งเข้าแชทกลุ่ม Google Chat ด้วย</label>
     <div class="actions"><button class="btn" id="ancx">ยกเลิก</button><button class="btn p" id="ansv">บันทึก</button></div>`);
   $('#ancx').onclick = closeModal;
   /* pasted / chosen images -> storage "blocker-images" (folder ann/), paths kept in the announcement */
@@ -1725,7 +1725,7 @@ function annModal(a) {
     const chat = $('#anchat').checked;
     closeModal(); const ok = await save(sb.from('content').upsert({ key: 'announcements', body: JSON.stringify(L), updated_at: new Date().toISOString() }, { onConflict: 'key' }), 'บันทึกประกาศแล้ว');
     if (ok && chat) {
-      const txt = `${a.id ? '✏️ *แก้ไขประกาศ*' : '📢 *ประกาศใหม่*'} (${fd(rec.d)})\n*${rec.t}*${rec.b ? '\n' + rec.b : ''}\n— ${rec.by}${imgs.length ? `\n📷 มีรูปประกอบ ${imgs.length} รูป — ดูที่ Dashboard` : ''}\n👍 กดรับทราบที่ Dashboard: ${location.origin}/`;
+      const txt = `${a.id ? '✏️ *แก้ไขประกาศ*' : '📢 *ประกาศใหม่*'} (${fd(rec.d)})\n*${rec.t}*${rec.b ? '\n' + rec.b : ''}\n— ${rec.by}${imgs.length ? `\n📷 มีรูปประกอบ ${imgs.length} รูป — ดูที่ Dashboard` : ''}\nดูใน Dashboard: ${location.origin}/`;
       const r = await sb.rpc('gchat_post', { p_text: txt }); toast(r.error ? 'บันทึกแล้ว แต่ส่ง Google Chat ไม่สำเร็จ: ' + r.error.message : 'บันทึกแล้ว + ส่งเข้า Google Chat แล้ว', !!r.error);
     }
   };
