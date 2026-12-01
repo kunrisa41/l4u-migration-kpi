@@ -399,6 +399,113 @@ export const AMIGO_GUIDES = [
 "at": 477
 }
 ]
+},
+{
+"id": "connect-domain",
+"title": "How to Connect Domain",
+"sub": "เชื่อมโดเมนของร้านกับเว็บไซต์ Food Amigo ผ่าน Cloudflare DNS (ตัวอย่าง: bowlandbasil.com.au)",
+"video": "amigo/connect-domain/video.mp4",
+"mins": 2,
+"sections": [
+{
+"t": "Food Amigo: ใส่โดเมน",
+"from": 1,
+"to": 3
+},
+{
+"t": "Cloudflare: เพิ่ม DNS records",
+"from": 4,
+"to": 8
+},
+{
+"t": "รอและตรวจผล",
+"from": 9,
+"to": 9
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "เปิด Website › Storefront",
+"d": "ใน Restaurant Portal เลือกร้าน แล้วไปที่ Website › Storefront",
+"en": "Open Website › Storefront",
+"ed": "In the Restaurant Portal, pick the store and open Website › Storefront.",
+"img": "amigo/connect-domain/s01.jpg",
+"at": 3
+},
+{
+"n": 2,
+"t": "เปิด Editor แล้วกด Domain",
+"d": "กด Open editor ใต้รูปเว็บ แล้วกดปุ่ม Domain มุมขวาบน",
+"en": "Open the editor, then Domain",
+"ed": "Click Open editor, then the Domain button at the top right.",
+"img": "amigo/connect-domain/s02.jpg",
+"at": 8
+},
+{
+"n": 3,
+"t": "ใส่โดเมนแล้ว Save",
+"d": "พิมพ์โดเมนของร้าน (ไม่ต้องใส่ www) แล้วกด Save ระบบจะขึ้น 2 records ที่ต้องไปใส่: A (Name @ · Value 216.150.1.1) และ CNAME (Name www · Value xxx.vercel-dns-016.com.) ขึ้น Invalid Configuration ตอนนี้เป็นปกติ",
+"en": "Type the domain and Save",
+"ed": "Type the domain without www and save. Two records appear to add at the DNS provider: an A record and a CNAME record.",
+"img": "amigo/connect-domain/s03.jpg",
+"at": 13
+},
+{
+"n": 4,
+"t": "Cloudflare › DNS › Add record",
+"d": "เปิด Cloudflare เลือกโดเมนของร้าน › DNS › Records แล้วกด + Add record",
+"en": "Cloudflare: Add record",
+"ed": "Open Cloudflare, pick the domain, go to DNS › Records and click Add record.",
+"img": "amigo/connect-domain/s04.jpg",
+"at": 18
+},
+{
+"n": 5,
+"t": "ใส่ A record",
+"d": "Type = A · Name = @ (หรือชื่อโดเมน) · IPv4 = ค่า A จาก Food Amigo (216.150.1.1) แล้วกด Save",
+"en": "Add the A record",
+"ed": "Type A, name @, IPv4 address = the A value from Food Amigo. Save.",
+"img": "amigo/connect-domain/s05.jpg",
+"at": 24
+},
+{
+"n": 6,
+"t": "ใส่ CNAME record",
+"d": "กด Add record อีกครั้ง · Type = CNAME · Name = www · Target = ค่า CNAME จาก Food Amigo (คัดลอกทั้งบรรทัด) แล้วกด Save",
+"en": "Add the CNAME record",
+"ed": "Add another record: type CNAME, name www, target = the CNAME value from Food Amigo. Save.",
+"img": "amigo/connect-domain/s06.jpg",
+"at": 32
+},
+{
+"n": 7,
+"t": "ตรวจรายการ แล้วกด Refresh",
+"d": "ใน Cloudflare ต้องเห็นทั้ง A และ CNAME กลับมาที่ Food Amigo กด Refresh ทั้ง 2 ช่อง",
+"en": "Check, then Refresh",
+"ed": "Both records now show in Cloudflare. Back in Food Amigo, click Refresh on both.",
+"img": "amigo/connect-domain/s07.jpg",
+"at": 55
+},
+{
+"n": 8,
+"t": "ตั้ง Proxy status",
+"d": "ในวิดีโอกด Edit ทีละ record เปลี่ยน Proxy status เป็น Proxied (เมฆสีส้ม) แล้ว Save",
+"en": "Set the proxy status",
+"ed": "Edit each record, set Proxy status to Proxied, and save.",
+"img": "amigo/connect-domain/s08.jpg",
+"at": 65
+},
+{
+"n": 9,
+"t": "รอ DNS แล้วตรวจอีกครั้ง",
+"d": "ถ้า Cloudflare ขึ้นว่าโดเมน pending ต้องเปลี่ยน Name Servers ที่ผู้ให้บริการโดเมนเดิมให้ชี้มาที่ Cloudflare ก่อน (เก็บ NS เดิมไว้ที่ Tools › DNS เก่าของร้าน) DNS ใช้เวลาได้ถึง 24 ชม. แล้วกลับมากด Refresh จนขึ้น Valid",
+"en": "Wait, then check again",
+"ed": "If Cloudflare says pending, change the name servers at the registrar first. DNS can take up to 24 hours; click Refresh later.",
+"img": "amigo/connect-domain/s09.jpg",
+"at": 95
+}
+]
 }
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
@@ -406,7 +513,7 @@ export const AMIGO_DOCS = [
   { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' } }
 ];
-export const AMIGO_SOON = ['Setup Table Reservation', "Setup shop's own delivery", 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone', 'How to connect domain and LIVE website'];
+export const AMIGO_SOON = ['Setup Table Reservation', "Setup shop's own delivery", 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone'];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Renders every guide (🎬 video / 📄 document) + the "coming soon" list into `el`.
