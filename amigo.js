@@ -506,6 +506,108 @@ export const AMIGO_GUIDES = [
 "at": 95
 }
 ]
+},
+{
+"id": "own-delivery",
+"title": "How to Setup Own Delivery",
+"sub": "เปิด Delivery ของร้านเอง และตั้งเขตส่ง ค่าส่ง ยอดขั้นต่ำ (ตัวอย่าง: Thai Kasinee)",
+"video": "amigo/own-delivery/video.mp4",
+"mins": 1,
+"sections": [
+{
+"t": "เปิด Delivery",
+"from": 1,
+"to": 2
+},
+{
+"t": "ตั้งเขตส่ง (Delivery zones)",
+"from": 3,
+"to": 9
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "ไปที่ Order Methods",
+"d": "ใน Restaurant Portal เลือกร้าน แล้วไปที่ Order settings › Order Methods",
+"en": "Open Order Methods",
+"ed": "In the Restaurant Portal, open Order settings › Order Methods.",
+"img": "amigo/own-delivery/s01.jpg",
+"at": 3
+},
+{
+"n": 2,
+"t": "แท็บ Delivery: เปิดใช้และตั้งเวลา",
+"d": "เปิด 3 สวิตช์: Delivery visible, Delivery, Delivery live แล้ว Save · ที่ Delivery Info ตั้ง Delivery time (เช่น 45 นาที) และเวลาสั่งได้ครั้งสุดท้ายก่อนปิดร้าน (เช่น 30 min) แล้ว Save",
+"en": "Delivery tab: switch on and set times",
+"ed": "Turn on Delivery visible, Delivery and Delivery live, then save. Set the delivery time and the last order time before closing, then save.",
+"img": "amigo/own-delivery/s02.jpg",
+"at": 7
+},
+{
+"n": 3,
+"t": "สร้างเขตส่งแรก (วงกลม)",
+"d": "เลื่อนลงไปที่ Delivery zones เปิดเขตแรก เลือก Circle แล้วตั้งชื่อ เช่น 0-3 km",
+"en": "First zone: Circle",
+"ed": "Scroll to Delivery zones, open the first zone, choose Circle and give it a name such as 0-3 km.",
+"img": "amigo/own-delivery/s03.jpg",
+"at": 12
+},
+{
+"n": 4,
+"t": "ใส่ค่าส่งและยอดขั้นต่ำ",
+"d": "ใส่ Delivery fee (เช่น AUD 5) และ Minimum order amount (เช่น AUD 50) · ถ้าต้องการกำหนดยอดสูงสุด กด Add max order amount",
+"en": "Fee and minimum order",
+"ed": "Enter the delivery fee and the minimum order amount.",
+"img": "amigo/own-delivery/s04.jpg",
+"at": 23
+},
+{
+"n": 5,
+"t": "ลากวงกลมให้ได้ระยะ แล้ว Save",
+"d": "ลากขอบวงกลมบนแผนที่ให้ได้ระยะที่ร้านส่ง (เช่น 3.1 km) แล้วกด Save · มุมขวาบนจะขึ้น Successfully saved",
+"en": "Drag the radius, then save",
+"ed": "Drag the circle on the map to the right radius, then save.",
+"img": "amigo/own-delivery/s05.jpg",
+"at": 32
+},
+{
+"n": 6,
+"t": "เพิ่มเขตที่ 2",
+"d": "กด Add new zone แล้วเลือก Polygon (วาดเอง) หรือ Zip code (ใส่รหัสไปรษณีย์)",
+"en": "Add another zone",
+"ed": "Click Add new zone and choose Polygon or Zip code.",
+"img": "amigo/own-delivery/s06.jpg",
+"at": 41.5
+},
+{
+"n": 7,
+"t": "วาดพื้นที่บนแผนที่",
+"d": "คลิกเป็นจุดๆ บนแผนที่รอบพื้นที่ที่ต้องการส่ง จนครบรูป",
+"en": "Draw the area",
+"ed": "Click points on the map around the delivery area.",
+"img": "amigo/own-delivery/s07.jpg",
+"at": 50
+},
+{
+"n": 8,
+"t": "ตั้งชื่อ ค่าส่ง ยอดขั้นต่ำ แล้ว Save",
+"d": "ใส่ชื่อเขต Delivery fee และ Minimum order amount ของเขตนี้ แล้วกด Save",
+"en": "Name, fee, minimum, save",
+"ed": "Set the zone name, delivery fee and minimum order amount, then save.",
+"img": "amigo/own-delivery/s08.jpg",
+"at": 61
+},
+{
+"n": 9,
+"t": "ตรวจแผนที่",
+"d": "ทุกเขตต้องขึ้นบนแผนที่ตามสีของเขตนั้น · ตรวจค่าส่งและยอดขั้นต่ำให้ตรงกับร้านเดิม",
+"en": "Check the map",
+"ed": "Every zone shows on the map in its colour. Check the fees match the old system.",
+"img": "amigo/own-delivery/s09.jpg",
+"at": 69
+}
+]
 }
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
@@ -513,7 +615,7 @@ export const AMIGO_DOCS = [
   { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' } }
 ];
-export const AMIGO_SOON = ['Setup Table Reservation', "Setup shop's own delivery", 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone'];
+export const AMIGO_SOON = ['Setup Table Reservation', 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone'];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Renders every guide (🎬 video / 📄 document) + the "coming soon" list into `el`.
