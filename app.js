@@ -297,16 +297,18 @@ const dnsClean = d => String(d || '').trim().toLowerCase().replace(/^https?:\/\/
 async function dnsCard() {
   const box = $('#dnsbox'); if (!box) return;
   if (!S.dns) { const { data, error } = await sb.from('dns_records').select('*').order('domain'); if (error) { box.innerHTML = ''; return; } S.dns = data || []; }
-  const q = dnsClean(S.dnsQ || ''); const L = S.dns.filter(x => !q || x.domain.includes(q) || (x.note || '').toLowerCase().includes(q) || x.ns.some(n => n.includes(q)));
+  const q = dnsClean(S.dnsQ || ''); const all = !!S.dnsAll; const L = (q || all) ? S.dns.filter(x => !q || x.domain.includes(q) || (x.note || '').toLowerCase().includes(q) || x.ns.some(n => n.includes(q))) : [];
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🌐 DNS เก่าของร้าน <small>${S.dns.length} โดเมน · เก็บ Name Servers เดิมไว้ใช้ทีหลัง</small></h2>
       <input id="dnsq" placeholder="🔎 พิมพ์ชื่อโดเมน เช่น letseatthaieatery" value="${esc(S.dnsQ || '')}" style="width:280px"><button class="btn p s" id="dnsadd">+ เพิ่มโดเมน</button></div>
-    ${L.length ? `<div class="tw"><table class="small dnst"><thead><tr><th>โดเมน</th><th>Name Servers เดิม</th><th>หมายเหตุ</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>
-      ${L.slice(0, 100).map(x => `<tr><td><b>${esc(x.domain)}</b></td><td>${x.ns.map((n, i) => `<div class="dnsns"><span class="muted">NS${i + 1}</span> <code>${esc(n)}</code></div>`).join('')}</td><td>${esc(x.note || '')}</td>
+    ${L.length ? `<div class="tw dnsscroll"><table class="small dnst"><thead><tr><th>โดเมน</th><th>Name Servers เดิม</th><th>หมายเหตุ</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>
+      ${L.slice(0, 300).map(x => `<tr><td><b>${esc(x.domain)}</b></td><td>${x.ns.map((n, i) => `<div class="dnsns"><span class="muted">NS${i + 1}</span> <code>${esc(n)}</code></div>`).join('')}</td><td>${esc(x.note || '')}</td>
         <td class="muted">${esc(memberName(x.updated_by || x.created_by) || '')}<br>${fd(String(x.updated_at).slice(0, 10))}</td>
         <td style="white-space:nowrap"><button class="btn s p" data-dnscp="${x.id}" title="คัดลอก Name Servers ทั้งหมด">📋 คัดลอก NS</button> <button class="btn s" data-dnsed="${x.id}">✏️</button></td></tr>`).join('')}</tbody></table></div>`
-      : `<p class="muted small">${S.dns.length ? 'ไม่พบโดเมนนี้ — กด + เพิ่มโดเมน เพื่อบันทึก' : 'ยังไม่มีข้อมูล — กด + เพิ่มโดเมน แล้วใส่ Name Servers จากหน้าโดเมนเดิม'}</p>`}</div>`;
+      : `<p class="muted small">${!S.dns.length ? 'ยังไม่มีข้อมูล — กด + เพิ่มโดเมน แล้ววาง Name Servers จากหน้าโดเมนเดิม' : q ? 'ไม่พบโดเมนนี้ — กด + เพิ่มโดเมน เพื่อบันทึก' : 'พิมพ์ชื่อโดเมนในช่องค้นหาเพื่อดู Name Servers'}</p>`}
+    ${S.dns.length && !q ? `<button class="btn s" id="dnsall">${all ? '▲ ซ่อนรายการ' : `▼ ดูทั้งหมด (${S.dns.length})`}</button>` : ''}</div>`;
   const inp = $('#dnsq'); inp.oninput = e => { S.dnsQ = e.target.value; const pos = e.target.selectionStart; dnsCard().then(() => { const n = $('#dnsq'); n.focus(); n.setSelectionRange(pos, pos); }); };
   $('#dnsadd').onclick = () => dnsModal(null);
+  if ($('#dnsall')) $('#dnsall').onclick = () => { S.dnsAll = !S.dnsAll; dnsCard(); };
   box.querySelectorAll('[data-dnsed]').forEach(b => b.onclick = () => dnsModal(S.dns.find(x => String(x.id) === b.dataset.dnsed)));
   box.querySelectorAll('[data-dnscp]').forEach(b => b.onclick = async () => { const x = S.dns.find(y => String(y.id) === b.dataset.dnscp); if (!x) return; const t = x.ns.join('\n');
     try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
