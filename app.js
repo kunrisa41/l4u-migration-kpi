@@ -284,11 +284,57 @@ function viewTools() {
     return s2(h); } catch (e) { return ''; } };
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">🧰 Tools <small>ลิงก์ทั้งหมดที่ทีมใช้ — เปิดจากที่นี่ที่เดียว ไม่ต้องใช้ bookmark</small></h2>
       <input id="tq" placeholder="ค้นหา เช่น Stripe, KML, Monday" value="${esc(S.toolQ || '')}" style="width:260px">${isMgr() ? '<button class="btn p s" id="tedit">✏️ จัดการลิงก์</button>' : ''}</div></div>
+    <div id="dnsbox"></div>
     ${groups.map(g => `<div class="card"><h2>${esc(g)}</h2><div class="toolgrid">${list.filter(t => (t.g || 'อื่นๆ') === g).map(t => t.u
       ? `<a class="tool" href="${esc(t.u)}" target="_blank" rel="noopener"><img src="${esc(fav(t.u, t.n))}" alt="" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?sz=64&domain='+new window.URL(this.closest('a').href).hostname"><span>${toolName(t.n)}</span></a>`
       : `<div class="tool off" title="ยังไม่มีลิงก์ — Manager ใส่ได้ที่ ✏️ จัดการลิงก์"><span>${esc(t.n)}</span><small>รอลิงก์</small></div>`).join('')}</div></div>`).join('') || '<div class="card"><p class="muted">ไม่พบลิงก์</p></div>'}`;
+  dnsCard();
   $('#tq').oninput = e => { S.toolQ = e.target.value; const pos = e.target.selectionStart; viewTools(); const n = $('#tq'); n.focus(); n.setSelectionRange(pos, pos); };
   if ($('#tedit')) $('#tedit').onclick = () => toolsEditor();
+}
+/* 🌐 Old DNS records — keep the domain's old name servers so they can be reused later */
+const dnsClean = d => String(d || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+async function dnsCard() {
+  const box = $('#dnsbox'); if (!box) return;
+  if (!S.dns) { const { data, error } = await sb.from('dns_records').select('*').order('domain'); if (error) { box.innerHTML = ''; return; } S.dns = data || []; }
+  const q = dnsClean(S.dnsQ || ''); const L = S.dns.filter(x => !q || x.domain.includes(q) || (x.note || '').toLowerCase().includes(q) || x.ns.some(n => n.includes(q)));
+  box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🌐 DNS เก่าของร้าน <small>${S.dns.length} โดเมน · เก็บ Name Servers เดิมไว้ใช้ทีหลัง</small></h2>
+      <input id="dnsq" placeholder="🔎 พิมพ์ชื่อโดเมน เช่น letseatthaieatery" value="${esc(S.dnsQ || '')}" style="width:280px"><button class="btn p s" id="dnsadd">+ เพิ่มโดเมน</button></div>
+    ${L.length ? `<div class="tw"><table class="small dnst"><thead><tr><th>โดเมน</th><th>Name Servers เดิม</th><th>หมายเหตุ</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>
+      ${L.slice(0, 100).map(x => `<tr><td><b>${esc(x.domain)}</b></td><td>${x.ns.map((n, i) => `<div class="dnsns"><span class="muted">NS${i + 1}</span> <code>${esc(n)}</code></div>`).join('')}</td><td>${esc(x.note || '')}</td>
+        <td class="muted">${esc(memberName(x.updated_by || x.created_by) || '')}<br>${fd(String(x.updated_at).slice(0, 10))}</td>
+        <td style="white-space:nowrap"><button class="btn s p" data-dnscp="${x.id}" title="คัดลอก Name Servers ทั้งหมด">📋 คัดลอก NS</button> <button class="btn s" data-dnsed="${x.id}">✏️</button></td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="muted small">${S.dns.length ? 'ไม่พบโดเมนนี้ — กด + เพิ่มโดเมน เพื่อบันทึก' : 'ยังไม่มีข้อมูล — กด + เพิ่มโดเมน แล้วใส่ Name Servers จากหน้าโดเมนเดิม'}</p>`}</div>`;
+  const inp = $('#dnsq'); inp.oninput = e => { S.dnsQ = e.target.value; const pos = e.target.selectionStart; dnsCard().then(() => { const n = $('#dnsq'); n.focus(); n.setSelectionRange(pos, pos); }); };
+  $('#dnsadd').onclick = () => dnsModal(null);
+  box.querySelectorAll('[data-dnsed]').forEach(b => b.onclick = () => dnsModal(S.dns.find(x => String(x.id) === b.dataset.dnsed)));
+  box.querySelectorAll('[data-dnscp]').forEach(b => b.onclick = async () => { const x = S.dns.find(y => String(y.id) === b.dataset.dnscp); if (!x) return; const t = x.ns.join('\n');
+    try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+    toast(`คัดลอก Name Servers ${x.ns.length} ตัวของ ${x.domain} แล้ว`); });
+}
+function dnsModal(x) {
+  const isNew = !x; x = x || { domain: dnsClean(S.dnsQ || ''), ns: [], note: '' };
+  const ns = x.ns.length ? x.ns.slice() : ['', '', '', ''];
+  openModal(`<h3>🌐 ${isNew ? 'เพิ่ม' : 'แก้'} DNS เก่า</h3>
+    <label>ชื่อโดเมน *</label><input id="dn_d" value="${esc(x.domain)}" placeholder="เช่น letseatthaieatery.com.au">
+    <label>Name Servers เดิม * <span class="small muted">วางทีละบรรทัด หรือวางทั้งก้อนจากหน้าโดเมนก็ได้ ระบบแยกให้เอง</span></label>
+    <textarea id="dn_ns" rows="5" placeholder="ns-1230.awsdns-25.org&#10;ns-970.awsdns-57.net&#10;ns-1705.awsdns-21.co.uk&#10;ns-60.awsdns-07.com">${esc(ns.filter(Boolean).join('\n'))}</textarea>
+    <div class="small muted" id="dn_pv"></div>
+    <label>หมายเหตุ</label><input id="dn_n" value="${esc(x.note || '')}" placeholder="เช่น ชื่อร้าน, ผู้ให้บริการเดิม (Crazy Domains), วันที่ย้าย">
+    <div class="actions">${!isNew ? '<button class="btn r s" id="dn_del" style="margin-right:auto">ลบ</button>' : ''}<button class="btn" id="dn_cx">ยกเลิก</button><button class="btn p" id="dn_sv">บันทึก</button></div>`);
+  const parse = () => [...new Set(($('#dn_ns').value.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi) || []).map(s => s.toLowerCase()).filter(s => /^ns|dns|\bns\d|name/i.test(s) || s.split('.').length >= 2))];
+  const pv = () => { const L = parse(); $('#dn_pv').textContent = L.length ? `จะบันทึก ${L.length} ตัว: ${L.join(' · ')}` : ''; };
+  $('#dn_ns').oninput = pv; pv();
+  $('#dn_cx').onclick = closeModal;
+  if ($('#dn_del')) $('#dn_del').onclick = async () => { if (!confirm(`ลบ DNS ของ ${x.domain}?`)) return; const { error } = await sb.from('dns_records').delete().eq('id', x.id);
+    if (error) return toast('ลบไม่ได้: ' + error.message, true); closeModal(); S.dns = null; toast('ลบแล้ว'); dnsCard(); };
+  $('#dn_sv').onclick = async () => { const d = dnsClean($('#dn_d').value); const L = parse();
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return toast('ใส่ชื่อโดเมนให้ถูก เช่น shopname.com.au', true);
+    if (!L.length) return toast('ใส่ Name Servers อย่างน้อย 1 ตัว', true);
+    const rec = { domain: d, ns: L, note: $('#dn_n').value.trim() || null, updated_by: S.me.code, updated_at: new Date().toISOString() };
+    const q = isNew ? sb.from('dns_records').insert(Object.assign(rec, { created_by: S.me.code })) : sb.from('dns_records').update(rec).eq('id', x.id);
+    const { error } = await q; if (error) return toast(/duplicate|unique/i.test(error.message) ? `มีโดเมน ${d} อยู่แล้ว — ค้นหาแล้วกด ✏️ เพื่อแก้` : 'บันทึกไม่ได้: ' + error.message, true);
+    closeModal(); S.dns = null; S.dnsQ = d; toast('บันทึก DNS แล้ว'); dnsCard(); };
 }
 function toolsEditor() {
   let rows = toolsList().map(x => Object.assign({}, x));
@@ -942,6 +988,22 @@ const dailyT = m => Object.assign({ live: 0, scratch: 0, it: 0, appt: 0 }, m.dai
 const isOff = d => { d = C.parseD(d); const w = d.getDay(); return w === 0 || w === 6 || C.holidaySet(S.settings).has(C.iso(d)); };
 const restLabel = r => r.name;
 const restList = () => `<datalist id="restlist">${S.rests.map(r => `<option value="${esc(r.name)}"></option>`).join('')}</datalist>`;
+// Store names that may be used for LIVE / Pre-Live: only stores already checked by the Recorder or booked in the Calendar
+const rkey = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function pickRests() {
+  const tag = {}; const add = (rid, name, t) => { const r = (rid && S.rests.find(x => x.rid === rid)) || S.rests.find(x => rkey(x.name) === rkey(name)); if (!r) return; (tag[r.rid] = tag[r.rid] || new Set()).add(t); };
+  (S.runs || []).forEach(x => add(x.rid, x.store_name, 'rec'));
+  (S.acts || []).filter(a => a.kind === 'appointment').forEach(a => add(a.rid, a.store_name, 'cal'));
+  const seen = new Set();
+  return Object.keys(tag).map(rid => S.rests.find(r => r.rid === rid)).filter(r => r && !seen.has(rkey(r.name)) && seen.add(rkey(r.name)))
+    .map(r => ({ r, rec: tag[r.rid].has('rec'), cal: tag[r.rid].has('cal') })).sort((a, b) => a.r.name.localeCompare(b.r.name));
+}
+function storePick(id, cur) {
+  const L = pickRests(); const cr = cur ? findRest(cur) : null;
+  if (cur && !L.some(x => x.r === cr || rkey(x.r.name) === rkey(cur))) L.unshift({ r: cr || { name: cur }, rec: false, cal: false, old: true });
+  return `<select id="${id}" class="storepick"><option value="">— เลือกร้าน —</option>${L.map(x => `<option value="${esc(x.r.name)}" ${cur && rkey(x.r.name) === rkey(cur) ? 'selected' : ''}>${esc(x.r.name)}${x.cal ? ' · 📅 Calendar' : ''}${x.rec ? ' · 🧪 Recorder' : ''}</option>`).join('')}</select>
+    <div class="small muted" style="margin-top:3px">เลือกได้เฉพาะร้านที่มีนัดใน Calendar หรือตรวจด้วย Recorder แล้ว${L.length ? '' : ' — ยังไม่มีร้าน ให้ลงนัดก่อน'}</div>`;
+}
 function findRest(v) {
   v = (v || '').trim(); if (!v) return null; const lv = v.toLowerCase();
   return S.rests.find(r => (r.name || '').trim().toLowerCase() === lv) || S.rests.find(r => r.rid.toLowerCase() === lv) || null;
@@ -1020,7 +1082,7 @@ function activityModal(kind, a, pre) {
   openModal(`<h3>${title}</h3>${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${restList()}
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
-    <div style="grid-column:span 2"><label>ชื่อร้าน *</label><input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)"></div>
+    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name)}</div>
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
       <div><label>= เวลาไทย</label><div id="a_th" class="thai">–</div></div>
@@ -1097,7 +1159,7 @@ function activityModal(kind, a, pre) {
   $('#sv').onclick = async () => {
     const name = $('#a_r').value.trim();
     const rec = { kind, member_code: $('#a_m').value, store_name: name, notes: $('#a_n').value.trim() || null, checklist: Object.assign({}, chk) };
-    if (!name) return toast('กรุณาใส่ชื่อร้าน', true);
+    if (!name) return toast(isAp ? 'กรุณาใส่ชื่อร้าน' : 'กรุณาเลือกร้านจากรายการ', true);
     if (isAp) {
       const v = $('#a_at').value; if (!v) return toast('กรุณาใส่วันเวลานัด', true);
       rec.checklist.tz = $('#a_tz').value; S.lastTz = rec.checklist.tz; rec.appt_at = zonedToUtc(v, rec.checklist.tz).toISOString(); rec.contact = $('#a_c').value.trim() || null; if ($('#a_wl')) rec.checklist.weblink = $('#a_wl').value.trim() || undefined; rec.act_date = a.act_date;
@@ -1638,7 +1700,7 @@ function annModal(a) {
     <label>หัวข้อ</label><input id="ant" value="${esc(a.t)}" placeholder="เช่น Recorder V18.41 — Final Proof ซ้าย-ขวา">
     <label>รายละเอียด (ไม่ใส่ก็ได้)</label><textarea id="anb" rows="5" placeholder="อัปเดตอะไร / ทีมต้องทำอะไร · 📋 ก็อปรูปแล้วกด Cmd+V วางในช่องนี้ได้เลย">${esc(a.b || '')}</textarea>
     <div class="bimgs" id="animgs"></div><p class="small muted" style="margin:4px 0 0">📋 วางรูปได้: ก็อปรูป / แคปหน้าจอ (Cmd+Ctrl+Shift+4) แล้วคลิกช่องรายละเอียด กด <b>Cmd+V</b> · หรือ <label style="display:inline;cursor:pointer;color:var(--accT,#2563eb);text-decoration:underline">เลือกรูปจากเครื่อง<input type="file" id="animgf" accept="image/*" multiple style="display:none"></label></p>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="anchat" checked style="width:auto"> ส่งเข้าแชทกลุ่ม Google Chat ด้วย</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="anchat" style="width:auto"> ส่งเข้าแชทกลุ่ม Google Chat ด้วย <span class="small muted">(ปกติไม่ต้อง ทุกคนเห็นใน Dashboard)</span></label>
     <div class="actions"><button class="btn" id="ancx">ยกเลิก</button><button class="btn p" id="ansv">บันทึก</button></div>`);
   $('#ancx').onclick = closeModal;
   /* pasted / chosen images -> storage "blocker-images" (folder ann/), paths kept in the announcement */
@@ -1682,7 +1744,7 @@ function bindAnn() {
     const ok = await save(sb.rpc('ann_ack', { p_id: id, p_code: S.me.code, p_name: S.me.name }), 'รับทราบแล้ว 👍'); if (!ok) return;
     const a = annList().find(x => String(x.id) === id), acks = annAcks()[id] || []; if (!a) return;
     const need = S.members.filter(m => m.active && !m.is_team && m.name !== a.by);
-    if (need.length && need.every(m => acks.some(k => k.code === m.code))) await sb.rpc('gchat_post', { p_text: `✅ ทุกคนรับทราบแล้ว: *${a.t}*\n${acks.map(k => k.name).join(', ')}` }); });
+  });
   if ($('#annnew')) $('#annnew').onclick = () => annModal(null);
   document.querySelectorAll('[data-anned]').forEach(b => b.onclick = () => annModal(annList().find(x => String(x.id) === b.dataset.anned)));
   document.querySelectorAll('[data-anndel]').forEach(b => b.onclick = async () => { const L = annList(); const a = L.find(x => String(x.id) === b.dataset.anndel); if (!a || !confirm(`ลบประกาศ "${a.t}"?`)) return;
@@ -1848,7 +1910,7 @@ function viewPrelive() {
   <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">Pre-Live System Checklist <small>ตรวจความพร้อมก่อน LIVE · ${PRELIVE.length} ข้อ</small></h2>
     <button class="btn t" id="pl_rec" title="เปิด LFY Recorder ในเครื่องนี้ พร้อมใส่ชื่อร้านให้">🧪 ตรวจด้วย LFY Recorder</button><button class="btn s" id="pl_ref" title="ดึงผลตรวจล่าสุด">🔄 ดึงผลล่าสุด</button></div>
     <p class="small muted" style="margin:4px 0 10px">ใส่ชื่อร้านก่อน แล้วกด 🧪 · Recorder ตรวจเสร็จ ผลจะติ๊กข้อที่ผ่านให้เองในหน้านี้ (ต้องติดตั้ง LFY Recorder บน Mac เครื่องนี้แล้ว)</p>
-    <div class="fg"><div style="grid-column:span 2"><label>ชื่อร้าน *</label><input id="pl_r" list="restlist" value="${esc(r0 ? restLabel(r0) : cur.store_name || '')}"></div>
+    <div class="fg"><div style="grid-column:span 2"><label>ชื่อร้าน *</label>${storePick('pl_r', r0 ? r0.name : cur.store_name || '')}</div>
       <div><label>Inspector (ผู้ตรวจ) *</label><select id="pl_i">${memberOpts(cur.inspector, false)}</select></div></div>
     ${runPanel}
     <label>Inspection Notes (หมายเหตุ)</label><textarea id="pl_n">${esc(cur.notes || '')}</textarea>
@@ -2014,7 +2076,7 @@ function bindFlowPick() {
     if (p.done < PL_REQ && !confirm(`Pre-Live Checklist ของร้านนี้ยังไม่ครบ (${p.done}/${PL_REQ}) จะบันทึก LIVE ต่อไหม?`)) return;
     const miss = FLOW_KEYS().filter(k => !fT(k)); if (miss.length && !confirm(`ยังไม่ได้ติ๊ก ${miss.length} ข้อในขั้นตอน (1–10, A–E) จะบันทึก LIVE ต่อไหม?`)) return;
     activityModal('live', null, { store_name: p.store_name, rid: p.rid, member_code: S.me.code, checklist: { flow: Object.assign({}, fTicks()), flow_done: FLOW_KEYS().length - miss.length, flow_total: FLOW_KEYS().length, from_prelive: p.id, m486: 'Completed', chk_install: 'Yes', chk_printer: 'Yes', chk_test: 'Yes', chk_booking: 'Yes', setup_app: 'Yes' } });
-    const inp = $('#a_r'); if (inp) { inp.readOnly = true; inp.removeAttribute('list'); inp.classList.add('locked'); }
+    const inp = $('#a_r'); if (inp) { inp.disabled = true; inp.classList.add('locked'); }
   };
   if ($('#fno')) $('#fno').onclick = () => {
     const p = plStores().find(x => x.store_name === S.flowStore); if (!p) return;
