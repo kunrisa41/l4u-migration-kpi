@@ -401,6 +401,11 @@ export const AMIGO_GUIDES = [
 ]
 }
 ];
+// Flow sheets (one image per language), shown above the step-by-step guides
+export const AMIGO_DOCS = [
+  { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
+    added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' } }
+];
 export const AMIGO_SOON = ['Setup Table Reservation', "Setup shop's own delivery", 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone', 'How to connect domain and LIVE website'];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -419,11 +424,17 @@ export function mountGuides(el, getUrls, st = {}) {
         ${mode === 'video' ? `<video class="amvid" id="amv-${g.id}" data-amvid="${esc(g.video)}" controls preload="metadata" playsinline></video>
           <div class="small muted" style="margin-top:6px">ในวิดีโอมีคำอธิบายภาษาอังกฤษทุกขั้น · ถ้าอยากอ่านทีละขั้นเป็นภาษาไทยพร้อมรูป กด 📄 เอกสาร</div>`
           : `<div class="amtoc">${g.sections.map(sec => `<a href="#" data-amto="${g.id}-${sec.from}">${esc(sec.t)}</a>`).join('')}</div>${doc}`}</div>`; };
-    el.innerHTML = AMIGO_GUIDES.map(guide).join('') +
+    const docCard = d => { const lang = st['doc-' + d.id] || 'th';
+      return `<div class="card amguide" id="amg-${d.id}"><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
+        <div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
+        <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a></div>
+        <div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div></div>`; };
+    el.innerHTML = `<h3 class="amsec">📑 เอกสาร Food Amigo</h3>` + AMIGO_DOCS.map(docCard).join('') + `<h3 class="amsec">🎓 คู่มือทีละขั้น</h3>` + AMIGO_GUIDES.map(guide).join('') +
       `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`;
-    const els = [...el.querySelectorAll('[data-amimg],[data-amvid]')];
-    getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid]; if (!u) return;
+    const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
+    getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
+    el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amjump]').forEach(b => b.onclick = () => { const id = b.dataset.amjump, at = +b.dataset.at; st[id] = 'video'; draw();

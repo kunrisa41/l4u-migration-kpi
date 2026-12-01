@@ -701,3 +701,5 @@ label.hbchk{width:auto!important;white-space:nowrap}label.hbchk input{width:auto
 .cxlockfade{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(247,247,247,0),#F7F7F7 70%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
 .cxlockfade span{font-size:12px;color:#666;background:#fff;border:1px solid #ddd;border-radius:12px;padding:2px 10px}
 .cxlock:hover{border-color:#273B91}
+
+.amdoc{margin-top:10px;text-align:center;background:#f5f6fa;border-radius:8px;padding:8px}.amdoc img{max-width:100%;width:900px;height:auto;cursor:zoom-in;border-radius:6px}
