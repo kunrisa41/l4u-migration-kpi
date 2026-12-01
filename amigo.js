@@ -518,7 +518,10 @@ export const AMIGO_SOON = ['Setup Table Reservation', "Setup shop's own delivery
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Renders every guide (🎬 video / 📄 document) + the "coming soon" list into `el`.
 // getUrls(paths) -> Promise<{path: signedUrl}>  (private bucket, so URLs come from the caller)
-export function mountGuides(el, getUrls, st = {}) {
+const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know', 'gtk'], 'Deep dive': ['🔬 Deep dive', 'deep'] };
+const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
+// getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
+export function mountGuides(el, getUrls, st = {}, getLib) {
   const draw = () => {
     const guide = g => { const mode = st[g.id] || 'video';
       const step = s => `<div class="amstep" id="amst-${g.id}-${s.n}"><div class="amnum">${s.n}</div><div class="ambody"><div class="amt">${esc(s.t)}</div><div class="amd">${esc(s.d)}</div>
@@ -536,11 +539,30 @@ export function mountGuides(el, getUrls, st = {}) {
         <div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a></div>
         <div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div></div>`; };
-    el.innerHTML = `<h3 class="amsec">📑 เอกสาร Food Amigo</h3>` + AMIGO_DOCS.map(docCard).join('') + `<h3 class="amsec">🎓 คู่มือทีละขั้น</h3>` + AMIGO_GUIDES.map(guide).join('') +
+    const libCard = () => { if (!getLib) return '';
+      const D = st.libData; const q = (st.libQ || '').toLowerCase().trim(); const lv = st.libLv || '';
+      if (!D) return `<div class="card amguide" id="amlib"><h2>🎬 Food Amigo Video Library</h2><p class="muted">${st.libErr ? 'โหลดไม่ได้: ' + esc(st.libErr) : 'กำลังโหลดรายการวิดีโอจาก Food Amigo…'}</p></div>`;
+      const rows = D.rows.filter(r => (!lv || r.level === lv) && (!q || (r.id + ' ' + r.title + ' ' + r.covers + ' ' + r.module).toLowerCase().includes(q)));
+      const mods = [...new Set(rows.map(r => r.module || 'อื่นๆ'))]; const ready = D.rows.filter(r => r.url).length;
+      const row = r => { const open = st.libOpen === r.id; const emb = vimeoEmbed(r.url); const L = LV[r.level] || [r.level, ''];
+        return `<div class="vlrow ${open ? 'on' : ''}"><div class="vlmain"><span class="vlid">${esc(r.id)}</span><div class="vltx"><b>${esc(r.title)}</b>${r.level ? ` <span class="vllv ${L[1]}">${esc(L[0])}</span>` : ''}<div class="small muted">${esc(r.covers)}</div></div>
+          ${r.url ? `<button class="btn s ${open ? '' : 'p'}" data-vlplay="${esc(r.id)}">${open ? '✕ ปิด' : '▶ ดู'}</button><a class="btn s" href="${esc(r.url)}" target="_blank" rel="noopener" title="เปิดใน Vimeo">↗</a>` : `<span class="small muted">${esc(r.status || 'ยังไม่มีวิดีโอ')}</span>`}</div>
+          ${open && emb ? `<div class="vlplayer"><iframe src="${esc(emb)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : ''}</div>`; };
+      return `<div class="card amguide" id="amlib"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🎬 Food Amigo Video Library <small>${ready} วิดีโอ · อัปเดตอัตโนมัติจากชีตของ Food Amigo · ดึงล่าสุด ${esc(new Date(D.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></h2>
+          <input id="vlq" placeholder="🔎 ค้นหา เช่น printer, modifiers, domain, M3-04" value="${esc(st.libQ || '')}" style="width:300px"></div>
+        <div class="vllvs">${[['', 'ทั้งหมด'], ['Core', '⭐ Core'], ['Good to know', '💡 Good to know'], ['Deep dive', '🔬 Deep dive']].map(([k, t]) => `<button class="btn s ${lv === k ? 'p' : ''}" data-vllv="${esc(k)}">${t}</button>`).join('')}
+          <span class="small muted">มือใหม่: ดู M1-01 ก่อน แล้วดู M2 ทั้งหมด · บอก Food Amigo ด้วยรหัส เช่น M3-04</span></div>
+        ${mods.length ? mods.map(m => `<details class="vlmod" ${q || lv || st.libOpenMod === m ? 'open' : ''} data-vlmod="${esc(m)}"><summary><b>${esc(m)}</b> <span class="small muted">${rows.filter(r => (r.module || 'อื่นๆ') === m).length} วิดีโอ</span></summary>${rows.filter(r => (r.module || 'อื่นๆ') === m).map(row).join('')}</details>`).join('')
+          : '<p class="muted">ไม่พบวิดีโอที่ค้นหา</p>'}</div>`; };
+    el.innerHTML = libCard() + `<h3 class="amsec">📑 เอกสาร Food Amigo</h3>` + AMIGO_DOCS.map(docCard).join('') + `<h3 class="amsec">🎓 คู่มือทีละขั้น</h3>` + AMIGO_GUIDES.map(guide).join('') +
       `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`;
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
+    const vq = el.querySelector('#vlq'); if (vq) vq.oninput = e => { st.libQ = e.target.value; const pos = e.target.selectionStart; const y = window.scrollY; draw(); window.scrollTo(0, y); const n = el.querySelector('#vlq'); n.focus(); n.setSelectionRange(pos, pos); };
+    el.querySelectorAll('[data-vllv]').forEach(b => b.onclick = () => { st.libLv = b.dataset.vllv; const y = window.scrollY; draw(); window.scrollTo(0, y); });
+    el.querySelectorAll('[data-vlplay]').forEach(b => b.onclick = () => { const id = b.dataset.vlplay; st.libOpen = st.libOpen === id ? null : id; const d = b.closest('details'); if (d) st.libOpenMod = d.dataset.vlmod; const y = window.scrollY; draw(); window.scrollTo(0, y); });
+    el.querySelectorAll('details[data-vlmod]').forEach(d => d.addEventListener('toggle', () => { if (d.open) st.libOpenMod = d.dataset.vlmod; }));
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -552,4 +574,5 @@ export function mountGuides(el, getUrls, st = {}) {
       Promise.all([...document.querySelectorAll('.amprint img')].map(i => { i.loading = 'eager'; return i.complete && i.naturalWidth ? 1 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 8000); }); })).then(() => window.print()); });
   };
   draw();
+  if (getLib && !st.libData) getLib().then(d => { if (d && Array.isArray(d.rows)) st.libData = d; else st.libErr = (d && d.error) || 'ไม่มีข้อมูล'; const y = window.scrollY; draw(); window.scrollTo(0, y); }).catch(e => { st.libErr = String(e && e.message || e); draw(); });
 }

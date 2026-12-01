@@ -26,7 +26,7 @@ else {
     if (r.status === 403) { el.innerHTML = '<div class="pubmsg">ลิงก์นี้หมดอายุหรือถูกยกเลิกแล้ว — ขอลิงก์ใหม่จากทีม Local For You</div>'; return {}; }
     return (await r.json()).urls || {}; };
   // check the link first, then show the guides
-  getUrls([]).then(() => { if (!el.querySelector('.pubmsg') || el.textContent.includes('กำลังโหลด')) mountGuides(el, getUrls, {}); });
+  getUrls([]).then(() => { if (!el.querySelector('.pubmsg') || el.textContent.includes('กำลังโหลด')) mountGuides(el, getUrls, {}, async () => (await fetch(FN.replace('amigo-share', 'amigo-videos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) })).json()); });
 }
 </script>
 </body>

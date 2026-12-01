@@ -2665,7 +2665,7 @@ function viewAmigo() {
         <li>FoodAmigo Plan — pilot customers to get feedback and check features
           <div class="amkpi"><span><b>5</b> live in 🇺🇸 USA</span><span><b>2</b> in 🇦🇺 AU <small>(new sales)</small></span></div></li>
       </ol></div></div><div id="amguides"></div>`;
-  mountGuides($('#amguides'), amigoUrls, S.amg);
+  mountGuides($('#amguides'), amigoUrls, S.amg, async () => { const { data, error } = await sb.functions.invoke('amigo-videos', { body: {} }); if (error) throw error; return data; });
   if ($('#amshare')) $('#amshare').onclick = () => amShareBox(false);
 }
 // signed URLs for the private guide files (cached ~50 min)
