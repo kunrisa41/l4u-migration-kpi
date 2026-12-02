@@ -1297,9 +1297,9 @@ function viewHome() {
     <div class="tw dayt" style="margin-top:10px"><table><thead><tr><th>เวลา (ไทย)</th><th>ร้าน</th><th>ผู้ดูแล</th><th>สถานะ</th><th>ปัญหา / หมายเหตุ</th><th></th></tr></thead><tbody>
     ${dayAp.map(apRow).join('') || '<tr><td colspan="6" class="muted">ไม่มีนัดในวันนี้</td></tr>'}</tbody></table></div>
     ${dayLv.length ? `<div class="sec dayt">LIVE ที่บันทึกวันนี้</div><div class="tw dayt"><table><tbody>${dayLv.map(lvRow).join('')}</tbody></table></div>` : ''}</div>
+  ${recLog()}
   ${sheetCard()}
   ${recorderCard(true)}
-  ${recLog()}
   <div class="card"><h2>📝 Active Blockers Pad <small>โน้ตปัญหาติดตาม — ทุกคนแก้ได้</small></h2>
     <textarea id="pad" placeholder="คลิกเพื่อบันทึก blockers หรือ follow-up ประจำวัน...">${esc(content('pad'))}</textarea>
     <div class="actions" style="margin-top:6px"><button class="btn s p" id="padsv">Save note</button></div></div>`;
@@ -1597,7 +1597,7 @@ function viewRun() {
 window.addEventListener('hashchange', () => { if (/^#(run|blk|tab)=/.test(location.hash) && S.me) render(); });
 function recLog() {
   const runs = S.runs || []; const q = (S.rlQ || '').toLowerCase();
-  const list = runs.filter(r => !q || r.store_name.toLowerCase().includes(q)).slice(0, S.rlAll ? 300 : 15);
+  const list = runs.filter(r => !q || r.store_name.toLowerCase().includes(q)).slice(0, q ? 300 : 10);
   const pctB = v => v === null || v === undefined ? '<span class="muted">–</span>' : `<b style="color:${v >= 100 ? 'var(--goodT)' : v >= 90 ? 'var(--warnT)' : 'var(--badT)'}">${v}%</b>`;
   const row = r => { const bad = (r.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c)); const open = S.rlOpen === r.id;
     const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
@@ -1612,7 +1612,7 @@ function recLog() {
       <input id="rlq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.rlQ || '')}" style="width:220px"></div>
     <div class="tw" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th>โหมด</th><th>โดย</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ผล</th><th></th></tr></thead><tbody>
     ${list.map(row).join('') || '<tr><td colspan="9" class="muted">ยังไม่มีผลตรวจ — ใช้ LFY Recorder V18.29 แล้วผลและ PDF จะขึ้นที่นี่เอง</td></tr>'}</tbody></table></div>
-    ${runs.length > 15 && !S.rlAll ? `<div class="actions"><button class="btn s" id="rlall">แสดงทั้งหมด (${runs.length})</button></div>` : ''}</div>`;
+    <div class="small muted" style="margin-top:6px">${q ? `พบ ${list.length} รายการ` : `แสดง ${list.length} รายการล่าสุด${runs.length > 10 ? ` จากทั้งหมด ${runs.length} · พิมพ์ชื่อร้านในช่องค้นหาเพื่อหาร้านอื่น` : ''}`}</div></div>`;
 }
 function bindRecLog() {
   document.querySelectorAll('#main [data-dl]').forEach(b => b.onclick = e => { e.stopPropagation(); openReport(b.dataset.dl); });
