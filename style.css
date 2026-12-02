@@ -718,3 +718,5 @@ label.hbchk{width:auto!important;white-space:nowrap}label.hbchk input{width:auto
 
 .dnsdrop{border:2px dashed #CBD5E1;border-radius:10px;padding:14px;text-align:center;color:#475569;font-size:13px;cursor:text}.dnsdrop:focus,.dnsdrop.on{border-color:#1D4ED8;background:#EFF6FF;outline:none}
 .dnsimgs .bimg{width:72px;height:52px}.dnsimgs{margin-top:4px}
+
+.zoomwrap{max-height:78vh;overflow:auto;border-radius:10px;background:#F8FAFC}.zoomwrap img{width:100%;display:block}#modal-box.wide{max-width:min(1100px,94vw);width:94vw}

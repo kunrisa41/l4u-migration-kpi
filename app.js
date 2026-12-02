@@ -49,7 +49,11 @@ const memberOpts = (val, blank = true) => (blank ? '<option value=""></option>' 
 function badge(text, kind) { return `<span class="badge b-${kind}">${esc(text)}</span>`; }
 function bsBadge(s) { return badge(s, { 'Fully Built': 'good', Blocked: 'bad', 'Marketing Pending': 'warn', 'In Progress': 'blue' }[s] || 'grey'); }
 function openModal(html) { $('#modal-box').innerHTML = html; $('#modal').classList.remove('hidden'); }
-function closeModal() { $('#modal').classList.add('hidden'); $('#modal-box').innerHTML = ''; }
+// Any picture with data-zoom opens full size (works on every page)
+document.addEventListener('click', e => { const im = e.target.closest && e.target.closest('[data-zoom]'); if (!im || im.onclick) return; e.preventDefault();
+  openModal(`<div class="zoomwrap"><img src="${esc(im.dataset.zoom)}" alt=""></div><div class="actions"><a class="btn" href="${esc(im.dataset.zoom)}" target="_blank" rel="noopener">↗ เปิดในแท็บใหม่</a><button class="btn p" id="zoomx">ปิด</button></div>`);
+  $('#modal-box').classList.add('wide'); const x = $('#zoomx'); if (x) x.onclick = () => { $('#modal-box').classList.remove('wide'); closeModal(); }; });
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal-box').innerHTML = ''; $('#modal-box').classList.remove('wide'); }
 function formData(root) {
   const o = {};
   root.querySelectorAll('[name]').forEach(el => { let v = el.value; if (typeof v === 'string') v = v.trim(); o[el.name] = v === '' ? null : v; });
