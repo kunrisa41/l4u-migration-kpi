@@ -156,11 +156,14 @@ export function defaultsCard(ctx, emb, st) {
     if (f.secret) return `<input class="cxin" type="text" value="${esc(content(f.secret) || '')}" data-dsecret="${esc(f.secret)}" ${edit && ctx.isMgr() ? '' : 'disabled'}>`;
     return `<input class="cxin" type="${f.t === 'number' ? 'number' : 'text'}" value="${esc(f.v)}" ${f.ph ? `placeholder="${esc(f.ph)}"` : ''} ${a}>`;
   };
+  // text a person types into NEW (labels, messages, names, keys) gets a copy button in view mode
+  const cpVal = f => f.secret ? (content(f.secret) || '') : String(f.v ?? '');
+  const canCopy = f => !edit && !f.dv && !f.copy && (f.t === 'text' || f.t === 'textarea' || f.secret || (!f.t && typeof f.v === 'string')) && cpVal(f).trim() !== '' && !/^-?\d+(\.\d+)?$/.test(cpVal(f).trim());
   const grp = (f, pa, pane) => { const md = MODE[f.m];
     if (f.t === 'info') { let tag = '';
       if (f.tag) { const num = l => Number((pane.f.find(x => x.l === l) || {}).v) || 0; tag = `<span class="cxtag">${esc(f.tag).replace('{wait}', `<u>${num('Time Till Confirm (minutes)') + num('Time Till Ready (minutes)')}</u>`)}</span>`; }
       return `<div class="cxgrp cxinfo">${f.l ? `<div class="cxlab"><label class="title">${esc(f.l)}</label></div>` : ''}${esc(f.v).split(/\n\n+/).map(x => `<p>${x}</p>`).join('')}${tag}</div>`; }
-    return `<div class="cxgrp ${f.m ? 'm-' + f.m : ''}"><div class="cxlab"><label class="title">${esc(f.l)}</label>${md ? `<span class="cxm ${md[1]}">${md[0]}</span>` : ''}<span style="flex:1"></span>${f.copy && f.v ? `<button class="btn s p cxcopy" data-dcopy="${pa}">📋 คัดลอก</button>` : ''}${f.opt ? '<span class="optional">OPTIONAL</span>' : ''}
+    return `<div class="cxgrp ${f.m ? 'm-' + f.m : ''}"><div class="cxlab"><label class="title">${esc(f.l)}</label>${md ? `<span class="cxm ${md[1]}">${md[0]}</span>` : ''}<span style="flex:1"></span>${f.copy && f.v ? `<button class="btn s p cxcopy" data-dcopy="${pa}">📋 คัดลอก</button>` : canCopy(f) ? `<button class="btn s cxcopy cxcopy2" data-dcopy="${pa}" title="คัดลอกข้อความนี้ไปวางในระบบ">📋 คัดลอก</button>` : ''}${f.opt ? '<span class="optional">OPTIONAL</span>' : ''}
       ${edit ? `<button class="lnk" data-dedf="${pa}" title="แก้ชื่อ / ชนิด / สถานะ / หมายเหตุ">✎</button><button class="lnk" data-ddelf="${pa}" title="ลบ">🗑</button>` : ''}</div>
       ${ctl(f, pa)}${f.logo ? '<div class="cxlogo404">LOGO<br>NOT FOUND!</div>' : ''}${f.h ? `<div class="cxhelp">${esc(f.h)}</div>` : ''}${f.rem ? `<div class="cxrem">📌 ${esc(f.rem)}</div>` : ''}${f.n ? `<div class="cxnote">💡 ${esc(f.n)}</div>` : ''}${f.imgs ? `<div class="cximgs">${f.imgs.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""><span>${esc(t)}</span></a>`).join('')}</div>` : ''}</div>`; };
   const card = (f, pa) => { const st = f.v === 'na' ? ['Not Available', 'na'] : f.v ? ['Enabled', 'on'] : ['Disabled', 'off']; const md = MODE[f.m];
@@ -225,7 +228,7 @@ export function bindDefaults(ctx, setMode) {
   $$('[data-dmclose]').forEach(b => b.onclick = e => { if (e.target !== b) return; D.modal = null; keep(ctx); });
   $$('[data-dint]').forEach(b => b.onclick = () => { const { f } = at(b.dataset.dint); f.v = !f.v; mark(ctx); });
   $$('[data-dpick]').forEach(b => b.onclick = async e => { e.stopPropagation(); const { f } = at(b.dataset.dpick); const t = (f.o || [])[+b.dataset.i] || ''; try { await navigator.clipboard.writeText(t); toast('คัดลอกแล้ว — ไปวางในระบบได้เลย'); } catch { toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Cmd+C', true); } });
-  $$('[data-dcopy]').forEach(b => b.onclick = async e => { e.stopPropagation(); const { f } = at(b.dataset.dcopy); try { await navigator.clipboard.writeText(String(f.v)); toast('คัดลอกแล้ว — ไปวางในระบบได้เลย'); } catch { toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Cmd+C', true); } });
+  $$('[data-dcopy]').forEach(b => b.onclick = async e => { e.stopPropagation(); const { f } = at(b.dataset.dcopy); try { await navigator.clipboard.writeText(f.secret ? (ctx.content(f.secret) || '') : String(f.v ?? '')); toast('คัดลอกแล้ว — ไปวางในระบบได้เลย'); } catch { toast('คัดลอกไม่ได้ — เลือกข้อความแล้วกด Cmd+C', true); } });
   $$('[data-dbtn]').forEach(b => b.onclick = () => { const { f } = at(b.dataset.dbtn); setV(f, b.dataset.val); mark(ctx); });
   $$('[data-dsecret]').forEach(x => x.onchange = async () => { const { error } = await ctx.sb().from('content').upsert({ key: x.dataset.dsecret, body: x.value.trim(), updated_at: new Date().toISOString() }); ctx.toast(error ? 'บันทึกรหัสไม่สำเร็จ: ' + error.message : 'บันทึกรหัส Default แล้ว'); if (!error) await ctx.loadAll(); });
   $$('[data-dmul]').forEach(x => x.onchange = () => { const { f } = at(x.dataset.dmul); const v = new Set(f.v || []); x.checked ? v.add(x.value) : v.delete(x.value); setV(f, (f.o || []).filter(o => v.has(o))); mark(ctx); });
