@@ -135,7 +135,7 @@ export function defaultsCard(ctx, emb, st) {
   const ctl0 = (f, pa) => {
     const a = `data-dv="${pa}" ${dis}`;
     if (f.t === 'toggle') return `<label class="cxsw"><input type="checkbox" ${a} ${f.v ? 'checked' : ''}><i></i></label>`;
-    if (f.ui === 'picklist') return `<div class="cxpick"><div class="cxpickh">เลือกใช้ 1 ประโยคจากรายการนี้ (สุ่มได้) — กด 📋 เพื่อคัดลอก</div>${(f.o || []).map((o, i) => `<div class="cxpickr"><span>${esc(o)}</span><button type="button" class="btn s" data-dpick="${pa}" data-i="${i}">📋 Copy</button></div>`).join('')}</div>`;
+    if (f.ui === 'picklist') return `<div class="cxpick"><div class="cxpickh">เลือกใช้ 1 ประโยคจากรายการนี้ (สุ่มได้) — กด 📋 เพื่อคัดลอก</div>${(f.o || []).map((o, i) => `<div class="cxpickr"><span>${esc(o)}</span><button type="button" class="btn s p" data-dpick="${pa}" data-i="${i}">📋 คัดลอก</button></div>`).join('')}</div>`;
     if (f.t === 'select' && f.ui === 'buttons') return `<div class="cxbtns">${f.o.map(o => `<button type="button" class="${o === f.v ? 'on' : ''}" data-dbtn="${pa}" data-val="${esc(o)}" ${dis}>${esc(o)}</button>`).join('')}</div>`;
     if (f.t === 'select') { const o = f.o && f.o.length ? f.o : (/timezone/i.test(f.l) ? TZ : []); const list = o.includes(f.v) || f.v === '' ? o : [f.v, ...o];
       return `<div class="cxsel"><select class="cxin" ${a}>${f.v === '' ? '<option value="">Select from the dropdown or type to search...</option>' : ''}${list.map(x => `<option ${x === f.v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`; }
