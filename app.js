@@ -300,14 +300,15 @@ async function dnsCard() {
   const q = dnsClean(S.dnsQ || ''); const all = !!S.dnsAll; const L = (q || all) ? S.dns.filter(x => !q || x.domain.includes(q) || (x.note || '').toLowerCase().includes(q) || x.ns.some(n => n.includes(q))) : [];
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🌐 DNS เก่าของร้าน <small>${S.dns.length} โดเมน · เก็บ Name Servers เดิมไว้ใช้ทีหลัง</small></h2>
       <input id="dnsq" placeholder="🔎 พิมพ์ชื่อโดเมน เช่น letseatthaieatery" value="${esc(S.dnsQ || '')}" style="width:280px"><button class="btn p s" id="dnsadd">+ เพิ่มโดเมน</button></div>
-    ${L.length ? `<div class="tw dnsscroll"><table class="small dnst"><thead><tr><th>โดเมน</th><th>Name Servers เดิม</th><th>หมายเหตุ</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>
-      ${L.slice(0, 300).map(x => `<tr><td><b>${esc(x.domain)}</b></td><td>${x.ns.map((n, i) => `<div class="dnsns"><span class="muted">NS${i + 1}</span> <code>${esc(n)}</code></div>`).join('')}</td><td>${esc(x.note || '')}</td>
+    ${L.length ? `<div class="tw dnsscroll"><table class="small dnst"><thead><tr><th>โดเมน</th><th>Name Servers เดิม</th><th>หมายเหตุ / รูป</th><th>บันทึกโดย</th><th></th></tr></thead><tbody>
+      ${L.slice(0, 300).map(x => `<tr><td><b>${esc(x.domain)}</b></td><td>${x.ns.map((n, i) => `<div class="dnsns"><span class="muted">NS${i + 1}</span> <code>${esc(n)}</code></div>`).join('')}</td><td>${esc(x.note || '')}${(x.img || []).length ? `<div class="bimgs dnsimgs">${x.img.map(p => `<a class="bimg" data-dnsimg="${esc(p)}" href="#" target="_blank" rel="noopener" title="เปิดรูปขนาดเต็ม"><img alt=""></a>`).join('')}</div>` : ''}</td>
         <td class="muted">${esc(memberName(x.updated_by || x.created_by) || '')}<br>${fd(String(x.updated_at).slice(0, 10))}</td>
         <td style="white-space:nowrap"><button class="btn s p" data-dnscp="${x.id}" title="คัดลอก Name Servers ทั้งหมด">📋 คัดลอก NS</button> <button class="btn s" data-dnsed="${x.id}">✏️</button></td></tr>`).join('')}</tbody></table></div>`
       : `<p class="muted small">${!S.dns.length ? 'ยังไม่มีข้อมูล — กด + เพิ่มโดเมน แล้ววาง Name Servers จากหน้าโดเมนเดิม' : q ? 'ไม่พบโดเมนนี้ — กด + เพิ่มโดเมน เพื่อบันทึก' : 'พิมพ์ชื่อโดเมนในช่องค้นหาเพื่อดู Name Servers'}</p>`}
     ${S.dns.length && !q ? `<button class="btn s" id="dnsall">${all ? '▲ ซ่อนรายการ' : `▼ ดูทั้งหมด (${S.dns.length})`}</button>` : ''}</div>`;
   const inp = $('#dnsq'); inp.oninput = e => { S.dnsQ = e.target.value; const pos = e.target.selectionStart; dnsCard().then(() => { const n = $('#dnsq'); n.focus(); n.setSelectionRange(pos, pos); }); };
   $('#dnsadd').onclick = () => dnsModal(null);
+  { const ims = [...box.querySelectorAll('[data-dnsimg]')]; if (ims.length) blkImgUrls(ims.map(a => a.dataset.dnsimg)).then(u => ims.forEach(a => { const v = u[a.dataset.dnsimg]; if (v) { a.href = v; a.querySelector('img').src = v; } })); }
   if ($('#dnsall')) $('#dnsall').onclick = () => { S.dnsAll = !S.dnsAll; dnsCard(); };
   box.querySelectorAll('[data-dnsed]').forEach(b => b.onclick = () => dnsModal(S.dns.find(x => String(x.id) === b.dataset.dnsed)));
   box.querySelectorAll('[data-dnscp]').forEach(b => b.onclick = async () => { const x = S.dns.find(y => String(y.id) === b.dataset.dnscp); if (!x) return; const t = x.ns.join('\n');
@@ -319,11 +320,30 @@ function dnsModal(x) {
   const ns = x.ns.length ? x.ns.slice() : ['', '', '', ''];
   openModal(`<h3>🌐 ${isNew ? 'เพิ่ม' : 'แก้'} DNS เก่า</h3>
     <label>ชื่อโดเมน *</label><input id="dn_d" value="${esc(x.domain)}" placeholder="เช่น letseatthaieatery.com.au">
-    <label>Name Servers เดิม * <span class="small muted">วางทีละบรรทัด หรือวางทั้งก้อนจากหน้าโดเมนก็ได้ ระบบแยกให้เอง</span></label>
+    <label>Name Servers เดิม <span class="small muted">วางทีละบรรทัด หรือวางทั้งก้อนจากหน้าโดเมนก็ได้ ระบบแยกให้เอง</span></label>
     <textarea id="dn_ns" rows="5" placeholder="ns-1230.awsdns-25.org&#10;ns-970.awsdns-57.net&#10;ns-1705.awsdns-21.co.uk&#10;ns-60.awsdns-07.com">${esc(ns.filter(Boolean).join('\n'))}</textarea>
     <div class="small muted" id="dn_pv"></div>
     <label>หมายเหตุ</label><input id="dn_n" value="${esc(x.note || '')}" placeholder="เช่น ชื่อร้าน, ผู้ให้บริการเดิม (Crazy Domains), วันที่ย้าย">
+    <label>รูปหลักฐาน <span class="small muted">หน้า DNS / Name Servers เดิม ไว้เป็นแผนสำรอง</span></label>
+    <div class="dnsdrop" id="dn_drop" tabindex="0">📋 แคปหน้าจอแล้วคลิกตรงนี้ กด <b>Cmd+V</b> · หรือลากรูปมาวาง · หรือ <label style="display:inline;cursor:pointer;color:#1D4ED8;text-decoration:underline">เลือกไฟล์<input type="file" id="dn_f" accept="image/*" multiple style="display:none"></label></div>
+    <div class="bimgs" id="dn_imgs"></div>
     <div class="actions">${!isNew ? '<button class="btn r s" id="dn_del" style="margin-right:auto">ลบ</button>' : ''}<button class="btn" id="dn_cx">ยกเลิก</button><button class="btn p" id="dn_sv">บันทึก</button></div>`);
+  const imgs = Array.isArray(x.img) ? [...x.img] : []; let upN = 0;
+  const drawImgs = async () => { const box = $('#dn_imgs'); if (!box) return; if (!imgs.length && !upN) { box.innerHTML = ''; return; }
+    const urls = await blkImgUrls(imgs);
+    box.innerHTML = imgs.map((p, i) => `<div class="bimg"><a href="${esc(urls[p] || '#')}" target="_blank" rel="noopener"><img src="${esc(urls[p] || '')}" alt=""></a><button type="button" data-dnimgx="${i}" title="เอารูปนี้ออก">×</button></div>`).join('') + (upN ? `<div class="bimg up">กำลังอัปโหลด…</div>` : '');
+    box.querySelectorAll('[data-dnimgx]').forEach(b => b.onclick = () => { imgs.splice(+b.dataset.dnimgx, 1); drawImgs(); }); };
+  const addFiles = async files => { for (const f of files) { if (!/^image\//.test(f.type)) continue; if (f.size > 10 * 1024 * 1024) { toast('รูปใหญ่เกิน 10 MB', true); continue; }
+      upN++; drawImgs(); const ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg'); const path = `dns/${new Date().toISOString().slice(0, 7)}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await sb.storage.from('blocker-images').upload(path, f, { contentType: f.type }); upN--;
+      if (error) toast('อัปโหลดรูปไม่สำเร็จ: ' + error.message, true); else imgs.push(path); drawImgs(); } };
+  const pasteImgs = e => { const files = [...(e.clipboardData?.items || [])].filter(it => it.kind === 'file' && /^image\//.test(it.type)).map(it => it.getAsFile()).filter(Boolean);
+    if (files.length) { e.preventDefault(); addFiles(files); toast('กำลังแนบรูป ' + files.length + ' รูป…'); } };
+  ['#dn_drop', '#dn_ns', '#dn_n', '#dn_d'].forEach(sel => $(sel).addEventListener('paste', pasteImgs));
+  const dz = $('#dn_drop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('on'); }; dz.ondragleave = () => dz.classList.remove('on');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('on'); addFiles([...e.dataTransfer.files]); };
+  $('#dn_f').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+  drawImgs();
   const parse = () => [...new Set(($('#dn_ns').value.match(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi) || []).map(s => s.toLowerCase()).filter(s => /^ns|dns|\bns\d|name/i.test(s) || s.split('.').length >= 2))];
   const pv = () => { const L = parse(); $('#dn_pv').textContent = L.length ? `จะบันทึก ${L.length} ตัว: ${L.join(' · ')}` : ''; };
   $('#dn_ns').oninput = pv; pv();
@@ -332,8 +352,10 @@ function dnsModal(x) {
     if (error) return toast('ลบไม่ได้: ' + error.message, true); closeModal(); S.dns = null; toast('ลบแล้ว'); dnsCard(); };
   $('#dn_sv').onclick = async () => { const d = dnsClean($('#dn_d').value); const L = parse();
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return toast('ใส่ชื่อโดเมนให้ถูก เช่น shopname.com.au', true);
-    if (!L.length) return toast('ใส่ Name Servers อย่างน้อย 1 ตัว', true);
-    const rec = { domain: d, ns: L, note: $('#dn_n').value.trim() || null, updated_by: S.me.code, updated_at: new Date().toISOString() };
+    if (upN) return toast('รอรูปอัปโหลดให้เสร็จก่อนนะ', true);
+    if (!L.length && !imgs.length) return toast('ใส่ Name Servers หรือแนบรูปอย่างน้อย 1 อย่าง', true);
+    if (false) return toast('รอรูปอัปโหลดให้เสร็จก่อนนะ', true);
+    const rec = { domain: d, ns: L, img: imgs, note: $('#dn_n').value.trim() || null, updated_by: S.me.code, updated_at: new Date().toISOString() };
     const q = isNew ? sb.from('dns_records').insert(Object.assign(rec, { created_by: S.me.code })) : sb.from('dns_records').update(rec).eq('id', x.id);
     const { error } = await q; if (error) return toast(/duplicate|unique/i.test(error.message) ? `มีโดเมน ${d} อยู่แล้ว — ค้นหาแล้วกด ✏️ เพื่อแก้` : 'บันทึกไม่ได้: ' + error.message, true);
     closeModal(); S.dns = null; S.dnsQ = d; toast('บันทึก DNS แล้ว'); dnsCard(); };
