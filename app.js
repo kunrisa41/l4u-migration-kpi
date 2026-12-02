@@ -2546,17 +2546,15 @@ async function hGoal() {
     <div class="hsec">เป้าเดือนนี้</div>
     <div class="hq"><div class="hqt">📍 อยากพัฒนาเรื่องไหน</div><select name="area" required><option value="">— เลือก —</option>${HG_AREAS.map(a => `<option ${c.area === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
     <div class="hq"><div class="hqt">🎯 จะทำอะไรให้ดีขึ้นกว่าเดิม</div>${ta('goal', c.goal, 'เช่น เมนูที่ทำผ่าน Recorder ครั้งแรกได้ 90% ขึ้นไป')}</div>
-    <div class="hq"><div class="hqt">🛠️ จะทำยังไง (ขั้นตอน / สิ่งที่จะเปลี่ยน)</div>${ta('how', c.how, 'เช่น เช็ก Option Sets กับหน้าร้าน OLD ก่อนกด Save ทุกครั้ง · ใช้ checklist', 3)}</div>
-    <div class="hq"><div class="hqt">📏 รู้ได้ยังไงว่าทำได้ (วัดจากอะไร)</div>${ta('measure', c.measure, 'เช่น คะแนนคุณภาพใน Scorecard / ร้านให้ 5 ดาว')}</div>
     <div class="hq"><div class="hqt">🙌 อยากให้หัวหน้าหรือทีมช่วยอะไร (ไม่บังคับ)</div>${ta('help', '', 'เช่น อยากได้เวลาฝึก 1 ชม./สัปดาห์')}</div>
     <button class="btn" type="submit" style="width:100%;margin-top:8px">${c.goal ? '💾 บันทึกการแก้ไข' : '💾 บันทึกเป้าหมาย'}</button>
     ${c.updated_at ? `<div class="small muted" style="margin-top:6px;text-align:center">บันทึกล่าสุด ${fd(String(c.updated_at).slice(0, 10))}</div>` : ''}</form></div>`;
   /* "help" is stored together with "how" so nothing extra is needed in the database */
   const how0 = String(c.how || ''); const m = how0.split('\n🙌 ช่วย: '); const f = $('#hgform');
-  f.how.value = m[0]; f.help.value = m[1] || '';
+  f.help.value = m[1] || '';
   f.onsubmit = async e => { e.preventDefault(); const fd2 = new FormData(f); const b = f.querySelector('button[type=submit]'); b.disabled = true;
-    const help = String(fd2.get('help') || '').trim(); const how = String(fd2.get('how') || '').trim() + (help ? '\n🙌 ช่วย: ' + help : '');
-    const { error: e2 } = await sb.rpc('health_goal_save', { p_area: fd2.get('area') || '', p_goal: fd2.get('goal') || '', p_how: how, p_measure: fd2.get('measure') || '',
+    const help = String(fd2.get('help') || '').trim(); const how = help ? '\n🙌 ช่วย: ' + help : '';
+    const { error: e2 } = await sb.rpc('health_goal_save', { p_area: fd2.get('area') || '', p_goal: fd2.get('goal') || '', p_how: how, p_measure: '',
       p_prev_progress: fd2.get('pp') ? +fd2.get('pp') : null, p_prev_note: fd2.get('pn') || '' });
     b.disabled = false; if (e2) return toast('บันทึกไม่ได้: ' + e2.message, true); toast('บันทึกเป้าหมายแล้ว 🎯'); hGoal(); };
 }
@@ -2568,8 +2566,7 @@ async function hGoalsMgr() {
   const prog = v => v ? `<span class="hv ${v >= 4 ? 'hgood' : v >= 3 ? 'hmid' : 'hbad'}">${v}/5</span>` : '<span class="muted">–</span>';
   const card = x => { const [how, help] = String(x.how || '').split('\n🙌 ช่วย: ');
     return `<div class="hgcard"><div class="hghead"><b>${esc(x.name)}</b> <span class="small muted">${esc(x.area || '')}</span></div>
-      <div class="hgrow"><span>🎯</span><div>${esc(x.goal)}</div></div>${how ? `<div class="hgrow"><span>🛠️</span><div>${esc(how)}</div></div>` : ''}
-      ${x.measure ? `<div class="hgrow"><span>📏</span><div>${esc(x.measure)}</div></div>` : ''}${help ? `<div class="hgrow hghelp"><span>🙌</span><div><b>ขอให้ช่วย:</b> ${esc(help)}</div></div>` : ''}
+      <div class="hgrow"><span>🎯</span><div>${esc(x.goal)}</div></div>${help ? `<div class="hgrow hghelp"><span>🙌</span><div><b>ขอให้ช่วย:</b> ${esc(help)}</div></div>` : ''}
       ${x.prev_progress || x.prev_note ? `<div class="hgrow small"><span>↩️</span><div>เป้าเดือนก่อนทำได้ ${prog(x.prev_progress)} ${x.prev_note ? '· ' + esc(x.prev_note) : ''}</div></div>` : ''}</div>`; };
   const ps = Object.keys(by).sort().reverse();
   box.innerHTML = `<div class="card"><h2>🎯 เป้าหมายส่วนตัวของทีม <small>ระบุชื่อ · แต่ละคนตั้งเองเดือนละ 1 เรื่อง</small></h2>
@@ -2663,17 +2660,20 @@ async function viewHealthRes() {
   await Promise.all([healthSummary(), hGoalsMgr()]);
 }
 async function healthSummary() {
-  const { data: h, error } = await sb.rpc('health_summary'); const box = $('#hsum'); if (!box || error || !h) return;
+  const { data: h, error } = await sb.rpc('health_summary'); const box = $('#hsum'); if (!box) return;
+  if (error || !h) { box.innerHTML = `<div class="card"><p class="muted">โหลดผลไม่ได้${error ? ': ' + esc(error.message) : ''}</p></div>`; return; }
+  const D = h.dist || {}; const dist = k => { const d = D[k] || {}; const n = [1, 2, 3, 4, 5].reduce((a, v) => a + (+d[v] || 0), 0); if (!n) return '';
+    return `<div class="hdist">${[1, 2, 3, 4, 5].map(v => `<span class="hd${v}" title="ให้ ${v} คะแนน: ${+d[v] || 0} คน" style="flex:${+d[v] || 0}">${d[v] ? v + (d[v] > 1 ? '×' + d[v] : '') : ''}</span>`).join('')}</div>`; };
   const M = h.months || []; const cur = M.find(m => m.period === h.period), prev = M.find(m => m.period < h.period);
   const col = v => v == null ? '' : v >= 4 ? 'hgood' : v >= 3 ? 'hmid' : 'hbad';
   const arrow = (a, b) => a == null || b == null ? '' : a > b ? ` <span class="hup">↑ ${(a - b).toFixed(1)}</span>` : a < b ? ` <span class="hdn">↓ ${(b - a).toFixed(1)}</span>` : ' <span class="muted">=</span>';
   const ml = p => new Date(p + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
   const rows = HQ.map(([k, e, t]) => { const c = cur && cur.avg[k], pv = prev && prev.avg[k];
-    return `<tr><td>${e} ${esc(t)}</td><td class="num"><span class="hv ${col(c)}">${c ?? '–'}</span>${arrow(c, pv)}</td>${M.slice(0, 6).filter(m => m.period !== h.period).map(m => `<td class="num small ${col(m.avg[k])}">${m.avg[k]}</td>`).join('')}</tr>`; }).join('');
-  const texts = HT.map(([k, e, t]) => { const L = (h.texts || []).filter(x => x.q === k); return L.length ? `<div class="hsec">${e} ${esc(t)}</div>${L.map(x => `<div class="htx">“${esc(x.t)}”</div>`).join('')}` : ''; }).join('');
+    return `<tr><td>${e} ${esc(t)}</td><td class="num"><span class="hv ${col(c)}">${c ?? '–'}</span>${arrow(c, pv)}</td><td style="min-width:150px">${dist(k)}</td>${M.slice(0, 6).filter(m => m.period !== h.period).map(m => `<td class="num small ${col(m.avg[k])}">${m.avg[k]}</td>`).join('')}</tr>`; }).join('');
+  const texts = HT.map(([k, e, t]) => { const L = (h.texts || []).filter(x => x.q === k && String(x.t).trim()); return L.length ? `<div class="hsec">${e} ${esc(t)}</div>${L.map(x => `<div class="htx">“${esc(x.t)}”</div>`).join('')}` : ''; }).join('');
   box.innerHTML = `<div class="card"><h2>📊 ผลรวมของทีม <small>เห็นเฉพาะ Manager · ตอบแล้ว ${h.answered}/${h.team} คน</small></h2>
     ${(h.talk || []).length ? `<div class="htalkbox">🙋 อยากคุยตัวต่อตัว: <b>${h.talk.map(esc).join(', ')}</b></div>` : ''}
-    ${cur ? `<div class="tw"><table class="rtab"><thead><tr><th>คำถาม</th><th class="num">${ml(h.period)}</th>${M.slice(0, 6).filter(m => m.period !== h.period).map(m => `<th class="num">${ml(m.period)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${cur ? `<div class="tw"><table class="rtab"><thead><tr><th>คำถาม</th><th class="num">${ml(h.period)}</th><th>คำตอบเดือนนี้ (คะแนน × คน)</th>${M.slice(0, 6).filter(m => m.period !== h.period).map(m => `<th class="num">${ml(m.period)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <div class="small muted" style="margin-top:6px">คะแนนเฉลี่ย 1–5 · 🟢 4 ขึ้นไป · 🟡 3–3.9 · 🔴 ต่ำกว่า 3 · ลูกศรเทียบกับเดือนก่อน</div>` : '<p class="muted">เดือนนี้ยังไม่มีคำตอบ</p>'}
     ${texts ? `<div style="margin-top:10px">${texts}</div><div class="small muted">ข้อความสลับลำดับทุกครั้งที่เปิด เพื่อไม่ให้เดาได้ว่าใครเขียน</div>` : ''}</div>`;
 }
