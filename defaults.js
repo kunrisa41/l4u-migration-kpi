@@ -203,11 +203,11 @@ export function defaultsCard(ctx, emb, st) {
           return `${sx.panes.length > 1 ? `<div class="cxallpane">${esc(pn.p)}</div>` : ''}<div class="cxbody">${fl.map(f => grp(f, path(sx, pn, f), pn)).join('')}</div>`; }).join('') + `</div>`;
       }
       if (!body.replace(/<div class="cxcat">.*?<\/div>/g, '').trim()) continue;
-      jump.push(`<a href="#${tid}" data-djump="${tid}">${esc(tname)}</a>`);
+      jump.push(`<a href="#${tid}" data-djump="${tid}" style="--tc:${['#273B91','#0F766E','#B45309','#7C3AED','#BE185D','#0369A1','#4D7C0F','#9A3412','#475569'][jump.length % 9]}">${t.t ? `<b>${esc(areaOf(t))}</b><span>${esc(t.t)}</span>` : `<span>${esc(areaOf(t))}</span>`}</a>`);
       parts.push(`<div class="cxallh" id="${tid}">${esc(tname)}</div><div class="cxcard">${body}</div>`); }
     tab = keepTab;
-    allPage = `<div class="cxpage cxall"><div class="cxtop"><h1>Settings ทั้งหมด</h1><input class="cxq" id="dq" placeholder="🔎 ค้นหาการตั้งค่า" value="${esc(D.q)}"></div>
-      <div class="cxjump">${jump.join('')}</div>${parts.join('') || '<p class="cxhelp">ไม่พบการตั้งค่าที่ค้นหา</p>'}<div class="cxlegend">${legend}</div></div>`; }
+    allPage = `<div class="cxpage cxall"><div class="cxallgrid"><nav class="cxside">${jump.join('')}</nav><div class="cxcol"><div class="cxtop"><h1>Settings ทั้งหมด</h1><input class="cxq" id="dq" placeholder="🔎 ค้นหาการตั้งค่า" value="${esc(D.q)}"></div>
+      <div class="cxjump">${jump.join('')}</div>${parts.join('') || '<p class="cxhelp">ไม่พบการตั้งค่าที่ค้นหา</p>'}<div class="cxlegend">${legend}</div></div></div></div>`; }
   const nav = `<div class="cxnav"><span class="cxlogo"><b>LOCAL</b><small>FOR YOU</small></span>${areas.map(a => `<span class="${a === D.area ? 'on' : ''}" data-darea="${esc(a)}">${esc(a)}</span>`).join('')}</div>`;
   const page = `<div class="sheetwrap dwrap"><div class="cxpage ${edit ? 'editing' : ''} ${modal ? 'hasmodal' : ''}">${nav}<div class="cxtop"><h1>${esc(D.area === 'Restaurants' ? 'Settings' : (tab.h1 || D.area))}</h1><input class="cxq" id="dq" placeholder="🔎 ค้นหาการตั้งค่า" value="${esc(D.q)}"></div>
     ${D.area === 'Restaurants' ? '' : ''}<div class="cxcard">${atabs.length > 1 || tab.t ? `<div class="cxtabs">${atabs.map(t => `<span class="${t.k === tab.k ? 'on' : ''}" data-dtab="${t.k}">${esc(t.t)}</span>`).join('')}</div>` : ''}${rows}</div>
@@ -239,6 +239,12 @@ export function bindDefaults(ctx, setMode) {
   { const b = document.getElementById('dfs'); if (b) b.onclick = () => { D.fs = !D.fs; document.body.classList.toggle('noscroll', !!D.fs); ctx.render(); }; }
   if (!window.__dfsEsc) { window.__dfsEsc = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && D.fs) { D.fs = false; document.body.classList.remove('noscroll'); ctx.render(); } }); }
   $$('[data-djump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.djump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  // highlight the side tab of the part being read
+  { const mark = () => { const hs = [...document.querySelectorAll('.cxall .cxallh')]; if (!hs.length) return; let cur = hs[0].id;
+      for (const h of hs) { if (h.getBoundingClientRect().top <= 140) cur = h.id; else break; }
+      document.querySelectorAll('.cxside a').forEach(a => a.classList.toggle('on', a.dataset.djump === cur)); };
+    if (!window.__dallScroll) { window.__dallScroll = true; document.addEventListener('scroll', () => { if (!window.__dallRaf) window.__dallRaf = requestAnimationFrame(() => { window.__dallRaf = 0; mark(); }); }, true); }
+    mark(); }
   $$('[data-dmode]').forEach(x => x.onchange = () => { if (D.dirty && x.dataset.dmode !== 'edit' && !confirm('มีการแก้ไขที่ยังไม่บันทึก — ทิ้งการแก้ไข?')) return ctx.render(); if (x.dataset.dmode !== 'edit') { D.dirty = false; D.spec = null; } setMode(x.dataset.dmode); });
   $$('[data-dtab]').forEach(b => b.onclick = () => { D.tab = b.dataset.dtab; D.modal = null; D.sy = 0; keep(ctx); });
   $$('[data-darea]').forEach(b => b.onclick = () => { D.area = b.dataset.darea; D.tab = ''; D.modal = null; D.sy = 0; keep(ctx); });

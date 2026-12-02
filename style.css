@@ -387,7 +387,7 @@ ol.steps li{margin:3px 0}
 .cxswl{display:inline-flex;align-items:center;gap:8px;font-size:14px}
 .cxtop{max-width:980px}
 /* v2.1: account-level nav + full width + no sideways sliding */
-.dcard{overflow:hidden;min-width:0}
+.dcard{overflow:clip;min-width:0}
 .cxpage{height:640px;max-height:none;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 0 22px}
 .cxpage>*:not(.cxnav){margin-left:22px;margin-right:22px}
 .cxtop,.cxcard{max-width:none}
@@ -727,9 +727,26 @@ label.hbchk{width:auto!important;white-space:nowrap}label.hbchk input{width:auto
 
 /* Default Settings: one long page + full screen */
 .cxpage.cxall{height:auto;max-height:none;overflow:visible;padding:0 22px 22px}
-.cxall .cxallh{position:sticky;top:0;z-index:3;background:#1F2A44;color:#fff;font-weight:700;font-size:16px;padding:10px 16px;border-radius:8px;margin:22px 0 8px}
+.cxall .cxallh{position:sticky;top:0;z-index:3;background:#1F2A44;color:#fff;font-weight:700;font-size:16px;padding:10px 16px;border-radius:8px;margin:64px 0 12px}
+.cxall .cxjump+.cxallh{margin-top:18px}
 .cxall .cxallsec .cxhead{cursor:default}.cxall .cxallpane{font-weight:700;color:#273B91;padding:10px 20px 0}
 .cxjump{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.cxjump a{font-size:12.5px;padding:4px 10px;border-radius:14px;background:#fff;border:1px solid #CBD5E1;color:#1F2A44;text-decoration:none}.cxjump a:hover{background:#EEF2FF}
 .dcard.dfs{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:16px 22px}
 .dcard.dfs .cxpage:not(.cxall){height:calc(100vh - 170px)}.dcard.dfs .dwrap .sheetgut{display:none}
 body.noscroll{overflow:hidden}
+
+/* Default Settings: narrower column like the real CW settings page + book-style side tabs */
+.dwrap .cxpage>.cxtop,.dwrap .cxpage>.cxcard,.dwrap .cxpage>.cxlegend{max-width:760px;width:calc(100% - 44px);margin-left:auto;margin-right:auto}
+.cxallgrid{display:grid;grid-template-columns:1fr minmax(0,760px) 1fr;column-gap:0;align-items:start}
+.cxallgrid .cxcol{grid-column:2;min-width:0}
+.cxside{grid-column:1;justify-self:end;position:sticky;top:14px;display:flex;flex-direction:column;gap:6px;padding-top:70px;margin-right:0;z-index:4}
+.cxside a{display:block;text-decoration:none;color:#fff;background:var(--tc);opacity:.55;padding:7px 12px 7px 14px;border-radius:10px 0 0 10px;font-size:12.5px;line-height:1.25;width:150px;box-sizing:border-box;box-shadow:-2px 2px 4px rgba(0,0,0,.12);transition:.15s;transform:translateX(14px)}
+.cxside a b{display:block;font-size:10.5px;font-weight:600;opacity:.85;letter-spacing:.02em}
+.cxside a span{display:block;font-weight:700}
+.cxside a:hover{opacity:.85;transform:translateX(4px)}
+.cxside a.on{opacity:1;transform:translateX(0);width:164px;box-shadow:-3px 3px 8px rgba(0,0,0,.22)}
+.cxallgrid .cxjump{display:none}
+@media (max-width:1100px){.cxallgrid{grid-template-columns:minmax(0,1fr)}.cxallgrid .cxcol{grid-column:1}.cxside{display:none}.cxallgrid .cxjump{display:flex}}
+/* in the normal (not full-screen) view, stay below the app's sticky top bar */
+.dcard:not(.dfs) .cxall .cxallh{top:var(--apptop,52px)}
+.dcard:not(.dfs) .cxside{top:calc(var(--apptop,52px) + 14px)}
