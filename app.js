@@ -2427,25 +2427,47 @@ const HQ = [['q1', '😊', 'เดือนนี้โดยรวมรู้�
   ['q5', '🤝', 'ทีมช่วยเหลือกันเวลามีปัญหา', 'ไม่เลย', 'มากที่สุด', 'ในทีม'], ['q6', '💬', 'กล้าพูด กล้าถาม หรือบอกว่าพลาดได้โดยไม่กลัว', 'ไม่เลย', 'มากที่สุด'],
   ['q7', '🎯', 'รู้ชัดว่าเป้าหมายและงานสำคัญของเดือนนี้คืออะไร', 'ไม่ชัดเลย', 'ชัดมาก'],
   ['q8', '🔗', 'ประสานงานกับทีมอื่น (Sales / Marketing / Support / IT) ราบรื่น ได้ข้อมูลทันเวลา', 'ไม่เลย', 'มากที่สุด', 'ระหว่างทีม']];
-const HT = [['q9', '🌟', 'เดือนนี้อยากขอบคุณใคร หรือเรื่องอะไรที่ทำได้ดี'], ['q10', '🚧', 'อะไรที่ทำให้ทำงานยาก หรือติดขัดอยู่'], ['q11', '💡', 'ถ้าเปลี่ยนได้ 1 อย่างเดือนหน้า อยากเปลี่ยนอะไร'], ['q12', '📝', 'อยากบอกอะไรหัวหน้า เขียนได้เลย — ไม่ต้องคุยกัน และไม่ระบุชื่อ']];
+const HT = [['q9', '🌟', 'เดือนนี้อยากขอบคุณใคร หรือเรื่องอะไรที่ทำได้ดี'], ['q10', '🚧', 'อะไรที่ทำให้ทำงานยาก หรือติดขัดอยู่'], ['q11', '💡', 'ถ้าเปลี่ยนได้ 1 อย่างเดือนหน้า อยากเปลี่ยนอะไร'], ['q12', '💬', 'อยากบอกอะไร / คอมเม้นเพิ่มเติม']];
 async function viewHealth() {
   const main = $('#main'); main.innerHTML = '<div class="card"><p class="muted">กำลังโหลด…</p></div>';
-  const { data: st, error } = await sb.rpc('health_status'); if (error || !st) { main.innerHTML = '<div class="card">โหลดไม่ได้</div>'; return; }
-  const mon = new Date(st.period + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const form = `<form id="hform">${HQ.map(([k, e, t, lo, hi, sec]) => `${sec ? `<div class="hsec">${sec}</div>` : ''}<div class="hq"><div class="hqt">${e} ${esc(t)}</div>
-      <div class="hsc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="${k}" value="${v}" required><span>${v}</span></label>`).join('')}</div><div class="hlab"><span>1 = ${esc(lo)}</span><span>5 = ${esc(hi)}</span></div></div>`).join('')}
-    <div class="hsec">เขียนเพิ่ม (ไม่บังคับ)</div>${HT.map(([k, e, t]) => `<div class="hq"><div class="hqt">${e} ${esc(t)}</div><textarea name="${k}" rows="${k === 'q12' ? 4 : 2}" maxlength="2000"${k === 'q12' ? ' placeholder="เรื่องงาน เรื่องทีม เรื่องที่ไม่สบายใจ หรือข้อเสนอแนะ — เขียนได้ทุกเรื่อง"' : ''}></textarea></div>`).join('')}
-    <div class="hq"><label class="htalk"><input type="checkbox" name="talk"> 🙋 อยากคุยตัวต่อตัวกับหัวหน้า <span class="small muted">(ข้อนี้หัวหน้าจะเห็นชื่อ — คำตอบข้ออื่นยังไม่ระบุชื่อ)</span></label></div>
-    <button class="btn" type="submit" style="width:100%;margin-top:8px">ส่งคำตอบ (ไม่ระบุชื่อ)</button></form>`;
-  main.innerHTML = `<div class="card hcard"><h2>🌱 Team Health Check — ${esc(mon)} <small>ตอบเดือนละครั้ง · 2–3 นาที · ตอบแล้ว ${st.answered}/${st.team} คน</small></h2>
-    <div class="hlock">🔒 <b>ไม่ระบุชื่อ</b> — ระบบไม่เก็บว่าใครตอบอะไร คำตอบทั้งหมดเห็นได้คนเดียวคือ Manager (Aom) ซึ่งเห็นแค่ค่าเฉลี่ยของทีม และข้อความเขียนแบบสลับลำดับ</div>
-    ${st.done ? '<div class="hthanks">💚 ขอบคุณที่ตอบแล้วสำหรับเดือนนี้ — เจอกันใหม่วันที่ 25 เดือนหน้า</div>' : form}</div><div id="hgoal"></div><div id="hsum"></div>`;
-  hGoal();
-  const f = $('#hform'); if (f) f.onsubmit = async e => { e.preventDefault(); const fd = new FormData(f); const sc = {}, tx = {};
-    HQ.forEach(([k]) => sc[k] = +fd.get(k)); HT.forEach(([k]) => tx[k] = fd.get(k) || '');
-    const b = f.querySelector('button[type=submit]'); b.disabled = true;
-    const { error } = await sb.rpc('health_submit', { p_scores: sc, p_texts: tx, p_talk: !!fd.get('talk') });
-    if (error) { toast('ส่งไม่ได้: ' + error.message); b.disabled = false; return; } toast('ส่งแล้ว ขอบคุณมาก 💚'); viewHealth(); };
+  const [{ data: st, error }, { data: g }] = await Promise.all([sb.rpc('health_status'), sb.rpc('health_goal_get')]);
+  if (error || !st) { main.innerHTML = '<div class="card">โหลดไม่ได้</div>'; return; }
+  const mon = p => new Date(p + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const gc = (g && g.cur) || {}, pv = g && g.prev, done = !!st.done;
+  const ta = (n, v, ph, r = 2) => `<textarea name="${n}" rows="${r}" maxlength="2000" placeholder="${esc(ph)}">${esc(v || '')}</textarea>`;
+  const help0 = String(gc.how || '').split('\n🙌 ช่วย: ')[1] || '';
+  const scores = HQ.map(([k, e, t, lo, hi, sec]) => `${sec ? `<div class="hsec">${sec}</div>` : ''}<div class="hq"><div class="hqt">${e} ${esc(t)}</div>
+      <div class="hsc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="${k}" value="${v}" required><span>${v}</span></label>`).join('')}</div><div class="hlab"><span>1 = ${esc(lo)}</span><span>5 = ${esc(hi)}</span></div></div>`).join('');
+  const goal = g ? `<div class="hpart">🎯 เป้าหมายส่วนตัว — ${esc(mon(g.period))}</div>
+    <div class="hlock hnamed">👤 <b>ส่วนนี้ระบุชื่อ</b> — Manager เห็นเป้าหมายของแต่ละคน เพื่อช่วยสนับสนุนและติดตามด้วยกัน · ตั้งเดือนละ 1 เรื่อง แก้ได้ทั้งเดือน</div>
+    ${pv ? `<div class="hq"><div class="hqt">↩️ เป้าเดือนที่แล้ว (${esc(mon(pv.period))}) ทำได้แค่ไหน</div><div class="htx">“${esc(pv.goal)}”${pv.area ? ` <span class="small muted">· ${esc(pv.area)}</span>` : ''}</div>
+        <div class="hsc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="pp" value="${v}" ${gc.prev_progress === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>
+        <div class="hlab"><span>1 = ยังไม่ได้เริ่ม</span><span>5 = ทำได้ครบ</span></div>${ta('pn', gc.prev_note, 'ได้เรียนรู้อะไร / อะไรทำให้ทำไม่ได้')}</div>` : ''}
+    <div class="hq"><div class="hqt">📍 อยากพัฒนาเรื่องไหน</div><select name="area"><option value="">— เลือก —</option>${HG_AREAS.map(a => `<option ${gc.area === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
+    <div class="hq"><div class="hqt">🎯 จะทำอะไรให้ดีขึ้นกว่าเดิม</div>${ta('goal', gc.goal, 'เช่น เมนูที่ทำผ่าน Recorder ครั้งแรกได้ 90% ขึ้นไป')}</div>
+    <div class="hq"><div class="hqt">🙌 อยากให้หัวหน้าหรือทีมช่วยอะไร (ไม่บังคับ)</div>${ta('help', help0, 'เช่น อยากได้เวลาฝึก 1 ชม./สัปดาห์')}</div>
+    ${gc.updated_at ? `<div class="small muted">บันทึกเป้าหมายล่าสุด ${fd(String(gc.updated_at).slice(0, 10))}</div>` : ''}` : '';
+  main.innerHTML = `<div class="card hcard"><h2>🌱 Team Health Check — ${esc(mon(st.period))} <small>ตอบเดือนละครั้ง · 2–3 นาที · ตอบแล้ว ${st.answered}/${st.team} คน</small></h2>
+    <form id="hform">
+    ${done ? '<div class="hthanks">💚 ขอบคุณที่ตอบแบบสอบถามแล้วสำหรับเดือนนี้ — เจอกันใหม่วันที่ 25 เดือนหน้า · เป้าหมายส่วนตัวด้านล่างยังแก้ได้</div>'
+      : `<div class="hpart">📝 แบบสอบถาม</div><div class="hlock">🔒 <b>ไม่ระบุชื่อ</b> — ระบบไม่เก็บว่าใครตอบอะไร Manager (Aom) เห็นแค่ค่าเฉลี่ยของทีม และข้อความแบบสลับลำดับ</div>${scores}`}
+    ${goal}
+    ${done ? '' : `<div class="hpart">💬 อยากบอกอะไร / คอมเม้นเพิ่มเติม <span class="small muted" style="font-weight:400">(ไม่บังคับ · ไม่ระบุชื่อ)</span></div>
+      <div class="hq">${ta('note', '', 'เขียนได้ทุกเรื่อง — เรื่องงาน เรื่องทีม ขอบคุณใคร สิ่งที่ติดขัด หรือข้อเสนอแนะ', 4)}</div>
+      <div class="hq"><label class="htalk"><input type="checkbox" name="talk"><span>🙋 อยากคุยตัวต่อตัวกับหัวหน้า <span class="small muted">(ข้อนี้หัวหน้าจะเห็นชื่อ — คำตอบแบบสอบถามยังไม่ระบุชื่อ)</span></span></label></div>`}
+    <button class="btn p" type="submit" style="width:100%;margin-top:8px">${done ? (gc.goal ? '💾 บันทึกการแก้ไขเป้าหมาย' : '💾 บันทึกเป้าหมาย') : '📨 ส่งคำตอบ'}</button></form></div>`;
+  const f = $('#hform'); f.onsubmit = async e => { e.preventDefault(); const fdt = new FormData(f); const b = f.querySelector('button[type=submit]');
+    const hasGoal = g && (fdt.get('area') || String(fdt.get('goal') || '').trim() || String(fdt.get('help') || '').trim() || fdt.get('pp') || String(fdt.get('pn') || '').trim());
+    if (done && !hasGoal) return toast('ใส่เป้าหมายก่อนบันทึก', true);
+    b.disabled = true;
+    if (hasGoal) { const help = String(fdt.get('help') || '').trim();
+      const { error: e2 } = await sb.rpc('health_goal_save', { p_area: fdt.get('area') || '', p_goal: fdt.get('goal') || '', p_how: help ? '\n🙌 ช่วย: ' + help : '', p_measure: '',
+        p_prev_progress: fdt.get('pp') ? +fdt.get('pp') : null, p_prev_note: fdt.get('pn') || '' });
+      if (e2) { b.disabled = false; return toast('บันทึกเป้าหมายไม่ได้: ' + e2.message, true); } }
+    if (!done) { const sc = {}; HQ.forEach(([k]) => sc[k] = +fdt.get(k));
+      const { error: e1 } = await sb.rpc('health_submit', { p_scores: sc, p_texts: { q12: fdt.get('note') || '' }, p_talk: !!fdt.get('talk') });
+      if (e1) { b.disabled = false; return toast('ส่งแบบสอบถามไม่ได้: ' + e1.message, true); } }
+    toast(done ? 'บันทึกเป้าหมายแล้ว 🎯' : 'ส่งแล้ว ขอบคุณมาก 💚'); viewHealth(); };
 }
 /* ⏳ Hour Bank — overtime goes in, team uses it to leave early. Every row stays (audit); Manager can cancel with a reason */
 const hbHM = m => { m = Math.round(+m || 0); const neg = m < 0; m = Math.abs(m); const h = Math.floor(m / 60), mm = m % 60; return (neg ? '−' : '') + (h ? `${h} ชม.` : '') + (h && mm ? ' ' : '') + (mm || !h ? `${mm} นาที` : ''); };
@@ -2530,34 +2552,6 @@ async function viewHbank() {
 /* 🎯 Personal goal — one per person per month (NAMED, separate from the anonymous answers) */
 const HG_AREAS = ['🚀 ทำร้านให้ LIVE ได้เร็วขึ้น / มากขึ้น', '🔍 งานถูกต้องตั้งแต่ครั้งแรก (ผล Recorder)', '⭐ ดูแลร้าน / สื่อสารกับร้านให้ดีขึ้น', '✅ ตามปัญหาให้ทันเวลา',
   '📚 เรียนรู้ทักษะหรือระบบใหม่', '🤝 ทำงานร่วมกับทีม / ทีมอื่น', '🌿 สุขภาพ / แบ่งเวลางานกับชีวิต', '✏️ อื่นๆ'];
-async function hGoal() {
-  const box = $('#hgoal'); if (!box) return;
-  const { data: g, error } = await sb.rpc('health_goal_get'); if (error || !g) { box.innerHTML = ''; return; }
-  const c = g.cur || {}, pv = g.prev; const mon = p => new Date(p + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const ta = (n, v, ph, r = 2) => `<textarea name="${n}" rows="${r}" maxlength="2000" placeholder="${esc(ph)}">${esc(v || '')}</textarea>`;
-  box.innerHTML = `<div class="card hcard"><h2>🎯 เป้าหมายส่วนตัว — ${esc(mon(g.period))} <small>ตั้งเดือนละ 1 เรื่อง · แก้ได้ทั้งเดือน</small></h2>
-    <div class="hlock">👤 <b>ส่วนนี้ระบุชื่อ</b> — Manager จะเห็นเป้าหมายของแต่ละคน เพื่อช่วยสนับสนุนและติดตามด้วยกัน (คำตอบแบบสอบถามด้านบนยังไม่ระบุชื่อเหมือนเดิม)</div>
-    <form id="hgform">
-    ${pv ? `<div class="hsec">ทบทวนเป้าเดือนที่แล้ว (${esc(mon(pv.period))})</div>
-      <div class="hq"><div class="htx">“${esc(pv.goal)}”${pv.area ? ` <span class="small muted">· ${esc(pv.area)}</span>` : ''}</div>
-        <div class="hqt">ทำได้แค่ไหน</div><div class="hsc">${[1, 2, 3, 4, 5].map(v => `<label><input type="radio" name="pp" value="${v}" ${c.prev_progress === v ? 'checked' : ''}><span>${v}</span></label>`).join('')}</div>
-        <div class="hlab"><span>1 = ยังไม่ได้เริ่ม</span><span>5 = ทำได้ครบ</span></div>
-        ${ta('pn', c.prev_note, 'ได้เรียนรู้อะไร / อะไรทำให้ทำไม่ได้')}</div>` : ''}
-    <div class="hsec">เป้าเดือนนี้</div>
-    <div class="hq"><div class="hqt">📍 อยากพัฒนาเรื่องไหน</div><select name="area" required><option value="">— เลือก —</option>${HG_AREAS.map(a => `<option ${c.area === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
-    <div class="hq"><div class="hqt">🎯 จะทำอะไรให้ดีขึ้นกว่าเดิม</div>${ta('goal', c.goal, 'เช่น เมนูที่ทำผ่าน Recorder ครั้งแรกได้ 90% ขึ้นไป')}</div>
-    <div class="hq"><div class="hqt">🙌 อยากให้หัวหน้าหรือทีมช่วยอะไร (ไม่บังคับ)</div>${ta('help', '', 'เช่น อยากได้เวลาฝึก 1 ชม./สัปดาห์')}</div>
-    <button class="btn" type="submit" style="width:100%;margin-top:8px">${c.goal ? '💾 บันทึกการแก้ไข' : '💾 บันทึกเป้าหมาย'}</button>
-    ${c.updated_at ? `<div class="small muted" style="margin-top:6px;text-align:center">บันทึกล่าสุด ${fd(String(c.updated_at).slice(0, 10))}</div>` : ''}</form></div>`;
-  /* "help" is stored together with "how" so nothing extra is needed in the database */
-  const how0 = String(c.how || ''); const m = how0.split('\n🙌 ช่วย: '); const f = $('#hgform');
-  f.help.value = m[1] || '';
-  f.onsubmit = async e => { e.preventDefault(); const fd2 = new FormData(f); const b = f.querySelector('button[type=submit]'); b.disabled = true;
-    const help = String(fd2.get('help') || '').trim(); const how = help ? '\n🙌 ช่วย: ' + help : '';
-    const { error: e2 } = await sb.rpc('health_goal_save', { p_area: fd2.get('area') || '', p_goal: fd2.get('goal') || '', p_how: how, p_measure: '',
-      p_prev_progress: fd2.get('pp') ? +fd2.get('pp') : null, p_prev_note: fd2.get('pn') || '' });
-    b.disabled = false; if (e2) return toast('บันทึกไม่ได้: ' + e2.message, true); toast('บันทึกเป้าหมายแล้ว 🎯'); hGoal(); };
-}
 async function hGoalsMgr() {
   const box = $('#hgoals'); if (!box) return;
   const { data: L, error } = await sb.rpc('health_goals_all'); if (error) { box.innerHTML = ''; return; }
