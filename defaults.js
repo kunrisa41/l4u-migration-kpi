@@ -117,12 +117,12 @@ export function diffSpecs(a, b) {
 export function defaultsCard(ctx, emb, st) {
   const { esc, content } = ctx;
   if (!D.spec || (!D.dirty && D.src !== content('defaults_spec'))) { D.spec = clone(getSpec(content)); D.saved = clone(D.spec); D.src = content('defaults_spec'); }
-  const mode = st.mode || 'view', edit = mode === 'edit', sync = getSync(content);
+  const mode = st.mode || 'all', edit = mode === 'edit', all = mode === 'all', sync = getSync(content);
   const areaOf = t => t.area || 'Restaurants';
   const areas = [...new Set(D.spec.tabs.map(areaOf))];
   if (!areas.includes(D.area)) D.area = areas[0];
   const atabs = D.spec.tabs.filter(t => areaOf(t) === D.area);
-  const tab = atabs.find(t => t.k === D.tab) || atabs[0]; if (!tab) return ''; D.tab = tab.k;
+  let tab = atabs.find(t => t.k === D.tab) || atabs[0]; if (!tab) return ''; D.tab = tab.k;
   const q = norm(D.q), nCh = D.dirty ? diffSpecs(D.saved, D.spec).length : 0;
   const dis = edit ? '' : 'disabled';
   const path = (s, p, f) => `${tab.k}|${s.k}|${p.k}|${f ? f.k : ''}`;
@@ -158,7 +158,7 @@ export function defaultsCard(ctx, emb, st) {
   };
   // text a person types into NEW (labels, messages, names, keys) gets a copy button in view mode
   const cpVal = f => f.secret ? (content(f.secret) || '') : String(f.v ?? '');
-  const canCopy = f => !edit && !f.dv && !f.copy && (f.t === 'text' || f.t === 'textarea' || f.secret || (!f.t && typeof f.v === 'string')) && cpVal(f).trim() !== '' && !/^-?\d+(\.\d+)?$/.test(cpVal(f).trim());
+  const canCopy = f => !edit && !f.dv && !f.copy && f.m !== 'manual' && !/^(shop'?s|from )/i.test(cpVal(f).trim()) && (f.t === 'text' || f.t === 'textarea' || f.secret || (!f.t && typeof f.v === 'string')) && cpVal(f).trim() !== '' && !/^-?\d+(\.\d+)?$/.test(cpVal(f).trim());
   const grp = (f, pa, pane) => { const md = MODE[f.m];
     if (f.t === 'info') { let tag = '';
       if (f.tag) { const num = l => Number((pane.f.find(x => x.l === l) || {}).v) || 0; tag = `<span class="cxtag">${esc(f.tag).replace('{wait}', `<u>${num('Time Till Confirm (minutes)') + num('Time Till Ready (minutes)')}</u>`)}</span>`; }
@@ -190,16 +190,35 @@ export function defaultsCard(ctx, emb, st) {
       modal = `<div class="cxmbg" data-dmclose><div class="cxmodal" onclick="event.stopPropagation()"><button class="cxmx" data-dmclose>×</button><div class="cxmhead"><h2>Edit Printer</h2><div>API Key: <span class="cxkey">ได้หลังกด Create Printer</span></div></div>
         <div class="cxitabs">${ms.panes.map((p, i) => `<span class="${i === pi ? 'on' : ''}" data-dpane="${ms.k}|${i}">${esc(p.p)}</span>`).join('')}</div>
         <div class="cxbody">${pane.f.map(f => grp(f, path(ms, pane, f), pane)).join('')}${edit ? `<button class="lnk cxadd" data-daddf="${path(ms, pane)}">+ เพิ่มช่องตั้งค่าในแท็บนี้</button>` : ''}<button class="cxsave" ${edit && nCh ? 'data-dsavebtn' : 'disabled'}>Save</button></div></div></div>`; } else D.modal = null; }
+  // 📜 one long page: every area, tab, section and pane open — just scroll
+  let allPage = '';
+  if (all) { const keepTab = tab; const parts = []; const jump = [];
+    for (const t of [...D.spec.tabs].sort((a, b) => areas.indexOf(areaOf(a)) - areas.indexOf(areaOf(b)))) { tab = t; const tid = 'dall-' + t.k; const tname = `${areaOf(t)}${t.t ? ' › ' + t.t : ''}`; let body = '';
+      for (const sx of t.secs) {
+        if (sx.cat) { body += `<div class="cxcat">${esc(sx.cat)}</div>`; continue; }
+        if (!hit(sx)) continue;
+        if (sx.grid) { body += `<div class="cxgrid">${sx.panes[0].f.filter(f => !q || norm(f.l + ' ' + (f.cat || '')).includes(q)).map(f => card(f, path(sx, sx.panes[0], f))).join('')}</div>`; continue; }
+        body += `<div class="cxacc open cxallsec"><div class="cxhead"><span class="nm">${sx.hidden ? '🖨️ ' : ''}${esc(sx.s)}</span></div>` + sx.panes.map(pn => {
+          const fl = pn.f.filter(f => !q || norm(f.l + ' ' + sx.s + ' ' + pn.p + ' ' + (f.n || '')).includes(q)); if (!fl.length) return '';
+          return `${sx.panes.length > 1 ? `<div class="cxallpane">${esc(pn.p)}</div>` : ''}<div class="cxbody">${fl.map(f => grp(f, path(sx, pn, f), pn)).join('')}</div>`; }).join('') + `</div>`;
+      }
+      if (!body.replace(/<div class="cxcat">.*?<\/div>/g, '').trim()) continue;
+      jump.push(`<a href="#${tid}" data-djump="${tid}">${esc(tname)}</a>`);
+      parts.push(`<div class="cxallh" id="${tid}">${esc(tname)}</div><div class="cxcard">${body}</div>`); }
+    tab = keepTab;
+    allPage = `<div class="cxpage cxall"><div class="cxtop"><h1>Settings ทั้งหมด</h1><input class="cxq" id="dq" placeholder="🔎 ค้นหาการตั้งค่า" value="${esc(D.q)}"></div>
+      <div class="cxjump">${jump.join('')}</div>${parts.join('') || '<p class="cxhelp">ไม่พบการตั้งค่าที่ค้นหา</p>'}<div class="cxlegend">${legend}</div></div>`; }
   const nav = `<div class="cxnav"><span class="cxlogo"><b>LOCAL</b><small>FOR YOU</small></span>${areas.map(a => `<span class="${a === D.area ? 'on' : ''}" data-darea="${esc(a)}">${esc(a)}</span>`).join('')}</div>`;
   const page = `<div class="sheetwrap dwrap"><div class="cxpage ${edit ? 'editing' : ''} ${modal ? 'hasmodal' : ''}">${nav}<div class="cxtop"><h1>${esc(D.area === 'Restaurants' ? 'Settings' : (tab.h1 || D.area))}</h1><input class="cxq" id="dq" placeholder="🔎 ค้นหาการตั้งค่า" value="${esc(D.q)}"></div>
     ${D.area === 'Restaurants' ? '' : ''}<div class="cxcard">${atabs.length > 1 || tab.t ? `<div class="cxtabs">${atabs.map(t => `<span class="${t.k === tab.k ? 'on' : ''}" data-dtab="${t.k}">${esc(t.t)}</span>`).join('')}</div>` : ''}${rows}</div>
     <div class="cxlegend">${legend}</div>${modal}</div><div class="sheetgut" title="เลื่อน Dashboard ตรงนี้">⇕</div></div>`;
-  return `<div class="card sheetcard dcard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${esc(emb.t)} <small>ค่ามาตรฐานตอนตั้งร้านใหม่ · หน้าตาเหมือนหน้า Settings ของ NEW</small></h2>
-      <span class="seg"><label><input type="radio" name="dmode" data-dmode="edit" ${mode === 'edit' ? 'checked' : ''}><b>✏️ แก้ไข</b></label><label><input type="radio" name="dmode" data-dmode="view" ${mode === 'view' ? 'checked' : ''}><b>👁️ ดูอย่างเดียว</b></label><label><input type="radio" name="dmode" data-dmode="doc" ${mode === 'doc' ? 'checked' : ''}><b>📄 Google Doc</b></label></span>
+  return `<div class="card sheetcard dcard ${D.fs ? 'dfs' : ''}"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${esc(emb.t)} <small>ค่ามาตรฐานตอนตั้งร้านใหม่ · หน้าตาเหมือนหน้า Settings ของ NEW</small></h2>
+      <span class="seg"><label><input type="radio" name="dmode" data-dmode="edit" ${mode === 'edit' ? 'checked' : ''}><b>✏️ แก้ไข</b></label><label><input type="radio" name="dmode" data-dmode="view" ${mode === 'view' ? 'checked' : ''}><b>👁️ ดูอย่างเดียว</b></label><label><input type="radio" name="dmode" data-dmode="all" ${mode === 'all' ? 'checked' : ''}><b>📜 ดูทั้งหมด</b></label><label><input type="radio" name="dmode" data-dmode="doc" ${mode === 'doc' ? 'checked' : ''}><b>📄 Google Doc</b></label></span>
       ${emb.u ? `<a class="btn s" href="${esc(emb.u)}" target="_blank" rel="noopener">เปิด Doc ในแท็บใหม่</a>` : ''}
       ${ctx.isMgr() ? '<button class="btn s" id="dsetup">⚙️ เชื่อม Google Doc</button>' : ''}
+      ${mode !== 'doc' ? `<button class="btn s ${D.fs ? 'p' : ''}" id="dfs">${D.fs ? '✕ ออกจากเต็มจอ' : '⛶ เต็มจอ'}</button>` : ''}
       <button class="btn s" data-etg="${st.i}">${st.open !== false ? 'ซ่อน' : 'แสดง'}</button></div>
-    ${st.open !== false ? (mode === 'doc' ? st.iframe : `<div class="row" style="align-items:center;gap:8px;margin:8px 0">${syncLine}</div>${page}
+    ${st.open !== false ? (mode === 'doc' ? st.iframe : `<div class="row" style="align-items:center;gap:8px;margin:8px 0">${syncLine}</div>${all ? allPage : page}
       ${edit ? `<div class="dsave ${nCh ? 'on' : ''}"><span>${nCh ? `แก้ไขแล้ว <b>${nCh}</b> จุด — ยังไม่บันทึก` : 'ยังไม่มีการแก้ไข — เปลี่ยนค่าได้เลย'}</span><span><button class="btn s" id="dcancel" ${nCh ? '' : 'disabled'}>ยกเลิก</button> <button class="btn s p" id="dsave" ${nCh ? '' : 'disabled'}>💾 บันทึก${sync && sync.url ? ' + อัปเดต Google Doc' : ''}</button></span></div>` : ''}`) : ''}</div>`;
 }
 
@@ -217,6 +236,9 @@ export function bindDefaults(ctx, setMode) {
   const { esc, toast, openModal, closeModal, content } = ctx; const $$ = s => document.querySelectorAll(s), $i = s => document.getElementById(s);
   { const b = document.querySelector('.cxpage'); if (b) { if (D.sy) b.scrollTop = D.sy; b.addEventListener('scroll', () => { D.sy = b.scrollTop; }, { passive: true }); } }
   if (!document.querySelector('.dcard')) return;
+  { const b = document.getElementById('dfs'); if (b) b.onclick = () => { D.fs = !D.fs; document.body.classList.toggle('noscroll', !!D.fs); ctx.render(); }; }
+  if (!window.__dfsEsc) { window.__dfsEsc = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && D.fs) { D.fs = false; document.body.classList.remove('noscroll'); ctx.render(); } }); }
+  $$('[data-djump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.djump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $$('[data-dmode]').forEach(x => x.onchange = () => { if (D.dirty && x.dataset.dmode !== 'edit' && !confirm('มีการแก้ไขที่ยังไม่บันทึก — ทิ้งการแก้ไข?')) return ctx.render(); if (x.dataset.dmode !== 'edit') { D.dirty = false; D.spec = null; } setMode(x.dataset.dmode); });
   $$('[data-dtab]').forEach(b => b.onclick = () => { D.tab = b.dataset.dtab; D.modal = null; D.sy = 0; keep(ctx); });
   $$('[data-darea]').forEach(b => b.onclick = () => { D.area = b.dataset.darea; D.tab = ''; D.modal = null; D.sy = 0; keep(ctx); });

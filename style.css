@@ -724,3 +724,12 @@ label.hbchk{width:auto!important;white-space:nowrap}label.hbchk input{width:auto
 .cxcopy2{font-size:12px;padding:3px 9px}
 
 .cxlab .cxcopy{margin-left:10px}
+
+/* Default Settings: one long page + full screen */
+.cxpage.cxall{height:auto;max-height:none;overflow:visible;padding:0 22px 22px}
+.cxall .cxallh{position:sticky;top:0;z-index:3;background:#1F2A44;color:#fff;font-weight:700;font-size:16px;padding:10px 16px;border-radius:8px;margin:22px 0 8px}
+.cxall .cxallsec .cxhead{cursor:default}.cxall .cxallpane{font-weight:700;color:#273B91;padding:10px 20px 0}
+.cxjump{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.cxjump a{font-size:12.5px;padding:4px 10px;border-radius:14px;background:#fff;border:1px solid #CBD5E1;color:#1F2A44;text-decoration:none}.cxjump a:hover{background:#EEF2FF}
+.dcard.dfs{position:fixed;inset:0;z-index:60;margin:0;border-radius:0;overflow:auto;padding:16px 22px}
+.dcard.dfs .cxpage:not(.cxall){height:calc(100vh - 170px)}.dcard.dfs .dwrap .sheetgut{display:none}
+body.noscroll{overflow:hidden}
