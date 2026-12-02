@@ -750,3 +750,6 @@ body.noscroll{overflow:hidden}
 /* in the normal (not full-screen) view, stay below the app's sticky top bar */
 .dcard:not(.dfs) .cxall .cxallh{top:var(--apptop,52px)}
 .dcard:not(.dfs) .cxside{top:calc(var(--apptop,52px) + 14px)}
+
+.docfit{flex:1;min-width:0;height:max(560px,calc(100vh - 200px));overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff;position:relative}
+.docfit iframe.sheetframe{position:absolute;left:0;top:0;border:0;border-radius:0;transform-origin:0 0;max-width:none}

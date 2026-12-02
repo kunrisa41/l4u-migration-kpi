@@ -1335,7 +1335,7 @@ function sheetCard() {
   const list = embeds(); if (!list.length && !isMgr()) return '';
   S.emb = S.emb || {};
   return list.map((e, i) => { const st = S.emb[i] || {}; const mode = st.mode || 'view'; const open = st.open !== false;
-    if (isDefaultsEmbed(e)) { const ds = embedSrc(e.u, 'view'); return defaultsCard(dctx(), e, Object.assign({}, st, { i, iframe: ds ? `<div class="sheetwrap"><iframe class="sheetframe" src="${esc(ds)}" loading="eager"></iframe><div class="sheetgut">⇕</div></div>` : '<p class="muted">ไม่มีลิงก์ Google Doc</p>' })); }
+    if (isDefaultsEmbed(e)) { const ds = embedSrc(e.u, 'view'); return defaultsCard(dctx(), e, Object.assign({}, st, { i, iframe: ds ? `<div class="sheetwrap"><div class="docfit"><iframe class="sheetframe" src="${esc(ds)}" loading="eager"></iframe></div><div class="sheetgut">⇕</div></div>` : '<p class="muted">ไม่มีลิงก์ Google Doc</p>' })); }
     const src = embedSrc(e.u, mode, mode === 'edit' ? st.jump : null); const isSh = /spreadsheets\/d\//.test(e.u || '');
     return `<div class="card sheetcard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${esc(e.t)} <small>แก้ไขตรงนี้ได้เลย · อัปเดต real-time กับ Google${isSh ? ' · 🔍 หาร้าน: โหมด 👁️ ดูอย่างเดียว → คลิกที่ว่างนอกชีต → กด ⌘ Cmd + F' : ''}</small></h2>
       ${src ? `<span class="seg"><label><input type="radio" name="em${i}" data-em="${i}" value="edit" ${mode === 'edit' ? 'checked' : ''}><b>✏️ แก้ไข</b></label><label><input type="radio" name="em${i}" data-em="${i}" value="view" ${mode === 'view' ? 'checked' : ''}><b>👁️ ดูอย่างเดียว</b></label></span>
@@ -2806,3 +2806,9 @@ sb.auth.onAuthStateChange(async (_ev, session) => {
   const inner = render;
   render = function () { dsave(); save(); inner(); drestore(); restore(); };
 }
+/* Google Doc view: Google draws a fixed-width page, so render it narrow and scale it up to fill the box */
+const DOC_W = 860;
+function fitDocs() { document.querySelectorAll('.docfit').forEach(w => { const f = w.querySelector('iframe'); if (!f || !w.clientWidth) return;
+  const sc = Math.max(1, w.clientWidth / DOC_W); f.style.width = (w.clientWidth / sc) + 'px'; f.style.height = (w.clientHeight / sc) + 'px'; f.style.transform = `scale(${sc})`; }); }
+new MutationObserver(() => { if (document.querySelector('.docfit iframe:not([style])')) fitDocs(); }).observe(document.body, { childList: true, subtree: true });
+window.addEventListener('resize', fitDocs);
