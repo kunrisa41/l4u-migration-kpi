@@ -354,7 +354,6 @@ function dnsModal(x) {
     if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return toast('ใส่ชื่อโดเมนให้ถูก เช่น shopname.com.au', true);
     if (upN) return toast('รอรูปอัปโหลดให้เสร็จก่อนนะ', true);
     if (!L.length && !imgs.length) return toast('ใส่ Name Servers หรือแนบรูปอย่างน้อย 1 อย่าง', true);
-    if (false) return toast('รอรูปอัปโหลดให้เสร็จก่อนนะ', true);
     const rec = { domain: d, ns: L, img: imgs, note: $('#dn_n').value.trim() || null, updated_by: S.me.code, updated_at: new Date().toISOString() };
     const q = isNew ? sb.from('dns_records').insert(Object.assign(rec, { created_by: S.me.code })) : sb.from('dns_records').update(rec).eq('id', x.id);
     const { error } = await q; if (error) return toast(/duplicate|unique/i.test(error.message) ? `มีโดเมน ${d} อยู่แล้ว — ค้นหาแล้วกด ✏️ เพื่อแก้` : 'บันทึกไม่ได้: ' + error.message, true);
