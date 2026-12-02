@@ -726,7 +726,8 @@ label.hbchk{width:auto!important;white-space:nowrap}label.hbchk input{width:auto
 .cxlab .cxcopy{margin-left:10px}
 
 /* Default Settings: one long page + full screen */
-.cxpage.cxall{height:auto;max-height:none;overflow:visible;padding:0 22px 22px}
+.cxpage.cxall{flex:1;min-width:0;height:calc(100vh - 170px);min-height:520px;max-height:none;overflow:auto;padding:0 22px 22px}
+.dcard.dfs .cxpage.cxall{height:auto;overflow:visible}
 .cxall .cxallh{position:sticky;top:0;z-index:3;background:#1F2A44;color:#fff;font-weight:700;font-size:16px;padding:10px 16px;border-radius:8px;margin:64px 0 12px}
 .cxall .cxjump+.cxallh{margin-top:18px}
 .cxall .cxallsec .cxhead{cursor:default}.cxall .cxallpane{font-weight:700;color:#273B91;padding:10px 20px 0}
@@ -748,8 +749,7 @@ body.noscroll{overflow:hidden}
 .cxallgrid .cxjump{display:none}
 @media (max-width:1100px){.cxallgrid{grid-template-columns:minmax(0,1fr)}.cxallgrid .cxcol{grid-column:1}.cxside{display:none}.cxallgrid .cxjump{display:flex}}
 /* in the normal (not full-screen) view, stay below the app's sticky top bar */
-.dcard:not(.dfs) .cxall .cxallh{top:var(--apptop,52px)}
-.dcard:not(.dfs) .cxside{top:calc(var(--apptop,52px) + 14px)}
 
 .docfit{flex:1;min-width:0;height:max(560px,calc(100vh - 200px));overflow:hidden;border:1px solid var(--line);border-radius:10px;background:#fff;position:relative}
 .docfit iframe.sheetframe{position:absolute;left:0;top:0;border:0;border-radius:0;transform-origin:0 0;max-width:none}
+.dwrap:has(.cxall) .sheetgut{height:auto;align-self:stretch}
