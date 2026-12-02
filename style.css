@@ -722,3 +722,5 @@ label.hbchk{width:auto!important;white-space:nowrap}label.hbchk input{width:auto
 .zoomwrap{max-height:78vh;overflow:auto;border-radius:10px;background:#F8FAFC}.zoomwrap img{width:100%;display:block}#modal-box.wide{max-width:min(1100px,94vw);width:94vw}
 
 .cxcopy2{font-size:12px;padding:3px 9px}
+
+.cxlab .cxcopy{margin-left:10px}
