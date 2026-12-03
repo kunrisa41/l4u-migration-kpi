@@ -1028,8 +1028,20 @@ function pickRests() {
   return Object.keys(tag).map(rid => S.rests.find(r => r.rid === rid)).filter(r => r && !seen.has(rkey(r.name)) && seen.add(rkey(r.name)))
     .map(r => ({ r, rec: tag[r.rid].has('rec'), cal: tag[r.rid].has('cal') })).sort((a, b) => a.r.name.localeCompare(b.r.name));
 }
+/* a store must be checked with LFY Recorder before it can be recorded as LIVE */
+function needRecorder(name) {
+  openModal(`<h3>🧪 ตรวจร้านด้วย LFY Recorder ก่อน</h3>
+    <p><b>${esc(name)}</b> ยังไม่เคยตรวจด้วย LFY Recorder จึงยังบันทึก LIVE ไม่ได้</p>
+    <ol class="steps"><li>กด <b>▶️ ไปตรวจด้วย Recorder</b> — ระบบเปิด LFY Recorder พร้อมชื่อร้าน และพาไปหน้า Pre-Live Checklist</li>
+      <li>ตรวจให้เสร็จ ผลจะขึ้นเองในหน้า Pre-Live</li><li>จากนั้นกด 🔴 Record LIVE แล้วเลือกร้านนี้ได้</li></ol>
+    <div class="actions"><button class="btn" id="cx">ปิด</button><button class="btn p" id="gorec">▶️ ไปตรวจด้วย Recorder</button></div>`);
+  $('#cx').onclick = closeModal;
+  $('#gorec').onclick = () => { closeModal(); window.open('http://localhost:3210/?shop=' + encodeURIComponent(name), '_blank', 'noopener');
+    S.pl = { checks: {}, inspector: S.me.code, store_name: name }; S.tab = 'prelive'; render(); window.scrollTo(0, 0); };
+}
 function storePick(id, cur, recOnly) {
   const L = pickRests().filter(x => !recOnly || x.rec); const cr = cur ? findRest(cur) : null;
+  if (recOnly && cur && !L.some(x => rkey(x.r.name) === rkey(cur))) cur = '';
   if (cur && !L.some(x => x.r === cr || rkey(x.r.name) === rkey(cur))) L.unshift({ r: cr || { name: cur }, rec: false, cal: false, old: true });
   return `<select id="${id}" class="storepick"><option value="">— เลือกร้าน —</option>${L.map(x => `<option value="${esc(x.r.name)}" ${cur && rkey(x.r.name) === rkey(cur) ? 'selected' : ''}>${esc(x.r.name)}${x.cal ? ' · 📅 Calendar' : ''}${x.rec ? ' · 🧪 Recorder' : ''}</option>`).join('')}</select>
     <div class="small muted" style="margin-top:3px">${recOnly ? `เลือกได้เฉพาะร้านที่ตรวจด้วย LFY Recorder แล้ว${L.length ? '' : ' — ยังไม่มีร้าน ให้ตรวจด้วย Recorder ก่อน'}` : `เลือกได้เฉพาะร้านที่มีนัดใน Calendar หรือตรวจด้วย Recorder แล้ว${L.length ? '' : ' — ยังไม่มีร้าน ให้ลงนัดก่อน'}`}</div>`;
@@ -1182,7 +1194,9 @@ function activityModal(kind, a, pre) {
   });
   $('#cx').onclick = closeModal;
   if ($('#ns')) $('#ns').onclick = () => { const r = document.querySelector('[name="a_s"][value="No-show"]'); r.checked = true; r.onchange(); $('#a_id').focus(); };
-  if ($('#golive')) $('#golive').onclick = () => { closeModal(); activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
+  if ($('#golive')) $('#golive').onclick = () => { closeModal();
+    if (!pickRests().some(x => x.rec && rkey(x.r.name) === rkey(a.store_name))) return needRecorder(a.store_name);
+    activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
   if ($('#del')) $('#del').onclick = async () => {
     if (!confirm('ลบรายการนี้?' + (isAp ? ' (นัดใน Google Calendar จะถูกลบด้วย)' : ''))) return;
     closeModal(); await save(sb.from('activities').delete().eq('id', a.id), 'ลบแล้ว');
