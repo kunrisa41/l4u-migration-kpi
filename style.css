@@ -765,3 +765,5 @@ body.noscroll{overflow:hidden}
 .hlock.hnamed{background:#EFF6FF;border-color:#BFDBFE}
 .htalk{display:flex!important;align-items:flex-start;gap:8px;justify-content:flex-start;text-align:left;cursor:pointer}
 .htalk input{width:auto!important;margin-top:3px;flex:none}
+
+.perfbar{position:sticky;top:52px;z-index:5}

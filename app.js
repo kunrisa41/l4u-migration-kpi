@@ -2294,11 +2294,10 @@ function viewPerfTeam() {
   S.perfRange = { A, B, label };
   const isNow = !A || (C.iso(C.today()) >= A && C.iso(C.today()) <= B);
   const nowWord = { day: 'วันนี้', week: 'สัปดาห์นี้', month: 'เดือนนี้' }[P.mode];
-  $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0;min-width:220px">Team Performance <small>จากนัดหมายและ LIVE ที่บันทึก</small></h2>
+  $('#main').innerHTML = `<div class="card perfbar"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0;min-width:220px">Team Performance <small>จากนัดหมายและ LIVE ที่บันทึก</small></h2>
     <div class="seg">${[['day', 'วัน'], ['week', 'สัปดาห์'], ['month', 'เดือน'], ['all', 'ทั้งหมด']].map(([k, t]) => `<button class="btn s ${P.mode === k ? 'p' : ''}" data-pm="${k}">${t}</button>`).join('')}</div>
     ${A ? `<div class="row" style="gap:4px;align-items:center"><button class="btn s" data-pstep="-1" title="ก่อนหน้า">‹</button><b style="min-width:150px;text-align:center">${esc(label)}${isNow ? ` <span class="small muted">(${nowWord})</span>` : ''}</b><button class="btn s" data-pstep="1" title="ถัดไป">›</button>
       ${isNow ? '' : `<button class="btn s" data-pstep="0">${nowWord}</button>`}<input type="${P.mode === 'month' ? 'month' : 'date'}" id="pat" value="${P.mode === 'month' ? P.at.slice(0, 7) : P.at}" style="width:auto" title="เลือกวันที่"></div>` : ''}</div></div>
-  <div id="hof"></div>
   <div class="mgrid">${S.members.filter(m => m.active).map(m => { const t = dailyT(m);
     const ap = (S.acts || []).filter(a => a.kind === 'appointment' && a.member_code === m.code && inP(apptDay(a)));
     const lv = (S.acts || []).filter(a => a.kind === 'live' && a.member_code === m.code && inP(a.act_date)).length;
@@ -2308,7 +2307,7 @@ function viewPerfTeam() {
     const k = (l, v, s) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     return `<div class="card"><h2>${esc(m.name)}${m.is_manager ? ' ⭐' : ''} <small>${esc(m.role)} · Daily: LIVE ${t.live} • นัด ${t.appt}</small></h2><div class="grid g3">
       ${k('🔴 LIVE', lv, 'ร้านที่เปิดแล้ว')}${k('📅 นัดทั้งหมด', ap.length, `รอ ${n('Scheduled') + n('Rescheduled')}`)}${k('❌ No-show', n('No-show'), done ? 'อัตรา ' + pct(n('No-show') / done) : '')}
-      ${k('⚠️ ติดปัญหา', n('Problem'), 'LIVE ไม่ได้')}${k('✅ Pre-Live', pl.length, `ครบ 100%: ${pl.filter(p => p.done >= PL_REQ).length}`)}</div></div>`; }).join('')}</div>`;
+      ${k('⚠️ ติดปัญหา', n('Problem'), 'LIVE ไม่ได้')}${k('✅ Pre-Live', pl.length, `ครบ 100%: ${pl.filter(p => p.done >= PL_REQ).length}`)}</div></div>`; }).join('')}</div><div id="hof"></div>`;
   document.querySelectorAll('[data-pm]').forEach(x => x.onclick = () => { P.mode = x.dataset.pm; render(); });
   document.querySelectorAll('[data-pstep]').forEach(x => x.onclick = () => { const st = +x.dataset.pstep;
     if (!st) P.at = C.iso(C.today()); else { const t = C.parseD(P.at) || C.today();
