@@ -2418,6 +2418,7 @@ async function viewGcal() {
   $('#gsv').onclick = async () => { const { error } = await sb.rpc('gcal_set_url', { p_url: $('#gurl').value.trim() }); if (error) return toast(error.message, true); toast('บันทึกแล้ว'); viewGcal(); };
   if ($('#gof')) $('#gof').onclick = async () => { if (!confirm('ยกเลิกการส่งนัดเข้า Google Calendar?')) return; await sb.rpc('gcal_set_url', { p_url: '' }); viewGcal(); };
   if ($('#gts')) $('#gts').onclick = async () => { const { error } = await sb.rpc('gcal_test'); if (error) return toast(error.message, true); toast('ส่งนัดทดสอบแล้ว — ดูในปฏิทินภายใน 1 นาที'); };
+  $('#main').insertAdjacentHTML('afterbegin', '<div id="mondaybox"></div>'); mondayCard();
 }
 
 // --- Audit Reports (PDF archive) ---
@@ -2806,3 +2807,56 @@ function fitDocs() { document.querySelectorAll('.docfit').forEach(w => { const f
   const sc = Math.max(1, w.clientWidth / DOC_W); f.style.width = (w.clientWidth / sc) + 'px'; f.style.height = (w.clientHeight / sc) + 'px'; f.style.transform = `scale(${sc})`; }); }
 new MutationObserver(() => { if (document.querySelector('.docfit iframe:not([style])')) fitDocs(); }).observe(document.body, { childList: true, subtree: true });
 window.addEventListener('resize', fitDocs);
+
+const $$ = s => [...document.querySelectorAll(s)];
+/* 🟣 monday.com — a store recorded LIVE here sets its status on the monday.com board (Manager setup) */
+async function mondayCall(body) { const { data, error } = await sb.functions.invoke('monday', { body }); if (error) throw new Error(error.message); if (data && data.error) throw new Error(data.error); return data; }
+async function mondayCard() {
+  const box = $('#mondaybox'); if (!box) return; S.mon = S.mon || {};
+  const { data: st, error } = await sb.rpc('monday_status'); if (error) { box.innerHTML = `<div class="card">monday.com: ${esc(error.message)}</div>`; return; }
+  const { data: logs } = await sb.from('monday_log').select('*').order('at', { ascending: false }).limit(15);
+  const M = S.mon; const ready = st.has_token && st.board_id && st.column_id && st.label;
+  box.innerHTML = `<div class="card"><h2>🟣 monday.com — ร้าน LIVE แล้ว เปลี่ยนสถานะให้เอง <small>บันทึก 🔴 Record LIVE ในแอปนี้ → ร้านเดียวกันบน monday.com เปลี่ยนสถานะให้อัตโนมัติ</small></h2>
+    <div>${st.enabled && ready ? badge('✓ เปิดใช้งาน', 'good') : ready ? badge('ตั้งค่าครบแล้ว แต่ยังปิดอยู่', 'warn') : badge('ยังตั้งค่าไม่ครบ', 'warn')}</div>
+    <ol class="steps">
+      <li><b>API token:</b> ใน monday.com กดรูปโปรไฟล์ (มุมขวาบน) → <b>Developers</b> → <b>API token</b> → <b>Show</b> → คัดลอก แล้ววางที่นี่ → กด บันทึก
+        <div class="row" style="gap:8px;margin-top:6px"><input id="mn_tok" type="password" placeholder="${st.has_token ? '✓ ใส่ไว้แล้ว (ใส่ใหม่ถ้าต้องการเปลี่ยน)' : 'วาง API token'}" style="flex:1"><button class="btn s p" id="mn_tsv">บันทึก token</button></div>
+        <div class="small muted">token เก็บในฐานข้อมูลส่วนตัว ไม่มีใครเห็น และไม่อยู่ในหน้าเว็บ</div></li>
+      <li><b>Board:</b> ${st.board_name ? `<b>${esc(st.board_name)}</b> ` : ''}<button class="btn s" id="mn_lb" ${st.has_token ? '' : 'disabled'}>${st.board_id ? 'เปลี่ยน board' : 'โหลดรายชื่อ board'}</button>
+        ${M.boards ? `<select id="mn_b" style="margin-top:6px;width:100%"><option value="">— เลือก board —</option>${M.boards.map(b => `<option value="${esc(b.id)}" ${b.id === st.board_id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>` : ''}</li>
+      <li><b>คอลัมน์และสถานะที่จะตั้ง:</b> ${st.column_title ? `${esc(st.column_title)} → <b>${esc(st.label || '?')}</b> ` : ''}<button class="btn s" id="mn_lc" ${st.board_id ? '' : 'disabled'}>${st.column_id ? 'เปลี่ยน' : 'โหลดคอลัมน์'}</button>
+        ${M.cols ? `<div class="row" style="gap:8px;margin-top:6px"><select id="mn_c" style="flex:1">${M.cols.map(c => `<option value="${esc(c.id)}" ${c.id === (M.col || st.column_id) ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select>
+          <select id="mn_l" style="flex:2"><option value="">— เลือกสถานะ —</option>${((M.cols.find(c => c.id === (M.col || st.column_id)) || M.cols[0] || {}).labels || []).map(l => `<option ${l === st.label ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+          <button class="btn s p" id="mn_csv">บันทึก</button></div>` : ''}</li>
+      <li><b>เปิดใช้งาน:</b> <label class="row" style="gap:6px;display:inline-flex;align-items:center"><input type="checkbox" id="mn_on" ${st.enabled ? 'checked' : ''} ${ready ? '' : 'disabled'} style="width:auto"> ส่งอัตโนมัติทุกครั้งที่บันทึก Record LIVE</label></li>
+    </ol>
+    ${ready ? `<div class="hsec">ร้านที่ LIVE แล้ว (${st.live.length}) — ส่งไป monday.com เองได้</div>
+      <div class="tw"><table class="rtab"><tbody>${st.live.map((x, i) => `<tr><td>${esc(x.store)}</td><td class="small muted">${fd(x.date)}</td><td style="text-align:right"><button class="btn s" data-mnchk="${i}">🔍 ดูรายการบน monday</button> <button class="btn s p" data-mnpush="${i}">ส่ง → ${esc(st.label)}</button></td></tr>`).join('') || '<tr><td class="muted">ยังไม่มี</td></tr>'}</tbody></table></div>` : ''}
+    <div id="mn_pick"></div>
+    ${(logs || []).length ? `<div class="hsec">ประวัติการส่ง</div><div class="tw"><table class="rtab"><tbody>${logs.map(l => `<tr><td class="small">${fmtDT(l.at)}</td><td>${esc(l.store_name || '')}</td><td>${l.ok ? '✅' : '⚠️'} ${esc(l.item_name || '')} <span class="small muted">${esc(l.msg || '')}</span></td>
+      <td>${l.ok ? '' : `<button class="btn s" data-mnfix="${esc(l.store_name || '')}" data-mnrid="${esc(l.rid || '')}">เลือกรายการเอง</button>`}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+  const busy = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { toast(e.message, true); } b.disabled = false; };
+  $('#mn_tsv').onclick = e => busy(e.target, async () => { const v = $('#mn_tok').value.trim(); if (!v) return toast('วาง token ก่อน', true);
+    const d = await mondayCall({ action: 'boards', api_token: v }); await sb.rpc('monday_save', { p: { api_token: v } }); M.boards = d.boards; toast(`เชื่อมได้แล้ว (${d.me || 'monday.com'}) — เลือก board ต่อ`); mondayCard(); });
+  $('#mn_lb').onclick = e => busy(e.target, async () => { M.boards = (await mondayCall({ action: 'boards' })).boards; mondayCard(); });
+  if ($('#mn_b')) $('#mn_b').onchange = async e => { const b = M.boards.find(x => x.id === e.target.value); if (!b) return;
+    await sb.rpc('monday_save', { p: { board_id: b.id, board_name: b.name, column_id: '', column_title: '', label: '', enabled: false } }); M.boards = null;
+    M.cols = (await mondayCall({ action: 'columns', board_id: b.id })).columns; M.col = (M.cols.find(c => /mig\s*status/i.test(c.title)) || M.cols[0] || {}).id; mondayCard(); };
+  $('#mn_lc').onclick = e => busy(e.target, async () => { M.cols = (await mondayCall({ action: 'columns', board_id: st.board_id })).columns; M.col = st.column_id || (M.cols.find(c => /mig\s*status/i.test(c.title)) || M.cols[0] || {}).id; mondayCard(); });
+  if ($('#mn_c')) $('#mn_c').onchange = e => { M.col = e.target.value; mondayCard(); };
+  if ($('#mn_csv')) $('#mn_csv').onclick = async () => { const c = M.cols.find(x => x.id === $('#mn_c').value); const l = $('#mn_l').value; if (!c || !l) return toast('เลือกคอลัมน์และสถานะ', true);
+    await sb.rpc('monday_save', { p: { column_id: c.id, column_title: c.title, label: l } }); M.cols = null; toast('บันทึกแล้ว'); mondayCard(); };
+  $('#mn_on').onchange = async e => { await sb.rpc('monday_save', { p: { enabled: e.target.checked } }); toast(e.target.checked ? 'เปิดใช้งานแล้ว' : 'ปิดแล้ว'); mondayCard(); };
+  $$('[data-mnpush]').forEach(b => b.onclick = () => busy(b, async () => { const x = st.live[+b.dataset.mnpush]; if (!confirm(`เปลี่ยนสถานะ "${x.store}" บน monday.com เป็น "${st.label}"?`)) return;
+    const r = await mondayCall({ action: 'push', rid: x.rid, store: x.store }); toast(r.ok ? `✅ ${r.item_name}: ${r.msg}` : '⚠️ ' + r.msg, !r.ok); mondayCard(); }));
+  $$('[data-mnchk]').forEach(b => b.onclick = () => busy(b, async () => { const x = st.live[+b.dataset.mnchk]; const r = await mondayCall({ action: 'push', rid: x.rid, store: x.store, dry: true });
+    toast(r.ok ? `เจอบน monday: ${r.item.name} · ${r.item.group} · สถานะตอนนี้ ${r.item.status || '(ว่าง)'}` : '⚠️ ' + r.msg, !r.ok); }));
+  const picker = (store, rid) => { $('#mn_pick').innerHTML = `<div class="card" style="margin-top:10px;background:#F8FAFC"><b>เลือกรายการบน monday.com ให้ร้าน "${esc(store)}"</b>
+      <div class="row" style="gap:8px;margin-top:6px"><input id="mn_q" placeholder="พิมพ์ชื่อร้านบน monday" value="${esc(store.split(/[\s(]/)[0])}" style="flex:1"><button class="btn s" id="mn_qs">ค้นหา</button></div><div id="mn_res" style="margin-top:6px"></div></div>`;
+    const go = () => busy($('#mn_qs'), async () => { const r = await mondayCall({ action: 'search', q: $('#mn_q').value });
+      $('#mn_res').innerHTML = r.items.map(i => `<div class="row" style="gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)"><div style="flex:1">${esc(i.name)} <span class="small muted">· ${esc(i.group)} · ${esc(i.status || '-')}</span></div><button class="btn s p" data-mnitem="${esc(i.id)}">เลือก</button></div>`).join('') || '<span class="muted">ไม่พบ</span>';
+      $$('[data-mnitem]').forEach(x => x.onclick = () => busy(x, async () => { if (!confirm(`เปลี่ยนสถานะบน monday.com เป็น "${st.label}"?`)) return; const r2 = await mondayCall({ action: 'push', rid: rid || null, store, item_id: x.dataset.mnitem });
+        toast(r2.ok ? `✅ ${r2.item_name}: ${r2.msg}` : '⚠️ ' + r2.msg, !r2.ok); mondayCard(); })); });
+    $('#mn_qs').onclick = go; go(); };
+  $$('[data-mnfix]').forEach(b => b.onclick = () => picker(b.dataset.mnfix, b.dataset.mnrid));
+}
