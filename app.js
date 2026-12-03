@@ -1025,11 +1025,11 @@ function pickRests() {
   return Object.keys(tag).map(rid => S.rests.find(r => r.rid === rid)).filter(r => r && !seen.has(rkey(r.name)) && seen.add(rkey(r.name)))
     .map(r => ({ r, rec: tag[r.rid].has('rec'), cal: tag[r.rid].has('cal') })).sort((a, b) => a.r.name.localeCompare(b.r.name));
 }
-function storePick(id, cur) {
-  const L = pickRests(); const cr = cur ? findRest(cur) : null;
+function storePick(id, cur, recOnly) {
+  const L = pickRests().filter(x => !recOnly || x.rec); const cr = cur ? findRest(cur) : null;
   if (cur && !L.some(x => x.r === cr || rkey(x.r.name) === rkey(cur))) L.unshift({ r: cr || { name: cur }, rec: false, cal: false, old: true });
   return `<select id="${id}" class="storepick"><option value="">— เลือกร้าน —</option>${L.map(x => `<option value="${esc(x.r.name)}" ${cur && rkey(x.r.name) === rkey(cur) ? 'selected' : ''}>${esc(x.r.name)}${x.cal ? ' · 📅 Calendar' : ''}${x.rec ? ' · 🧪 Recorder' : ''}</option>`).join('')}</select>
-    <div class="small muted" style="margin-top:3px">เลือกได้เฉพาะร้านที่มีนัดใน Calendar หรือตรวจด้วย Recorder แล้ว${L.length ? '' : ' — ยังไม่มีร้าน ให้ลงนัดก่อน'}</div>`;
+    <div class="small muted" style="margin-top:3px">${recOnly ? `เลือกได้เฉพาะร้านที่ตรวจด้วย LFY Recorder แล้ว${L.length ? '' : ' — ยังไม่มีร้าน ให้ตรวจด้วย Recorder ก่อน'}` : `เลือกได้เฉพาะร้านที่มีนัดใน Calendar หรือตรวจด้วย Recorder แล้ว${L.length ? '' : ' — ยังไม่มีร้าน ให้ลงนัดก่อน'}`}</div>`;
 }
 function findRest(v) {
   v = (v || '').trim(); if (!v) return null; const lv = v.toLowerCase();
@@ -1109,7 +1109,7 @@ function activityModal(kind, a, pre) {
   openModal(`<h3>${title}</h3>${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${restList()}
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
-    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name)}</div>
+    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}</div>
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
       <div><label>= เวลาไทย</label><div id="a_th" class="thai">–</div></div>
