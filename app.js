@@ -1125,7 +1125,7 @@ function activityModal(kind, a, pre) {
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
     <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}</div>
-    ${isAp ? `<div><label>🔴 คนเปิด LIVE (คิวอัตโนมัติ)</label><select id="a_la"><option value="">${isNew ? '🔄 อัตโนมัติ (คิวถัดไป)' : '— ไม่ระบุ —'}</option>${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<option value="${esc(m.code)}" ${m.code === a.live_agent ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>` : ''}
+    ${isAp ? `<div><label>🔴 คนเปิด LIVE (คิวอัตโนมัติ)</label><select id="a_la"><option value="">🔄 อัตโนมัติ (ตามคิว)${!isNew && a.live_agent && !(a.checklist || {}).la_manual ? ' — ตอนนี้: ' + esc(memberName(a.live_agent)) : ''}</option>${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<option value="${esc(m.code)}" ${(a.checklist || {}).la_manual && m.code === a.live_agent ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>` : ''}
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
       <div><label>= เวลาไทย</label><div id="a_th" class="thai">–</div></div>
@@ -1207,7 +1207,9 @@ function activityModal(kind, a, pre) {
     if (!name) return toast(isAp ? 'กรุณาใส่ชื่อร้าน' : 'กรุณาเลือกร้านจากรายการ', true);
     if (isAp) {
       const v = $('#a_at').value; if (!v) return toast('กรุณาใส่วันเวลานัด', true);
-      if ($('#a_la') && ($('#a_la').value || !isNew)) rec.live_agent = $('#a_la').value || null;
+      if ($('#a_la')) { const la = $('#a_la').value || null;
+        if (la && la !== a.live_agent) { rec.live_agent = la; rec.checklist.la_manual = true; }   // picked by hand -> keeps this slot
+        else if (!la) { delete rec.checklist.la_manual; if (!isNew) rec.live_agent = null; } }  // back to the automatic queue
       rec.checklist.tz = $('#a_tz').value; S.lastTz = rec.checklist.tz; rec.appt_at = zonedToUtc(v, rec.checklist.tz).toISOString(); rec.contact = $('#a_c').value.trim() || null; if ($('#a_wl')) rec.checklist.weblink = $('#a_wl').value.trim() || undefined; rec.act_date = a.act_date;
       const sEl = document.querySelector('[name="a_s"]:checked'); rec.status = sEl ? sEl.value : 'Scheduled';
       if (!isNew && a.appt_at && rec.appt_at !== a.appt_at && rec.status === 'Scheduled') rec.status = 'Rescheduled';
