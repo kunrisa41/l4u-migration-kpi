@@ -113,9 +113,26 @@ async function loadAll() {
 let reloadTimer;
 // While the Default Settings page is on screen, background updates do not redraw the page (it stays where you are until you act or refresh)
 function defaultsOnScreen() { const b = document.querySelector('.cxpage'); if (!b || document.hidden) return false; const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; }
+/* Live updates from other people must never yank the page: wait until the user has stopped scrolling / typing,
+   keep the page at least as tall as before while the new content loads, and put the scroll position back. */
+let lastUserAct = 0;
+['wheel', 'scroll', 'keydown', 'mousedown', 'touchmove'].forEach(ev => window.addEventListener(ev, () => { lastUserAct = Date.now(); }, { passive: true, capture: true }));
+async function liveRefresh() {
+  const busy = Date.now() - lastUserAct < 6000 || document.hidden || !$('#modal').classList.contains('hidden')
+    || (document.activeElement && /^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(document.activeElement.tagName));
+  if (busy) { clearTimeout(reloadTimer); reloadTimer = setTimeout(liveRefresh, 3000); return; }
+  try {
+    const y = window.scrollY; await loadAll(); if (defaultsOnScreen()) return;
+    if (Date.now() - lastUserAct < 6000) { clearTimeout(reloadTimer); reloadTimer = setTimeout(liveRefresh, 3000); return; }
+    const main = $('#main'); const h = main ? main.scrollHeight : 0; if (main) main.style.minHeight = h + 'px';
+    const t0 = Date.now(); render(); window.scrollTo(0, y);
+    [150, 600, 1500].forEach(t => setTimeout(() => { if (lastUserAct < t0) window.scrollTo(0, y); }, t));
+    setTimeout(() => { if (main) main.style.minHeight = ''; }, 2500);
+  } catch (e) { console.error(e); }
+}
 function subscribe() {
   sb.channel('kpi-all').on('postgres_changes', { event: '*', schema: 'public' }, () => {
-    clearTimeout(reloadTimer); reloadTimer = setTimeout(async () => { try { const y = window.scrollY; await loadAll(); if (defaultsOnScreen()) return; render(); setTimeout(() => window.scrollTo(0, y), 250); } catch (e) { console.error(e); } }, 400);
+    clearTimeout(reloadTimer); reloadTimer = setTimeout(liveRefresh, 400);
   }).subscribe();
 }
 async function save(promise, ok) {
