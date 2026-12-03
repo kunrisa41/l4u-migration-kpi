@@ -1963,7 +1963,7 @@ function viewPrelive() {
     ${runPanel}
     <label>Inspection Notes (หมายเหตุ)</label><textarea id="pl_n">${esc(cur.notes || '')}</textarea>
     <div class="row" style="align-items:center;margin:10px 0"><div style="flex:1"><div class="small muted">Progress: ${reqDone} / ${PL_REQ} ข้อบังคับ (${pct(reqDone / PL_REQ)})</div><div class="bar"><i style="width:${reqDone / PL_REQ * 100}%"></i></div></div>
-      <button class="btn s" id="pl_all">Select all</button><button class="btn s" id="pl_new">New / Reset</button><button class="btn s" id="pl_cp">Copy summary</button><button class="btn" id="pl_draft" title="บันทึกที่ติ๊กไว้ตอนนี้ แล้วกลับมาทำต่อได้ ยังไม่ส่ง follow-up">⏸ บันทึกไว้ก่อน (ทำต่อทีหลัง)</button><button class="btn p" id="pl_sv">✅ Save Audit Record</button></div>
+      <button class="btn s" id="pl_new">New / Reset</button><button class="btn s" id="pl_cp">Copy summary</button><button class="btn" id="pl_draft" title="บันทึกที่ติ๊กไว้ตอนนี้ แล้วกลับมาทำต่อได้ ยังไม่ส่ง follow-up">⏸ บันทึกไว้ก่อน (ทำต่อทีหลัง)</button><button class="btn p" id="pl_sv">✅ Save Audit Record</button></div>
     <div class="cl">${PRELIVE.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-pi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''} ${x.all ? 'disabled title="ติ๊กครบทุกช่องย่อยแล้วจะติ๊กให้เอง"' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}</span></label>
       ${(x.link && content(x.link)) || (x.link2 && content(x.link2)) ? `<div style="margin:4px 0 0 24px">${x.link && content(x.link) ? `<a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a> ` : ''}${x.link2 && content(x.link2) ? `<a class="btn s" href="${esc(content(x.link2))}" target="_blank" rel="noopener">📁 เปิด ${esc(x.linkT2)}</a>` : ''}</div>` : ''}
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="po${x.n}" data-po="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}${autoBadge(x.n)}</div>`).join('')}</div>
@@ -1980,7 +1980,6 @@ function viewPrelive() {
     return { id: cur.id, rid: r ? r.rid : null, store_name: r ? r.name : rv, inspector: $('#pl_i').value, notes: $('#pl_n').value.trim() || null, checks, done: PRELIVE.filter(x => !x.optional && checks['i' + x.n]).length, _r: r };
   };
   document.querySelectorAll('[data-pi],[data-po]').forEach(x => x.onchange = () => { const c = collect(); delete c._r; S.pl = c; render(); });
-  $('#pl_all').onclick = () => { const c = collect(); delete c._r; PRELIVE.forEach(x => { c.checks['i' + x.n] = true; if (x.all) c.checks['o' + x.n] = x.opts.slice(); }); c.done = PL_REQ; S.pl = c; render(); };
   $('#pl_new').onclick = () => { S.pl = null; render(); };
   bindWording();
   bindRecheck(); bindRunLink(); bindRunChat();
