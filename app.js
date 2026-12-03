@@ -42,6 +42,8 @@ const fd = d => d instanceof Date ? C.fmtD(d) : (d ? C.fmtD(d) : '');
 const isMgr = () => !!(S.mgrOn && S.me && S.me.is_manager);
 const curUid = () => S.mgrOn ? S.mgrUid : S.session.user.id;
 const memberName = code => (S.members.find(m => m.code === code) || {}).name || code || '';
+/* who opens LIVE for this appointment (auto queue Ton ⇄ Phat) — short name shown before the shop name */
+const laTag = a => a && a.kind === 'appointment' && a.live_agent ? `<span class="latag">${esc(memberName(a.live_agent).split(/[\s(]/)[0])}</span> ` : '';
 const asof = () => C.asOfDate(S.settings);
 function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast hidden', err ? 6000 : 2800); }
 const opts = (list, val, blank) => (blank ? '<option value=""></option>' : '') + list.map(o => `<option ${o === (val ?? '') ? 'selected' : ''}>${esc(o)}</option>`).join('');
@@ -1110,6 +1112,7 @@ function activityModal(kind, a, pre) {
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
     <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}</div>
+    ${isAp ? `<div><label>🔴 คนเปิด LIVE (คิวอัตโนมัติ)</label><select id="a_la"><option value="">${isNew ? '🔄 อัตโนมัติ (คิวถัดไป)' : '— ไม่ระบุ —'}</option>${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<option value="${esc(m.code)}" ${m.code === a.live_agent ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>` : ''}
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
       <div><label>= เวลาไทย</label><div id="a_th" class="thai">–</div></div>
@@ -1178,7 +1181,7 @@ function activityModal(kind, a, pre) {
   });
   $('#cx').onclick = closeModal;
   if ($('#ns')) $('#ns').onclick = () => { const r = document.querySelector('[name="a_s"][value="No-show"]'); r.checked = true; r.onchange(); $('#a_id').focus(); };
-  if ($('#golive')) $('#golive').onclick = () => { closeModal(); activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: S.me.code, checklist: { from_appt: a.id } }); };
+  if ($('#golive')) $('#golive').onclick = () => { closeModal(); activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
   if ($('#del')) $('#del').onclick = async () => {
     if (!confirm('ลบรายการนี้?' + (isAp ? ' (นัดใน Google Calendar จะถูกลบด้วย)' : ''))) return;
     closeModal(); await save(sb.from('activities').delete().eq('id', a.id), 'ลบแล้ว');
@@ -1189,6 +1192,7 @@ function activityModal(kind, a, pre) {
     if (!name) return toast(isAp ? 'กรุณาใส่ชื่อร้าน' : 'กรุณาเลือกร้านจากรายการ', true);
     if (isAp) {
       const v = $('#a_at').value; if (!v) return toast('กรุณาใส่วันเวลานัด', true);
+      if ($('#a_la') && ($('#a_la').value || !isNew)) rec.live_agent = $('#a_la').value || null;
       rec.checklist.tz = $('#a_tz').value; S.lastTz = rec.checklist.tz; rec.appt_at = zonedToUtc(v, rec.checklist.tz).toISOString(); rec.contact = $('#a_c').value.trim() || null; if ($('#a_wl')) rec.checklist.weblink = $('#a_wl').value.trim() || undefined; rec.act_date = a.act_date;
       const sEl = document.querySelector('[name="a_s"]:checked'); rec.status = sEl ? sEl.value : 'Scheduled';
       if (!isNew && a.appt_at && rec.appt_at !== a.appt_at && rec.status === 'Scheduled') rec.status = 'Rescheduled';
@@ -1261,13 +1265,13 @@ function viewHome() {
     const show = S.calF === 'noshow' ? dAp.some(a => a.status === 'No-show') : S.calF === 'problem' ? dAp.some(a => a.status === 'Problem') : S.calF === 'open' ? dAp.some(a => a.status === 'Scheduled' || a.status === 'Rescheduled') : true;
     cells += `<div class="cd ${off ? 'off' : ''} ${ds === td ? 'today' : ''} ${ds === day ? 'sel' : ''} ${show ? '' : 'dim'}" data-day="${ds}"><div class="dn">${dn}${off ? ` <span class="small muted">☕ ${esc(hol ? (hol.name || 'วันหยุด') : '')}</span>` : ''}</div>
       ${dLv ? `<div class="cl2"><b>🔴 LIVE ${dLv}${!off && tgt.live ? '/' + tgt.live : ''}</b></div>` : (!off && tgt.live ? `<div class="cl2 muted">🔴 0/${tgt.live}</div>` : '')}
-      ${dAp.slice(0, 4).map(a => `<button class="ev ev-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}" title="${esc(a.store_name)}">${(ST[a.status] || ST.Scheduled).icon} ${hhmm(a.appt_at)} ${esc(a.store_name)}</button>`).join('')}
+      ${dAp.slice(0, 4).map(a => `<button class="ev ev-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}" title="${esc(a.store_name)}">${(ST[a.status] || ST.Scheduled).icon} ${hhmm(a.appt_at)} ${laTag(a)}${esc(a.store_name)}</button>`).join('')}
       ${dAp.length > 4 ? `<div class="small muted cdmore">+${dAp.length - 4} นัด</div>` : ''}
       <div class="cdm">${dAp.length ? `<span class="cdmn">${dAp.length}<small>นัด</small></span>` : ''}${dLv ? `<span class="cdml">🔴${dLv}</span>` : ''}${dAp.some(a => a.status === 'No-show' || a.status === 'Problem') ? '<span class="cdmx">!</span>' : ''}</div></div>`;
   }
   const dayAp = appts.filter(a => apptDay(a) === day).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
   const dayLv = lives.filter(a => a.act_date === day);
-  const apRow = a => `<tr class="clk" data-act="${a.id}"><td><b>🇹🇭 ${hhmm(a.appt_at)}</b>${(a.checklist || {}).tz && a.checklist.tz !== 'Asia/Bangkok' ? `<div class="small muted">${tzFlag(a.checklist.tz)} ${tzName(a.checklist.tz)} ${fmtHm(a.appt_at, a.checklist.tz)}</div>` : ''}</td><td><b>${esc(a.store_name)}</b>${a.contact ? `<div class="small muted">${esc(a.contact)}</div>` : ''}</td><td>${esc(memberName(a.member_code))}</td>
+  const apRow = a => `<tr class="clk" data-act="${a.id}"><td><b>🇹🇭 ${hhmm(a.appt_at)}</b>${(a.checklist || {}).tz && a.checklist.tz !== 'Asia/Bangkok' ? `<div class="small muted">${tzFlag(a.checklist.tz)} ${tzName(a.checklist.tz)} ${fmtHm(a.appt_at, a.checklist.tz)}</div>` : ''}</td><td>${laTag(a)}<b>${esc(a.store_name)}</b>${a.contact ? `<div class="small muted">${esc(a.contact)}</div>` : ''}</td><td>${esc(memberName(a.member_code))}</td>
     <td>${stBadge(a.status)}</td><td class="small">${a.status === 'No-show' || a.status === 'Problem' ? esc([a.issue_category, a.issue_detail].filter(Boolean).join(' — ')) : ''}${a.notes ? `<div class="muted">${esc(a.notes)}</div>` : ''}</td><td><button class="btn s">เปิด</button></td></tr>`;
   const lvRow = a => `<tr class="clk" data-act="${a.id}"><td>🔴</td><td><b>${esc(a.store_name)}</b></td><td>${esc(memberName(a.member_code))}</td><td>${liveTxt(a)}</td><td class="small">${esc(a.notes || '')}</td><td><button class="btn s">เปิด</button></td></tr>`;
   const fus = lives.filter(a => a.followup && !a.followup_done_at).sort((x, y) => x.act_date.localeCompare(y.act_date));
@@ -1292,7 +1296,7 @@ function viewHome() {
     <div class="cal">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(x => `<div class="ch">${x}</div>`).join('')}${cells}</div></div>
   <div class="card" id="daycard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${fd(day)} <small>นัด ${dayAp.length} · LIVE ${dayLv.length}</small></h2></div>
     <div class="daym">${dayAp.map(a => `<button class="dmc st-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}"><div class="dmt"><b>🇹🇭 ${hhmm(a.appt_at)}</b>${(a.checklist || {}).tz && a.checklist.tz !== 'Asia/Bangkok' ? ` <span class="small muted">${tzFlag(a.checklist.tz)} ${fmtHm(a.appt_at, a.checklist.tz)}</span>` : ''}<span style="flex:1"></span>${stBadge(a.status)}</div>
-      <div class="dms">${esc(a.store_name)}</div><div class="small muted">👤 ${esc(memberName(a.member_code))}${a.contact ? ' · ' + esc(a.contact) : ''}</div>${a.status === 'No-show' || a.status === 'Problem' ? `<div class="small" style="color:var(--badT)">${esc([a.issue_category, a.issue_detail].filter(Boolean).join(' — '))}</div>` : ''}</button>`).join('') || '<div class="muted small" style="padding:8px 0">ไม่มีนัดในวันนี้</div>'}
+      <div class="dms">${laTag(a)}${esc(a.store_name)}</div><div class="small muted">👤 ${esc(memberName(a.member_code))}${a.live_agent ? ' · 🔴 LIVE โดย ' + esc(memberName(a.live_agent)) : ''}${a.contact ? ' · ' + esc(a.contact) : ''}</div>${a.status === 'No-show' || a.status === 'Problem' ? `<div class="small" style="color:var(--badT)">${esc([a.issue_category, a.issue_detail].filter(Boolean).join(' — '))}</div>` : ''}</button>`).join('') || '<div class="muted small" style="padding:8px 0">ไม่มีนัดในวันนี้</div>'}
       ${dayLv.map(a => `<button class="dmc st-live" data-act="${a.id}"><div class="dmt"><b>🔴 LIVE</b><span style="flex:1"></span><span class="small">${liveTxt(a)}</span></div><div class="dms">${esc(a.store_name)}</div><div class="small muted">👤 ${esc(memberName(a.member_code))}</div></button>`).join('')}</div>
     <div class="tw dayt" style="margin-top:10px"><table><thead><tr><th>เวลา (ไทย)</th><th>ร้าน</th><th>ผู้ดูแล</th><th>สถานะ</th><th>ปัญหา / หมายเหตุ</th><th></th></tr></thead><tbody>
     ${dayAp.map(apRow).join('') || '<tr><td colspan="6" class="muted">ไม่มีนัดในวันนี้</td></tr>'}</tbody></table></div>
@@ -1925,7 +1929,8 @@ function viewPrelive() {
     return `<div class="autobox">${head}${list ? `<details><summary class="small">ดูรายละเอียด</summary><ul class="small">${list}</ul></details>` : ''}</div>`; };
   const runPanel = run ? (() => { const bad = (run.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c));
     const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
-    return `<div class="runpanel"><div class="row" style="align-items:center"><b style="flex:1">🤖 ผลจาก LFY Recorder ${esc(run.version || '')}</b>${runChatBtn(run)}&nbsp;${runLinkBtn(run)}&nbsp;${recheckBtn(run)}&nbsp;<span class="small muted">${fmtDT(run.created_at)} · ${esc(run.mode || '')}${run.operator ? ' · ' + esc(run.operator) : ''}</span></div>
+    return `<div class="runpanel"><div class="row" style="align-items:center"><b style="flex:1">🤖 ผลจาก LFY Recorder ${esc(run.version || '')}</b>${(() => { const rp = (S.reports || []).find(x => x.run_key && x.run_key === run.run_key) || (S.reports || []).find(x => (x.store_name || '').trim().toLowerCase() === (run.store_name || '').trim().toLowerCase());
+      return rp ? `<button class="btn s" data-dl="${rp.id}" title="เปิด Compare Report (PDF) ของการตรวจครั้งนี้">📄 Compare Report (PDF)</button>&nbsp;` : ''; })()}${runChatBtn(run)}&nbsp;${runLinkBtn(run)}&nbsp;${recheckBtn(run)}&nbsp;<span class="small muted">${fmtDT(run.created_at)} · ${esc(run.mode || '')}${run.operator ? ' · ' + esc(run.operator) : ''}</span></div>
       <div class="grid g3" style="margin-top:8px">${[['เมนู (OLD vs NEW)', run.menu_percent, run.items_need_fixing !== null && run.items_need_fixing !== undefined ? `ต้องแก้ ${run.items_need_fixing} รายการ` : (run.menu_status || '')],
         ['หลังบ้าน (Backend)', run.backend_percent, `${bad.length} จุดต้องดู`], ['รวม (Overall)', run.overall_percent, '']].map(x => `<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1] === null || x[1] === undefined ? '–' : x[1] + '%'}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>
       ${bad.length ? `<details open style="margin-top:8px"><summary><b>รายการที่ Recorder พบว่าไม่ตรง / ต้องแก้ (${bad.length})</b> — OLD มีอะไร / NEW เป็นอะไร</summary>
@@ -1935,23 +1940,23 @@ function viewPrelive() {
       <p class="small muted" style="margin:6px 0 0">ข้อที่ Recorder ตรวจแล้วผ่านจะติ๊กให้อัตโนมัติ ข้อที่ไม่ผ่านจะไม่ติ๊ก — แก้ใน NEW แล้วรัน Recorder ใหม่ หรือติ๊กเองได้</p></div>`; })() : '';
   $('#main').innerHTML = `${restList()}${wordingCard()}<div class="two">
   <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">Pre-Live System Checklist <small>ตรวจความพร้อมก่อน LIVE · ${PRELIVE.length} ข้อ</small></h2>
-    <button class="btn t" id="pl_rec" title="เปิด LFY Recorder ในเครื่องนี้ พร้อมใส่ชื่อร้านให้">🧪 ตรวจด้วย LFY Recorder</button><button class="btn s" id="pl_ref" title="ดึงผลตรวจล่าสุด">🔄 ดึงผลล่าสุด</button></div>
+    <button class="btn t" id="pl_rec" title="เปิด LFY Recorder ในเครื่องนี้ พร้อมใส่ชื่อร้านให้">🧪 ตรวจด้วย LFY Recorder</button><button class="btn s" id="pl_ref" title="ดึงผลตรวจล่าสุด">🔄 ดึงผลล่าสุด</button><button class="btn s" id="pl_pdf" title="ดู Compare Report (PDF) ของทุกร้าน">📄 Compare Report (PDF)</button></div>
     <p class="small muted" style="margin:4px 0 10px">ใส่ชื่อร้านก่อน แล้วกด 🧪 · Recorder ตรวจเสร็จ ผลจะติ๊กข้อที่ผ่านให้เองในหน้านี้ (ต้องติดตั้ง LFY Recorder บน Mac เครื่องนี้แล้ว)</p>
     <div class="fg"><div style="grid-column:span 2"><label>ชื่อร้าน *</label>${storePick('pl_r', r0 ? r0.name : cur.store_name || '')}</div>
       <div><label>Inspector (ผู้ตรวจ) *</label><select id="pl_i">${memberOpts(cur.inspector, false)}</select></div></div>
     ${runPanel}
     <label>Inspection Notes (หมายเหตุ)</label><textarea id="pl_n">${esc(cur.notes || '')}</textarea>
     <div class="row" style="align-items:center;margin:10px 0"><div style="flex:1"><div class="small muted">Progress: ${reqDone} / ${PL_REQ} ข้อบังคับ (${pct(reqDone / PL_REQ)})</div><div class="bar"><i style="width:${reqDone / PL_REQ * 100}%"></i></div></div>
-      <button class="btn s" id="pl_all">Select all</button><button class="btn s" id="pl_new">New / Reset</button><button class="btn s" id="pl_cp">Copy summary</button><button class="btn p" id="pl_sv">Save Audit Record</button></div>
+      <button class="btn s" id="pl_all">Select all</button><button class="btn s" id="pl_new">New / Reset</button><button class="btn s" id="pl_cp">Copy summary</button><button class="btn" id="pl_draft" title="บันทึกที่ติ๊กไว้ตอนนี้ แล้วกลับมาทำต่อได้ ยังไม่ส่ง follow-up">⏸ บันทึกไว้ก่อน (ทำต่อทีหลัง)</button><button class="btn p" id="pl_sv">✅ Save Audit Record</button></div>
     <div class="cl">${PRELIVE.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-pi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''} ${x.all ? 'disabled title="ติ๊กครบทุกช่องย่อยแล้วจะติ๊กให้เอง"' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}</span></label>
       ${(x.link && content(x.link)) || (x.link2 && content(x.link2)) ? `<div style="margin:4px 0 0 24px">${x.link && content(x.link) ? `<a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a> ` : ''}${x.link2 && content(x.link2) ? `<a class="btn s" href="${esc(content(x.link2))}" target="_blank" rel="noopener">📁 เปิด ${esc(x.linkT2)}</a>` : ''}</div>` : ''}
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="po${x.n}" data-po="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}${autoBadge(x.n)}</div>`).join('')}</div>
     <p class="small muted">เมื่อติ๊กข้อบังคับครบ และร้านอยู่ใน Tracker ระบบจะเปลี่ยน Migration Status ของร้านเป็น "Ready to Live" ให้อัตโนมัติ</p></div>
   <div class="card"><h2>Saved Pre-Live Audits <small>${(S.prelive || []).length} รายการ</small></h2>
     ${(S.prelive || []).map(p => { const v = p.done / PL_REQ; return `<div class="sv"><div class="pc ${v >= 1 ? 'ok' : ''}">${pct(Math.min(1, v))}</div><div style="flex:1"><b>${esc(p.store_name)}</b>${p.rid ? ` <span class="small muted">${esc(p.rid)}</span>` : ''}
-      <div class="small muted">${v >= 1 ? '✓ Completed' : `⏳ Checked ${p.done}/${PL_REQ}`} · ${p.inspector ? 'Inspector: ' + esc(memberName(p.inspector)) : '🤖 LFY Recorder'} · ${fmtDT(p.updated_at)}${(p.checks || {}).auto_run ? ' · <span class="auto ok" style="padding:0 6px">🤖 Recorder</span>' : ''}</div></div><button class="btn s" data-pl="${p.id}">Edit</button></div>`; }).join('') || '<p class="muted">ยังไม่มีรายการ</p>'}</div></div>`;
+      <div class="small muted">${v >= 1 ? '✓ Completed' : (p.checks || {}).draft ? `⏸ บันทึกไว้ ทำต่อได้ · ${p.done}/${PL_REQ}` : `⏳ Checked ${p.done}/${PL_REQ}`} · ${p.inspector ? 'Inspector: ' + esc(memberName(p.inspector)) : '🤖 LFY Recorder'} · ${fmtDT(p.updated_at)}${(p.checks || {}).auto_run ? ' · <span class="auto ok" style="padding:0 6px">🤖 Recorder</span>' : ''}</div></div><button class="btn s" data-pl="${p.id}">Edit</button></div>`; }).join('') || '<p class="muted">ยังไม่มีรายการ</p>'}</div></div>`;
   const collect = () => {
-    const checks = {}; ['auto', 'auto_run', 'auto_at', 'old_system', 'flow'].forEach(k => { if (ck[k] !== undefined) checks[k] = ck[k]; });
+    const checks = {}; ['auto', 'auto_run', 'auto_at', 'old_system', 'flow', 'draft'].forEach(k => { if (ck[k] !== undefined) checks[k] = ck[k]; });
     document.querySelectorAll('[data-pi]').forEach(x => { if (x.checked) checks['i' + x.dataset.pi] = true; });
     document.querySelectorAll('[data-po]:checked').forEach(x => { const k = 'o' + x.dataset.po; (checks[k] = checks[k] || []).push(x.value); });
     PRELIVE.filter(x => x.all).forEach(x => { const got = checks['o' + x.n] || []; if (x.opts.every(o => got.includes(o))) checks['i' + x.n] = true; else delete checks['i' + x.n]; });
@@ -1963,14 +1968,25 @@ function viewPrelive() {
   $('#pl_new').onclick = () => { S.pl = null; render(); };
   bindWording();
   bindRecheck(); bindRunLink(); bindRunChat();
+  document.querySelectorAll('#main [data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
+  $('#pl_pdf').onclick = () => { S.tab = 'audit'; render(); window.scrollTo(0, 0); };
   $('#pl_rec').onclick = () => { const n = $('#pl_r').value.trim(); if (!n) { toast('ใส่ชื่อร้านก่อน (ชื่อเดียวกับที่จะใส่ใน Recorder)', true); $('#pl_r').focus(); return; }
     const c = collect(); delete c._r; S.pl = c; window.open('http://localhost:3210/?shop=' + encodeURIComponent(n), '_blank', 'noopener');
     toast('เปิด LFY Recorder แล้ว · ตรวจเสร็จผลจะขึ้นที่นี่เอง'); };
   $('#pl_ref').onclick = async () => { const n = ($('#pl_r').value || '').trim().toLowerCase(); await loadAll(); const p = n && (S.prelive || []).find(x => x.store_name.trim().toLowerCase() === n); if (p) S.pl = Object.assign({}, p); render(); toast(p ? 'อัปเดตผลล่าสุดแล้ว' : 'โหลดข้อมูลใหม่แล้ว'); };
   $('#pl_cp').onclick = () => { const c = collect(); const t = `Pre-Live Audit: ${c.store_name}\nInspector: ${memberName(c.inspector)}\n` + PRELIVE.map((x, i) => `${c.checks['i' + x.n] ? '✅' : '⬜'} ${i + 1}. ${x.t}${c.checks['o' + x.n] ? ' — ' + c.checks['o' + x.n].join(', ') : ''}`).join('\n') + (c.notes ? `\nNotes: ${c.notes}` : '');
     navigator.clipboard.writeText(t).then(() => toast('คัดลอกแล้ว'), () => toast('คัดลอกไม่ได้', true)); };
-  $('#pl_sv').onclick = async () => {
+  $('#pl_draft').onclick = async () => {
     const c = collect(); delete c._r;
+    if (!c.store_name) return toast('กรุณาเลือกร้าน', true);
+    const r = await ensureRest(c.store_name); if (!r) return; c.rid = r.rid; c.store_name = r.name;
+    const id = c.id; delete c.id; c.updated_at = new Date().toISOString(); c.checks.draft = true;
+    const res = id ? await sb.from('prelive').update(c).eq('id', id).select().single() : await sb.from('prelive').insert(c).select().single();
+    if (res.error) return toast(res.error.message, true);
+    S.pl = Object.assign({}, res.data); toast(`⏸ บันทึกไว้แล้ว (${c.done}/${PL_REQ}) · กลับมาทำต่อได้ที่ Saved Pre-Live Audits → Edit`); await loadAll(); S.pl = Object.assign({}, (S.prelive || []).find(p => p.id === res.data.id) || res.data); render();
+  };
+  $('#pl_sv').onclick = async () => {
+    const c = collect(); delete c._r; delete c.checks.draft;
     if (!c.store_name) return toast('กรุณาใส่ชื่อร้าน', true);
     const r = await ensureRest(c.store_name); if (!r) return; c.rid = r.rid; c.store_name = r.name;
     const id = c.id; delete c.id; c.updated_at = new Date().toISOString();

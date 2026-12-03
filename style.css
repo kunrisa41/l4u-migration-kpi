@@ -767,3 +767,5 @@ body.noscroll{overflow:hidden}
 .htalk input{width:auto!important;margin-top:3px;flex:none}
 
 .perfbar{position:sticky;top:52px;z-index:5}
+
+.latag{display:inline-block;background:#1F2A44;color:#fff;border-radius:6px;padding:0 6px;font-size:.85em;font-weight:700;margin-right:2px}
