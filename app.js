@@ -2281,11 +2281,23 @@ function viewPerf() {
   document.querySelectorAll('[data-psub]').forEach(b => b.onclick = () => { S.perfSub = b.dataset.psub; render(); });
 }
 function viewPerfTeam() {
-  const months = [...new Set((S.acts || []).map(a => (a.kind === 'appointment' ? apptDay(a) : a.act_date).slice(0, 7)).concat([C.iso(C.today()).slice(0, 7)]))].sort().reverse();
-  const mo = S.perfMonth ?? '';
-  const inP = d => !mo || (d || '').startsWith(mo);
-  $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">Team Performance <small>จากนัดหมายและ LIVE ที่บันทึก</small></h2>
-    <div><select id="pm" style="width:auto"><option value="">All time</option>${months.map(m => `<option ${m === mo ? 'selected' : ''}>${m}</option>`).join('')}</select></div></div></div>
+  /* period: day / week (Mon–Sun) / month / all — with ‹ › to move back and forward */
+  const P = S.perfP = S.perfP || { mode: 'month', at: C.iso(C.today()) };
+  const at = C.parseD(P.at) || C.today(); const D = (y, m, d) => new Date(y, m, d);
+  let a = null, b = null, label = 'ทั้งหมด (All time)';
+  if (P.mode === 'day') { a = b = D(at.getFullYear(), at.getMonth(), at.getDate()); label = at.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+  if (P.mode === 'week') { const dow = (at.getDay() + 6) % 7; a = D(at.getFullYear(), at.getMonth(), at.getDate() - dow); b = D(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+    label = `${a.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} – ${b.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`; }
+  if (P.mode === 'month') { a = D(at.getFullYear(), at.getMonth(), 1); b = D(at.getFullYear(), at.getMonth() + 1, 0); label = at.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); }
+  const A = a && C.iso(a), B = b && C.iso(b);
+  const inP = d => !A || (!!d && String(d).slice(0, 10) >= A && String(d).slice(0, 10) <= B);
+  S.perfRange = { A, B, label };
+  const isNow = !A || (C.iso(C.today()) >= A && C.iso(C.today()) <= B);
+  const nowWord = { day: 'วันนี้', week: 'สัปดาห์นี้', month: 'เดือนนี้' }[P.mode];
+  $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0;min-width:220px">Team Performance <small>จากนัดหมายและ LIVE ที่บันทึก</small></h2>
+    <div class="seg">${[['day', 'วัน'], ['week', 'สัปดาห์'], ['month', 'เดือน'], ['all', 'ทั้งหมด']].map(([k, t]) => `<button class="btn s ${P.mode === k ? 'p' : ''}" data-pm="${k}">${t}</button>`).join('')}</div>
+    ${A ? `<div class="row" style="gap:4px;align-items:center"><button class="btn s" data-pstep="-1" title="ก่อนหน้า">‹</button><b style="min-width:150px;text-align:center">${esc(label)}${isNow ? ` <span class="small muted">(${nowWord})</span>` : ''}</b><button class="btn s" data-pstep="1" title="ถัดไป">›</button>
+      ${isNow ? '' : `<button class="btn s" data-pstep="0">${nowWord}</button>`}<input type="${P.mode === 'month' ? 'month' : 'date'}" id="pat" value="${P.mode === 'month' ? P.at.slice(0, 7) : P.at}" style="width:auto" title="เลือกวันที่"></div>` : ''}</div></div>
   <div id="hof"></div>
   <div class="mgrid">${S.members.filter(m => m.active).map(m => { const t = dailyT(m);
     const ap = (S.acts || []).filter(a => a.kind === 'appointment' && a.member_code === m.code && inP(apptDay(a)));
@@ -2297,7 +2309,12 @@ function viewPerfTeam() {
     return `<div class="card"><h2>${esc(m.name)}${m.is_manager ? ' ⭐' : ''} <small>${esc(m.role)} · Daily: LIVE ${t.live} • นัด ${t.appt}</small></h2><div class="grid g3">
       ${k('🔴 LIVE', lv, 'ร้านที่เปิดแล้ว')}${k('📅 นัดทั้งหมด', ap.length, `รอ ${n('Scheduled') + n('Rescheduled')}`)}${k('❌ No-show', n('No-show'), done ? 'อัตรา ' + pct(n('No-show') / done) : '')}
       ${k('⚠️ ติดปัญหา', n('Problem'), 'LIVE ไม่ได้')}${k('✅ Pre-Live', pl.length, `ครบ 100%: ${pl.filter(p => p.done >= PL_REQ).length}`)}</div></div>`; }).join('')}</div>`;
-  $('#pm').onchange = e => { S.perfMonth = e.target.value; render(); };
+  document.querySelectorAll('[data-pm]').forEach(x => x.onclick = () => { P.mode = x.dataset.pm; render(); });
+  document.querySelectorAll('[data-pstep]').forEach(x => x.onclick = () => { const st = +x.dataset.pstep;
+    if (!st) P.at = C.iso(C.today()); else { const t = C.parseD(P.at) || C.today();
+      P.at = C.iso(P.mode === 'day' ? D(t.getFullYear(), t.getMonth(), t.getDate() + st) : P.mode === 'week' ? D(t.getFullYear(), t.getMonth(), t.getDate() + 7 * st) : D(t.getFullYear(), t.getMonth() + st, 1)); }
+    render(); });
+  if ($('#pat')) $('#pat').onchange = e => { const v = e.target.value; if (!v) return; P.at = v.length === 7 ? v + '-01' : v; render(); };
   loadHof();
   const box = document.createElement('div'); box.id = 'dailybox'; $('#main').appendChild(box); viewDaily();
   const hb = document.createElement('div'); hb.id = 'callhist'; $('#main').appendChild(hb); loadCallHist();
@@ -2315,12 +2332,12 @@ async function loadCallHist() {
 }
 function drawCallHist() {
   const hb = $('#callhist'); if (!hb) return;
-  const f = S.chF || {}; const q = (f.q || '').toLowerCase(); const mo = S.perfMonth ?? '';
-  const list = S.callHist.filter(c => (!mo || (c.call_date || '').startsWith(mo)) && (!f.who || c.member_code === f.who) && (!f.res || c.result === f.res) && (!q || (c.store_name || '').toLowerCase().includes(q)));
+  const f = S.chF || {}; const q = (f.q || '').toLowerCase(); const R = S.perfRange || {}; const mo = R.A ? R.label : '';
+  const list = S.callHist.filter(c => (!R.A || ((c.call_date || '') >= R.A && (c.call_date || '') <= R.B)) && (!f.who || c.member_code === f.who) && (!f.res || c.result === f.res) && (!q || (c.store_name || '').toLowerCase().includes(q)));
   const shown = S.chAll ? list : list.slice(0, 200);
   const who = [...new Set(S.callHist.map(c => c.member_code))];
   const cnt = k => list.filter(c => c.result === k).length;
-  hb.innerHTML = `<div class="card"><div class="row" style="align-items:flex-end;gap:10px"><h2 style="flex:1;margin:0">📜 ประวัติการโทรทั้งหมด <small>${mo ? mo : 'All time'} (ตามตัวเลือกเดือนด้านบน) · ${list.length} สาย · ได้นัด ${cnt('Appointment')} · ไม่รับสาย ${cnt('Not pickup')} · โทรกลับ ${cnt('Call back')} · ปฏิเสธ ${cnt('Declined')}</small></h2>
+  hb.innerHTML = `<div class="card"><div class="row" style="align-items:flex-end;gap:10px"><h2 style="flex:1;margin:0">📜 ประวัติการโทรทั้งหมด <small>${mo ? esc(mo) : 'All time'} (ตามช่วงเวลาที่เลือกด้านบน) · ${list.length} สาย · ได้นัด ${cnt('Appointment')} · ไม่รับสาย ${cnt('Not pickup')} · โทรกลับ ${cnt('Call back')} · ปฏิเสธ ${cnt('Declined')}</small></h2>
       <div><label>คน</label><select id="chw"><option value="">ทุกคน</option>${who.map(c => `<option value="${esc(c)}" ${c === f.who ? 'selected' : ''}>${esc(memberName(c))}</option>`).join('')}</select></div>
       <div><label>ผล</label><select id="chr"><option value="">ทั้งหมด</option>${Object.entries(RESULTS).map(([k, v]) => `<option value="${esc(k)}" ${k === f.res ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
       <div><label>ค้นหาร้าน</label><input id="chq" value="${esc(f.q || '')}" placeholder="ชื่อร้าน"></div>
