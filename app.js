@@ -97,7 +97,7 @@ async function loadAll() {
     sb.from('recorder_runs').select('*').order('created_at', { ascending: false }).limit(300)]);
   const err = [m, s, r, b, d, k, ac, pl, fb, ct, rp, cl].find(x => x.error);
   S.runs = rr.error ? [] : rr.data;
-  sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 40 * C.DAY))).then(x => { S.dayoff = x.data || []; });
+  { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 40 * C.DAY))); S.dayoff = x.data || []; }
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
   S.acts = ac.data; S.calls = cl.data; S.prelive = pl.data; S.feedback = fb.data; S.content = ct.data; S.reports = rp.data;
