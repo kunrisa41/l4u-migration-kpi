@@ -1138,7 +1138,10 @@ function activityModal(kind, a, pre) {
   const ckSel = (k, l) => `<div><label>${l} *</label><select data-ck="${k}">${opts(['Yes', 'N/A', 'No'], chk[k], true)}</select></div>`;
   const isAp = kind === 'appointment';
   const title = isAp ? (isNew ? '📅 ลงนัดหมายร้านค้า (Appointment)' : '📅 นัดหมาย · ' + esc(a.store_name)) : '🔴 บันทึกเปิด LIVE ร้านค้า (Record Store LIVE)';
-  openModal(`<h3>${title}</h3>${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${restList()}
+  openModal(`<h3>${title}</h3>${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${!isNew && isAp && ['Scheduled', 'Rescheduled'].includes(a.status) ? `<div class="qswitch">🔁 <b>สลับคิว LIVE</b> <span class="small muted">ตอนนี้: ${a.live_agent ? esc(memberName(a.live_agent)) : '—'}${(a.checklist || {}).la_manual ? ' (เลือกเอง)' : ' (ตามคิว)'}</span>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<button class="btn s ${m.code === a.live_agent ? 'p' : ''}" data-qsw="${esc(m.code)}">${esc(memberName(m.code))}</button>`).join('')}
+      ${(a.checklist || {}).la_manual ? '<button class="btn s" data-qsw="">🔄 กลับไปตามคิว</button>' : ''}</div>
+      <div class="small muted" style="margin-top:4px">กดแล้วบันทึกทันที · นัดถัดไปจะเรียงคิวใหม่ให้สมดุลเอง</div></div>` : ''}${restList()}
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
     <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}</div>
@@ -1211,6 +1214,11 @@ function activityModal(kind, a, pre) {
   });
   $('#cx').onclick = closeModal;
   if ($('#ns')) $('#ns').onclick = () => { const r = document.querySelector('[name="a_s"][value="No-show"]'); r.checked = true; r.onchange(); $('#a_id').focus(); };
+  document.querySelectorAll('[data-qsw]').forEach(b => b.onclick = async () => { const who = b.dataset.qsw; const ck = Object.assign({}, a.checklist || {});
+    if (who) ck.la_manual = true; else delete ck.la_manual;
+    const { error } = await sb.from('activities').update({ live_agent: who || null, checklist: ck }).eq('id', a.id);
+    if (error) return toast(error.message, true);
+    closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
   if ($('#golive')) $('#golive').onclick = () => { closeModal();
     if (!pickRests().some(x => x.rec && rkey(x.r.name) === rkey(a.store_name))) return needRecorder(a.store_name);
     activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
