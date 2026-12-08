@@ -635,7 +635,7 @@ export const AMIGO_GUIDES = [
 "en": "Log in to the Orders Portal",
 "ed": "Open orders.orders-portal.com/login?partner=local-for-you and log in with the store username (email) and password. The password is set in the Restaurant Portal › Order settings › Staff credentials.",
 "img": "amigo/busy-mode/s01.jpg",
-"at": 6.3
+"at": 5.3
 },
 {
 "n": 2,
@@ -644,7 +644,7 @@ export const AMIGO_GUIDES = [
 "en": "Menu › Busy mode",
 "ed": "Tap ☰ (top left) and choose Busy mode.",
 "img": "amigo/busy-mode/s02.jpg",
-"at": 20.6
+"at": 19.5
 },
 {
 "n": 3,
@@ -653,7 +653,7 @@ export const AMIGO_GUIDES = [
 "en": "Turn ON · choose extra time · Save",
 "ed": "Switch Busy mode ON, choose how much time to add to the normal preparation time (10 min – 1 hour) and press Save.",
 "img": "amigo/busy-mode/s03.jpg",
-"at": 25.7
+"at": 24.7
 },
 {
 "n": 4,
@@ -662,7 +662,7 @@ export const AMIGO_GUIDES = [
 "en": "Check it is on",
 "ed": "You see Changes saved successfully and the menu shows Busy mode (+20 min). When the rush is over, switch it OFF the same way and Save.",
 "img": "amigo/busy-mode/s04.jpg",
-"at": 35.6
+"at": 34.6
 }
 ]
 }
