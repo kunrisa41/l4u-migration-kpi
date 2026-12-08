@@ -608,6 +608,81 @@ export const AMIGO_GUIDES = [
 "at": 69
 }
 ]
+},
+{
+"id": "busy-mode",
+"title": "How to Set Busy Mode",
+"sub": "ร้านยุ่ง ออเดอร์เยอะ → เพิ่มเวลาเตรียมอาหารชั่วคราว ลูกค้าเห็นเวลารับ/ส่งที่นานขึ้น (ตัวอย่าง: Siam Orchid)",
+"video": "amigo/busy-mode/video.mp4",
+"mins": 1,
+"sections": [
+{
+"t": "ตั้งรหัสเข้า Orders Portal ของร้าน",
+"from": 1,
+"to": 3
+},
+{
+"t": "เปิด Busy mode",
+"from": 4,
+"to": 6
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "ไปที่ Staff credentials",
+"d": "ใน Restaurant Portal เลือกร้าน แล้วไปที่ Order settings › Staff credentials",
+"en": "Open Staff credentials",
+"ed": "In the Restaurant Portal, open Order settings › Staff credentials.",
+"img": "amigo/busy-mode/s01.jpg",
+"at": 3
+},
+{
+"n": 2,
+"t": "ตั้งรหัสผ่านของร้าน แล้วกด Save",
+"d": "Username คืออีเมลของร้าน (ระบบใส่ให้) · ใส่ Password ที่จะใช้เข้า Orders Portal · กด Save จะขึ้น Successfully saved",
+"en": "Set the store password · Save",
+"ed": "The username is the store email. Enter a password for the Orders Portal and press Save.",
+"img": "amigo/busy-mode/s02.jpg",
+"at": 13.5
+},
+{
+"n": 3,
+"t": "เข้า Orders Portal",
+"d": "เปิด orders.orders-portal.com/login?partner=local-for-you · ใส่ Username + Password จากข้อ 2 · กด Login (ร้านใช้หน้านี้รับออเดอร์ได้ด้วย)",
+"en": "Log in to the Orders Portal",
+"ed": "Open orders.orders-portal.com/login?partner=local-for-you and log in with the username and password from step 2.",
+"img": "amigo/busy-mode/s03.jpg",
+"at": 31.6
+},
+{
+"n": 4,
+"t": "เปิดเมนู › Busy mode",
+"d": "กด ☰ มุมซ้ายบน แล้วเลือก Busy mode",
+"en": "Menu › Busy mode",
+"ed": "Press ☰ (top left) and choose Busy mode.",
+"img": "amigo/busy-mode/s04.jpg",
+"at": 37
+},
+{
+"n": 5,
+"t": "เปิด Busy mode + เลือกเวลาที่เพิ่ม · Save",
+"d": "เปิดสวิตช์ Busy mode · เลือกเวลาที่จะบวกเพิ่มจากเวลาเตรียมปกติ (10 นาที – 1 ชั่วโมง) · กด Save",
+"en": "Turn ON · choose extra time · Save",
+"ed": "Switch Busy mode ON, choose how much time to add to the normal preparation time (10 min – 1 hour) and press Save.",
+"img": "amigo/busy-mode/s05.jpg",
+"at": 39.6
+},
+{
+"n": 6,
+"t": "ตรวจว่าเปิดแล้ว",
+"d": "ขึ้น Changes saved successfully และเมนูแสดง Busy mode (+20 min) · หายยุ่งแล้วกลับมาปิดสวิตช์ที่เดิม แล้วกด Save",
+"en": "Check it is on",
+"ed": "You see Changes saved successfully and the menu shows Busy mode (+20 min). When the rush is over, switch it OFF the same way and Save.",
+"img": "amigo/busy-mode/s06.jpg",
+"at": 43.6
+}
+]
 }
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
