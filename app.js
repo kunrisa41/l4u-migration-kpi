@@ -404,8 +404,8 @@ function toolsEditor() {
 }
 
 // ---------------- shell ----------------
-const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['prelive', 'Pre-Live Checklist'], ['flow', 'LIVE Process Flow'],
-  ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['perf', 'Team Performance'], ['audit', 'Audit Reports'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check'], ['hbank', '⏳ Hour Bank']];
+const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['audit', 'Audit Reports'], ['flow', 'LIVE Process Flow'],
+  ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['perf', 'Team Performance'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check'], ['hbank', '⏳ Hour Bank']];
 const KPI_TABS = [['score', '⭐ Scorecard'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
   perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
@@ -421,6 +421,7 @@ function render() {
     if (hb || ht) { S.tab = hb ? 'blockers' : ht[1]; if (hb) S.blkHi = +hb[1]; history.replaceState(null, '', location.pathname + location.search); }
     const hm = location.hash.match(/^#run=(\d+)/); if (hm) { S.tab = 'run'; S.runId = +hm[1]; } else if (S.tab === 'run') S.tab = 'home'; }
   if (S.tab === 'daily') S.tab = 'perf';
+  if (S.tab === 'prelive') S.tab = 'flow'; // Pre-Live Checklist now lives inside LIVE Process Flow + Record LIVE
   if (S.tab === 'feedback') { S.tab = 'flow'; S.scrollFb = true; }
   const inKpi = KPI_TABS.some(t => t[0] === S.tab);
   if (inKpi && !isMgr()) S.tab = 'home';
@@ -677,9 +678,8 @@ function viewBlockers() {
   document.querySelectorAll('[data-bdel]').forEach(x => x.onclick = async () => { const b = S.blockers.find(y => String(y.id) === x.dataset.bdel); if (!b) return;
     if (!confirm(`ลบปัญหานี้?\n\n${rn(b)} · ${b.category || ''}\n${String(b.description || '').slice(0, 120)}\n\nลบแล้วกู้คืนไม่ได้ และจะหยุดเตือนใน Chat`)) return;
     x.disabled = true; await save(sb.from('blockers').delete().eq('id', b.id), 'ลบแล้ว'); });
-  const toPrelive = b => { const name = rn(b).trim().toLowerCase(); const p = (S.prelive || []).find(x => x.store_name.trim().toLowerCase() === name);
-    S.pl = p ? Object.assign({}, p) : { store_name: rn(b), checks: {}, inspector: S.me.code }; S.tab = 'prelive'; render(); window.scrollTo(0, 0);
-    toast('ติ๊กข้อที่แก้แล้วให้ครบ แล้วกด Save Audit Record — ครบแล้วระบบจะปิด follow-up นี้ให้เอง'); };
+  const toPrelive = b => { goFlow(rn(b));
+    toast('ติ๊กข้อที่แก้แล้วในกล่อง ✅ Pre-Live System Check — ครบแล้วระบบจะปิด follow-up นี้ให้เอง'); };
   document.querySelectorAll('[data-tick]').forEach(x => x.onchange = async () => {
     const b = S.blockers.find(y => String(y.id) === x.dataset.tick);
     if (x.checked && b.category === 'Pre-Live Incomplete') { x.checked = false; return toPrelive(b); }
@@ -1051,12 +1051,12 @@ function pickRests() {
 function needRecorder(name) {
   openModal(`<h3>🧪 ตรวจร้านด้วย LFY Recorder ก่อน</h3>
     <p><b>${esc(name)}</b> ยังไม่เคยตรวจด้วย LFY Recorder จึงยังบันทึก LIVE ไม่ได้</p>
-    <ol class="steps"><li>กด <b>▶️ ไปตรวจด้วย Recorder</b> — ระบบเปิด LFY Recorder พร้อมชื่อร้าน และพาไปหน้า Pre-Live Checklist</li>
-      <li>ตรวจให้เสร็จ ผลจะขึ้นเองในหน้า Pre-Live</li><li>จากนั้นกด 🔴 Record LIVE แล้วเลือกร้านนี้ได้</li></ol>
+    <ol class="steps"><li>กด <b>▶️ ไปตรวจด้วย Recorder</b> — ระบบเปิด LFY Recorder พร้อมชื่อร้าน และพาไปหน้า LIVE Process Flow</li>
+      <li>ตรวจให้เสร็จ ผลจะขึ้นเองในกล่อง ✅ Pre-Live System Check</li><li>จากนั้นกด 🔴 Record LIVE แล้วเลือกร้านนี้ได้</li></ol>
     <div class="actions"><button class="btn" id="cx">ปิด</button><button class="btn p" id="gorec">▶️ ไปตรวจด้วย Recorder</button></div>`);
   $('#cx').onclick = closeModal;
   $('#gorec').onclick = () => { closeModal(); window.open('http://localhost:3210/?shop=' + encodeURIComponent(name), '_blank', 'noopener');
-    S.pl = { checks: {}, inspector: S.me.code, store_name: name }; S.tab = 'prelive'; render(); window.scrollTo(0, 0); };
+    goFlow(name); };
 }
 function storePick(id, cur, recOnly) {
   const L = pickRests().filter(x => !recOnly || x.rec); const cr = cur ? findRest(cur) : null;
@@ -1653,7 +1653,7 @@ function viewRun() {
   const bad = (r.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c));
   $('#main').innerHTML = `<div class="card">
     <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><h2 style="flex:1;margin:0">🧪 ผลตรวจ: ${esc(r.store_name)} <small>${fmtDT(r.created_at)} · ${esc(r.mode || '')} · ${esc(r.version || '')}${r.operator ? ' · ' + esc(r.operator) : ''}</small></h2>
-      ${runChatBtn(r)}${runLinkBtn(r)}${recheckBtn(r)}${pdfOf(r) ? `<button class="btn s p" data-dl="${pdfOf(r).id}">📄 PDF</button>` : ''}<button class="btn s" data-rlpl="${esc(r.store_name)}">เปิด Pre-Live ของร้านนี้</button><button class="btn s" data-tab="home">← หน้าแรก</button></div>
+      ${runChatBtn(r)}${runLinkBtn(r)}${recheckBtn(r)}${pdfOf(r) ? `<button class="btn s p" data-dl="${pdfOf(r).id}">📄 PDF</button>` : ''}<button class="btn s" data-rlpl="${esc(r.store_name)}">✅ เปิด Pre-Live Check ของร้านนี้</button><button class="btn s" data-tab="home">← หน้าแรก</button></div>
     <div class="grid g3" style="margin-top:10px">${[['เมนู (OLD vs NEW)', r.menu_percent, r.items_need_fixing ? `ต้องแก้ ${r.items_need_fixing} เมนู` : ''], ['หลังบ้าน (Backend)', r.backend_percent, `${bad.length} จุดต้องดู`], ['รวม (Overall)', r.overall_percent, '']].map(x => `<div class="kpi"><div class="l">${x[0]}</div><div class="v">${pct(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>
     ${r.summary && r.summary.newUrl ? `<p class="small muted" style="margin:8px 0 0">NEW: <a href="${esc(r.summary.newUrl)}" target="_blank" rel="noopener">${esc(r.summary.newUrl)}</a>${r.summary.oldUrl ? ` · OLD: <a href="${esc(r.summary.oldUrl)}" target="_blank" rel="noopener">${esc(r.summary.oldUrl)}</a>` : ''}</p>` : ''}
     <h3 style="margin:16px 0 4px">🛠️ หลังบ้าน</h3>${backendIssuesHtml(r)}
@@ -1662,7 +1662,7 @@ function viewRun() {
   bindRunLink(); bindRecheck(); bindRunChat();
   document.querySelectorAll('#main [data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
   document.querySelectorAll('#main [data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว — วางในช่องค้นหาของกลุ่ม'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
-  document.querySelectorAll('#main [data-rlpl]').forEach(b => b.onclick = () => { history.replaceState(null, '', location.pathname + location.search); const n = b.dataset.rlpl.trim().toLowerCase(); const p = (S.prelive || []).find(x => x.store_name.trim().toLowerCase() === n); S.pl = p ? Object.assign({}, p) : { store_name: b.dataset.rlpl, checks: {}, inspector: S.me.code }; S.tab = 'prelive'; render(); });
+  document.querySelectorAll('#main [data-rlpl]').forEach(b => b.onclick = () => { history.replaceState(null, '', location.pathname + location.search); goFlow(b.dataset.rlpl); });
 }
 window.addEventListener('hashchange', () => { if (/^#(run|blk|tab)=/.test(location.hash) && S.me) render(); });
 function recLog() {
@@ -1677,7 +1677,7 @@ function recLog() {
       ${open ? `<tr><td colspan="9" style="background:#F8FAFC">${bad.length ? Object.entries(groups).map(([g, l]) => `<div class="sec" style="margin-top:6px">${esc(g)} (${l.length})</div><table class="small issues"><thead><tr><th></th><th>รายการ</th><th>OLD / ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
         ${l.slice(0, 80).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${ckNew(c)}</td><td>${ckAct(c)}</td></tr>`).join('')}</tbody></table>`).join('')
         : '<p class="small" style="color:var(--goodT)">✅ หลังบ้านตรงทุกจุดที่ตรวจ</p>'}${menuIssuesHtml(r)}
-        <div class="row" style="margin-top:6px">${runChatBtn(r)}${runLinkBtn(r)}${recheckBtn(r)}${pdfOf(r) ? `<button class="btn s p" data-dl="${pdfOf(r).id}">📄 เปิด Compare Report (PDF)</button>` : ''}<button class="btn s" data-rlpl="${esc(r.store_name)}">เปิด Pre-Live ของร้านนี้</button>${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอใน MIG Audit Check</a>` : ''}</div></td></tr>` : ''}`; };
+        <div class="row" style="margin-top:6px">${runChatBtn(r)}${runLinkBtn(r)}${recheckBtn(r)}${pdfOf(r) ? `<button class="btn s p" data-dl="${pdfOf(r).id}">📄 เปิด Compare Report (PDF)</button>` : ''}<button class="btn s" data-rlpl="${esc(r.store_name)}">✅ เปิด Pre-Live Check ของร้านนี้</button>${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอใน MIG Audit Check</a>` : ''}</div></td></tr>` : ''}`; };
   return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">🧪 Log การตรวจเช็ค (LFY Recorder) <small>คะแนน + สิ่งที่ต้องแก้ ส่งมาเองทุกครั้งที่ตรวจเสร็จ (PDF ส่งมาด้วยตั้งแต่ V18.29)</small></h2>
       <input id="rlq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.rlQ || '')}" style="width:220px"></div>
     <div class="tw" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th>โหมด</th><th>โดย</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ผล</th><th></th></tr></thead><tbody>
@@ -1688,8 +1688,7 @@ function bindRecLog() {
   document.querySelectorAll('#main [data-dl]').forEach(b => b.onclick = e => { e.stopPropagation(); openReport(b.dataset.dl); });
   bindRecheck(); bindRunLink(); bindRunChat();
   document.querySelectorAll('[data-rl]').forEach(t => t.onclick = () => { const id = +t.dataset.rl; S.rlOpen = S.rlOpen === id ? null : id; const y = window.scrollY; render(); window.scrollTo(0, y); });
-  document.querySelectorAll('[data-rlpl]').forEach(b => b.onclick = e => { e.stopPropagation(); const n = b.dataset.rlpl.trim().toLowerCase(); const p = (S.prelive || []).find(x => x.store_name.trim().toLowerCase() === n);
-    S.pl = p ? Object.assign({}, p) : { store_name: b.dataset.rlpl, checks: {}, inspector: S.me.code }; S.tab = 'prelive'; render(); window.scrollTo(0, 0); });
+  document.querySelectorAll('[data-rlpl]').forEach(b => b.onclick = e => { e.stopPropagation(); goFlow(b.dataset.rlpl); });
   if ($('#rlq')) $('#rlq').oninput = e => { S.rlQ = e.target.value; const p = e.target.selectionStart; render(); const el = $('#rlq'); el.focus(); el.setSelectionRange(p, p); };
   if ($('#rlall')) $('#rlall').onclick = () => { S.rlAll = true; render(); };
 }
@@ -1892,12 +1891,26 @@ function livePlSection(name) {
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
       ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}</div>`).join('')}</div></details>`;
 }
+/* LIVE Process Flow: list of stores with Pre-Live progress (was "Saved Pre-Live Audits") */
+function flowSaved() {
+  const list = plStores().slice().sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+  const req = PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n));
+  return `<details class="card flsaved" ${S.flSavedOpen ? 'open' : ''}><summary><b>📋 ร้านที่ทำ Pre-Live Check แล้ว</b> <small class="muted">${list.length} ร้าน · กดชื่อร้านเพื่อเลือก</small></summary>
+    <div class="flsvlist">${list.map(p => { const ck = p.checks || {}; const d = req.filter(i => ck['i' + i.n]).length, v = req.length ? d / req.length : 0;
+      const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(p.store_name)); const sel = rkey(p.store_name) === rkey(S.flowStore || '');
+      return `<button class="sv flsv ${sel ? 'on' : ''}" data-flgo="${esc(p.store_name)}"><div class="pc ${v >= 1 ? 'ok' : ''}">${pct(Math.min(1, v))}</div><div style="flex:1;text-align:left"><b>${esc(p.store_name)}</b>${p.rid ? ` <span class="small muted">${esc(p.rid)}</span>` : ''}
+        <div class="small muted">${d}/${req.length} ข้อ${p.inspector ? ' · ' + esc(memberName(p.inspector)) : ''}${run ? ' · 🧪 Recorder ' + fmtDT(run.created_at) : ''}${p.updated_at ? ' · แก้ล่าสุด ' + fmtDT(p.updated_at) : ''}</div></div></button>`; }).join('') || '<p class="small muted">ยังไม่มี</p>'}</div></details>`;
+}
 /* LIVE Process Flow: ticks in the Pre-Live box save straight to the store's record */
 let flPlTimer = 0;
 function bindFlowPl() {
+  const sv = document.querySelector('.flsaved'); if (sv) sv.ontoggle = () => { S.flSavedOpen = sv.open; };
+  document.querySelectorAll('[data-flgo]').forEach(b => b.onclick = () => goFlow(b.dataset.flgo));
   const box = $('#flpl'); if (!box) return;
   box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
   box.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { } });
+  const nt = $('#flnote'); if (nt) nt.onchange = async () => { const p = flowRec(); if (!p) return; const v = nt.value.trim() || null;
+    const { error } = await sb.from('prelive').update({ notes: v, updated_at: new Date().toISOString() }).eq('id', p.id); if (error) return toast('บันทึกไม่ได้: ' + error.message, true); p.notes = v; toast('บันทึกหมายเหตุแล้ว'); };
   box.querySelectorAll('[data-lpi],[data-lpo]').forEach(x => x.onchange = () => { clearTimeout(flPlTimer); flPlTimer = setTimeout(async () => {
     const p = flowRec(); if (!p) return; const checks = Object.assign({}, p.checks || {}); delete checks.draft;
     const on = [...box.querySelectorAll('[data-lpi]')].filter(c => c.checked).map(c => +c.dataset.lpi);
@@ -1905,9 +1918,19 @@ function bindFlowPl() {
     const os = {}; box.querySelectorAll('[data-lpo]:checked').forEach(c => (os['o' + c.dataset.lpo] = os['o' + c.dataset.lpo] || []).push(c.value));
     PRELIVE.filter(i => i.opts && !PL_IN_LIVE_SKIP.includes(i.n)).forEach(i => { if (os['o' + i.n]) checks['o' + i.n] = os['o' + i.n]; else delete checks['o' + i.n]; });
     const done = PRELIVE.filter(i => !i.optional && checks['i' + i.n]).length;
-    const { error } = await sb.from('prelive').update({ checks, done, updated_at: new Date().toISOString() }).eq('id', p.id);
+    const upd = { checks, done, updated_at: new Date().toISOString() }; if (!p.inspector) upd.inspector = S.me.code;
+    const { error } = await sb.from('prelive').update(upd).eq('id', p.id);
     if (error) return toast('บันทึกไม่ได้: ' + error.message, true);
-    p.checks = checks; p.done = done; const sm = box.querySelector('summary .small'); if (sm) sm.textContent = `${PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n) && checks['i' + i.n]).length} / ${PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n)).length} ข้อ · บันทึกแล้ว`;
+    Object.assign(p, upd);
+    // all system checks ticked -> store is Ready to Live, close any "Pre-Live Incomplete" follow-up
+    const boxReq = PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n));
+    const r = p.rid ? S.rests.find(x => x.rid === p.rid) : findRest(p.store_name);
+    if (r && boxReq.every(i => checks['i' + i.n])) {
+      const openB = S.blockers.filter(b => b.rid === r.rid && b.category === 'Pre-Live Incomplete' && b.status !== 'Resolved');
+      if (!r.mig_status || ['Not Ready', 'On Hold'].includes(r.mig_status)) { await sb.from('restaurants').update({ mig_status: 'Ready to Live', blocker: null }).eq('rid', r.rid); r.mig_status = 'Ready to Live'; }
+      for (const b of openB) { await sb.from('blockers').update({ status: 'Resolved', res_date: C.iso(C.today()), fu_done: b.fu_done || C.iso(C.today()) }).eq('id', b.id); b.status = 'Resolved'; }
+      toast(`✅ Pre-Live ครบ · ${r.name} = Ready to Live` + (openB.length ? ' · ปิด follow-up ให้แล้ว' : ''));
+    } const sm = box.querySelector('summary .small'); if (sm) sm.textContent = `${PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n) && checks['i' + i.n]).length} / ${PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n)).length} ข้อ · บันทึกแล้ว`;
   }, 500); });
 }
 async function livePlSave(name, rid, rec, snap) {
@@ -2216,26 +2239,25 @@ function webGate(p) {
   return out.join('');
 }
 function flowStorePick() {
-  const list = plStores(); const sel = S.flowStore || '';
-  const p = list.find(x => x.store_name === sel);
+  const list = flowStoreList(); const sel = S.flowStore || '';
+  const p = flowRec();
   const isLiveDone = n => (S.acts || []).some(a => a.kind === 'live' && a.store_name.trim().toLowerCase() === n.trim().toLowerCase());
-  return `<div class="ac" id="fpick"><div class="an">F</div><div><b>บันทึกผล LIVE</b> ${flowProg()} <span class="small muted">รายชื่อร้านมาจาก Pre-Live Checklist เท่านั้น</span>
+  return `<div class="ac" id="fpick"><div class="an">F</div><div><b>บันทึกผล LIVE</b> ${flowProg()} <span class="small muted">เลือกได้เฉพาะร้านที่ตรวจด้วย LFY Recorder แล้ว</span>
     ${list.length ? `<div class="row" style="margin-top:8px;align-items:center"><select id="fsel" style="min-width:260px;flex:1;max-width:420px"><option value="">— เลือกชื่อร้าน —</option>
-      ${list.map(x => `<option value="${esc(x.store_name)}" ${x.store_name === sel ? 'selected' : ''}>${esc(x.store_name)}${x.done >= PL_REQ ? ' ✓ Pre-Live ครบ' : ` (Pre-Live ${x.done}/${PL_REQ})`}${isLiveDone(x.store_name) ? ' · 🔴 LIVE แล้ว' : ''}</option>`).join('')}</select>
+      ${list.map(x => `<option value="${esc(x.name)}" ${rkey(x.name) === rkey(sel) ? 'selected' : ''}>${esc(x.name)}${!x.p ? '' : x.p.done >= PL_REQ ? ' ✓ Pre-Live ครบ' : ` (Pre-Live ${x.p.done}/${PL_REQ})`}${isLiveDone(x.name) ? ' · 🔴 LIVE แล้ว' : ''}</option>`).join('')}</select>
       </div>
       ${p ? webGate(p) : ''}
       ${p ? `<div class="row" style="margin-top:10px"><button class="btn ok big" id="fok">✅ LIVE สำเร็จ</button><button class="btn r big" id="fno">❌ ไม่สำเร็จ / ติดปัญหา</button></div>
         <p class="small muted" style="margin:6px 0 0">✅ สำเร็จ → กรอกฟอร์ม Record LIVE แล้วระบบแจ้งกลุ่ม Google Chat ว่า LIVE สำเร็จ · ❌ ไม่สำเร็จ → ใส่ว่าติดอะไร ระบบส่งไปที่ "ปัญหา & Followup" แจ้ง Google Chat และเตือนทุก 2 วันจนกว่าจะแก้เสร็จ</p>` : ''}
-      ${p ? `<div class="small" style="margin-top:6px">${p.done >= PL_REQ ? badge('✓ Pre-Live Checklist ครบ ' + PL_REQ + ' ข้อ', 'good') : badge(`⚠️ Pre-Live ยังไม่ครบ (${p.done}/${PL_REQ})`, 'warn') + ' <a href="#" id="fpl">ไปเช็กต่อ</a>'} · ตรวจโดย ${esc(memberName(p.inspector))} · ${fmtDT(p.updated_at)}${isLiveDone(p.store_name) ? ' · ' + badge('ร้านนี้บันทึก LIVE ไปแล้ว', 'blue') : ''}</div>` : ''}`
-    : `<p class="small muted" style="margin:6px 0">ยังไม่มีร้านใน Pre-Live Checklist — ทำ Pre-Live Checklist ของร้านก่อน แล้วชื่อร้านจะขึ้นที่นี่</p>`}</div></div>`;
+      ${p ? `<div class="small" style="margin-top:6px">${p.done >= PL_REQ ? badge('✓ Pre-Live Checklist ครบ ' + PL_REQ + ' ข้อ', 'good') : badge(`⚠️ Pre-Live ยังไม่ครบ (${p.done}/${PL_REQ})`, 'warn') + ' <a href="#flpl">ไปเช็กต่อ</a>'} · ตรวจโดย ${esc(memberName(p.inspector))} · ${fmtDT(p.updated_at)}${isLiveDone(p.store_name) ? ' · ' + badge('ร้านนี้บันทึก LIVE ไปแล้ว', 'blue') : ''}</div>` : ''}`
+    : `<p class="small muted" style="margin:6px 0">ยังไม่มีร้านที่ตรวจด้วย LFY Recorder — ตรวจร้านด้วย Recorder ก่อน แล้วชื่อร้านจะขึ้นที่นี่</p>`}</div></div>`;
 }
 function bindFlowPick() {
-  bindFlowPl();
-  if ($('#fsel')) $('#fsel').onchange = e => { S.flowStore = e.target.value; S.fTk = null; const y = window.scrollY; render(); window.scrollTo(0, y); };
-  if ($('#fpl')) $('#fpl').onclick = e => { e.preventDefault(); const p = plStores().find(x => x.store_name === S.flowStore); S.pl = Object.assign({}, p); S.tab = 'prelive'; render(); window.scrollTo(0, 0); };
+  bindFlowPl(); bindWording();
+  if ($('#fsel')) $('#fsel').onchange = async e => { const y = window.scrollY; await pickFlowStore(e.target.value); render(); window.scrollTo(0, y); };
   document.querySelectorAll('[data-gofu]').forEach(a => a.onclick = e => { e.preventDefault(); S.tab = 'blockers'; render(); window.scrollTo(0, 0); });
   if ($('#fok')) $('#fok').onclick = async () => {
-    const p = plStores().find(x => x.store_name === S.flowStore); if (!p) return;
+    const p = flowRec(); if (!p) return;
     if (webExternal(p)) {
       const fu = webFu(p);
       if (fu.some(b => b.status !== 'Resolved')) return toast('ยังบันทึก LIVE ไม่ได้ — ต้องติ๊ก ✓ follow-up "ติดปุ่มเว็บ" ที่หน้า ปัญหา & Followup ก่อน', true);
@@ -2256,7 +2278,7 @@ function bindFlowPick() {
     const inp = $('#a_r'); if (inp) { inp.disabled = true; inp.classList.add('locked'); }
   };
   if ($('#fno')) $('#fno').onclick = () => {
-    const p = plStores().find(x => x.store_name === S.flowStore); if (!p) return;
+    const p = flowRec(); if (!p) return;
     openModal(`<h3>❌ LIVE ไม่สำเร็จ · ${esc(p.store_name)}</h3><p class="small muted">ระบบจะบันทึกไว้ที่ "ปัญหา & Followup" แจ้งกลุ่ม Google Chat ทันที และเตือนทุก 2 วันจนกว่าจะติ๊ก ✓ เสร็จ</p>
       <div class="fg"><div><label>ติดปัญหาเรื่องอะไร *</label><select id="nf_c">${opts(L.ISSUE, '', true)}</select></div><div><label>ปัญหามาจากใคร</label><select id="nf_p">${opts(L.PARTY, 'Customer', true)}</select></div>
         <div><label>ต้องตามภายในวันที่</label><input id="nf_d" type="date" value="${C.iso(C.addWorkdays(C.today(), 2, C.holidaySet(S.settings)))}"></div></div>
@@ -2281,14 +2303,36 @@ const OLD_SYS = [
   { k: 'd3', t: 'Other (•••) › General › Notifications', d: 'ที่อีเมลร้าน ปิด toggle <b>ทั้งหมด</b> ให้เป็นสีเทา (ไม่ต้องให้ระบบเก่าส่งอีเมลหาร้านอีก)', img: 'img/old_notif.jpg' },
   { k: 'd4', t: 'Setup › Taking orders › Alert call', d: 'ลบ <b>เบอร์โทร</b> ออกจากช่อง Phone number แล้วกด Next / Save (ระบบเก่าจะได้ไม่โทรหาร้าน)', img: 'img/old_alert.jpg' }];
 const FLOW_KEYS = () => [...FLOW.map(s => s.k), 'a1', 'a2', 'b1', 'b2', 'c1', ...OLD_SYS.map(x => x.k), 'e1', 'e5', 'e2', 'e3', 'e4'];
-const flowRec = () => plStores().find(x => x.store_name === S.flowStore);
+const flowRec = () => S.flowStore ? plStores().find(x => rkey(x.store_name) === rkey(S.flowStore)) : null;
+/* stores to pick in LIVE Process Flow: checked by LFY Recorder or already have a Pre-Live record */
+function flowStoreList() {
+  const m = new Map(); plStores().forEach(p => m.set(rkey(p.store_name), { name: p.store_name, p }));
+  pickRests().filter(x => x.rec).forEach(x => { const k = rkey(x.r.name); if (!m.has(k)) m.set(k, { name: x.r.name, p: null }); });
+  return [...m.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+/* make sure the store has a Pre-Live record (ticks are saved on it) */
+async function ensurePl(name) {
+  if (!name || plStores().some(x => rkey(x.store_name) === rkey(name))) return true;
+  const r = findRest(name);
+  const res = await sb.from('prelive').insert({ store_name: r ? r.name : name, rid: r ? r.rid : null, inspector: S.me.code, checks: {}, done: 0, updated_at: new Date().toISOString() }).select().single();
+  if (res.error) { toast('สร้างรายการ Pre-Live ไม่ได้: ' + res.error.message, true); return false; }
+  S.prelive = [res.data, ...(S.prelive || [])]; return true;
+}
+async function pickFlowStore(name) {
+  const r = name && findRest(name); S.flowStore = r ? r.name : name; S.fTk = null;
+  if (name) await ensurePl(S.flowStore);
+}
+async function goFlow(name) {
+  await pickFlowStore(name); S.tab = 'flow'; render();
+  setTimeout(() => { const el = $('#flpl'); if (el) el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); }, 450);
+}
 const fTicks = () => { const p = flowRec(); return (S.fTk && S.fTk.store === S.flowStore) ? S.fTk.v : ((p && p.checks && p.checks.flow) || {}); };
 const fT = k => !!fTicks()[k];
 function tk(k, label, mini) { const on = !!flowRec(); return `<label class="tk ${mini ? 'mini' : ''} ${fT(k) ? 'on' : ''}" ${on ? '' : 'title="เลือกร้านที่กำลัง LIVE ด้านบนก่อน"'}><input type="checkbox" data-tk="${k}" ${fT(k) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${label}</span></label>`; }
 function flowProg() { if (!flowRec()) return ''; const all = FLOW_KEYS(), n = all.filter(fT).length; return badge(`ติ๊กแล้ว ${n}/${all.length}`, n === all.length ? 'good' : 'warn'); }
 function flowTop() {
-  const list = plStores(); const sel = S.flowStore || '';
-  return `<div class="flowtop"><span>🏪 กำลัง LIVE ร้าน:</span><select id="fsel2"><option value="">— เลือกชื่อร้าน (จาก Pre-Live Checklist) —</option>${list.map(x => `<option value="${esc(x.store_name)}" ${x.store_name === sel ? 'selected' : ''}>${esc(x.store_name)}</option>`).join('')}</select>
+  const list = flowStoreList(); const sel = S.flowStore || '';
+  return `<div class="flowtop"><span>🏪 กำลัง LIVE ร้าน:</span><select id="fsel2"><option value="">— เลือกชื่อร้าน (ที่ตรวจ Recorder แล้ว) —</option>${list.map(x => `<option value="${esc(x.name)}" ${rkey(x.name) === rkey(sel) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
     ${flowRec() ? `<span id="fprog">${flowProg()}</span><button class="btn s" id="tkall">✓ ติ๊กทั้งหมด</button>` : '<span class="small" style="color:#CBD5E1">เลือกร้านก่อน แล้วติ๊กแต่ละขั้นได้ ระบบเก็บไว้กับร้านนั้น</span>'}</div>`;
 }
 const flyerPost = () => content('flyer_post').replace('{domain}', S.flyDom || '-----------domain name-----------').replace('{discount}', S.flyPct || '____');
@@ -2335,7 +2379,7 @@ function oldSysBlock() {
 }
 let tkTimer;
 function bindTicks() {
-  const pick = e => { S.flowStore = e.target.value; S.fTk = null; const y = window.scrollY; render(); window.scrollTo(0, y); };
+  const pick = async e => { const y = window.scrollY; await pickFlowStore(e.target.value); render(); window.scrollTo(0, y); };
   if ($('#fsel2')) $('#fsel2').onchange = pick;
   const saveTicks = () => { clearTimeout(tkTimer); const p = flowRec(); if (!p) return; const v = Object.assign({}, fTicks());
     tkTimer = setTimeout(async () => { const ck = Object.assign({}, p.checks || {}, { flow: v }); const { error } = await sb.from('prelive').update({ checks: ck }).eq('id', p.id); if (error) toast(error.message, true); else p.checks = ck; }, 600); };
@@ -2351,13 +2395,15 @@ async function viewFlow() {
   let urls = {};
   if (paths.length) { const { data } = await sb.storage.from('tools').createSignedUrls(paths, 3600); (data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
   const it = content('monday_it');
-  $('#main').innerHTML = `<div class="card flowhead"><div class="row" style="align-items:center"><div style="flex:1"><div class="small" style="font-weight:700;letter-spacing:.06em;color:#FCA5A5">ON-CALL CLIENT ONBOARDING</div>
+  $('#main').innerHTML = `${wordingCard()}<div class="card flowhead"><div class="row" style="align-items:center"><div style="flex:1"><div class="small" style="font-weight:700;letter-spacing:.06em;color:#FCA5A5">ON-CALL CLIENT ONBOARDING</div>
       <h2 style="margin:2px 0;color:#fff;font-size:20px"><img src="img/app-icon.png" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">LIVE PROJECT FLOW <small style="color:#CBD5E1">ขั้นตอนพาร้านเปิดระบบขณะอยู่ในสาย</small></h2>
       <div style="color:#E2E8F0">🚀 เป้าหมายจบสาย: <b>หน้ารับออเดอร์เปิดค้าง + เครื่องปริ้น Test print สำเร็จ + รับ Test order ได้</b></div></div>
       <button class="btn r" data-new="live">🔴 Record LIVE</button></div>
     <div class="fsteps"><a href="#flpl" class="fchip a">✅ Pre-Live Check</a>${FLOW.map((s, i) => `<a href="#st${i}" class="fchip">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#after" class="fchip a">A. How-to</a><a href="#flyers" class="fchip a">B. Flyers</a><a href="#after" class="fchip a">C–D เว็บ / 486</a><a href="#oldsys" class="fchip a">E. ปิดระบบร้านเก่า</a><a href="#fpick" class="fchip a">F. บันทึก LIVE</a><a href="#feedback" class="fchip a">G. Feedback & Tools</a></div>
     ${flowTop()}</div>
-  ${flowRec() ? `<div class="card" id="flpl">${livePlSection(flowRec().store_name)}</div>` : ''}
+  ${flowSaved()}
+  ${flowRec() ? `<div class="card" id="flpl">${livePlSection(flowRec().store_name)}
+    <label style="margin-top:10px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="flnote" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc(flowRec().notes || '')}</textarea></div>` : ''}
   <div class="flowpairs">${[0, 2, 4, 6, 8].map(st => { const pair = FLOW.slice(st, st + 2);
     const pic = (s) => { const p = imgs[s.k]; const up = p && urls[p]; const list = up ? [up] : (REAL[s.k] || []); return { list, up }; };
     return `<div class="card fpair"><div class="fsubs">${pair.map((s, x) => { const i = st + x; const { list, up } = pic(s); const u = list[0];
@@ -2877,7 +2923,7 @@ function viewAudit() {
   const q = (S.auQ || '').toLowerCase(); const list = (S.reports || []).filter(r => !q || (r.store_name || '').toLowerCase().includes(q));
   const runOf = r => (S.runs || []).find(x => x.run_key && x.run_key === r.run_key);
   const pc = v => v === null || v === undefined ? '–' : `<b style="color:${v >= 100 ? 'var(--goodT)' : v >= 90 ? 'var(--warnT)' : 'var(--badT)'}">${v}%</b>`;
-  $('#main').innerHTML = `${recorderCard(false)}
+  $('#main').innerHTML = `${recorderCard(true)}
   <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📄 Compare Report (PDF) ทุกร้าน <small>${list.length} ไฟล์ · LFY Recorder V18.29 ส่ง PDF มาเองทุกครั้งที่ตรวจเสร็จ ไม่ต้องอัปโหลด</small></h2>
     <input id="auq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.auQ || '')}" style="width:220px">${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอ Final Proof (Drive)</a>` : ''}</div>
     <div class="tw" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ตรวจโดย</th><th>ไฟล์</th><th></th></tr></thead><tbody>
