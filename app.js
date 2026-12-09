@@ -1232,9 +1232,9 @@ function activityModal(kind, a, pre) {
     const { error } = await sb.from('activities').update({ live_agent: who || null, checklist: ck }).eq('id', a.id);
     if (error) return toast(error.message, true);
     closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
-  if ($('#a_pl') && $('#a_r')) { const updPl = () => { $('#a_pl').innerHTML = livePlSection($('#a_r').value);
-      document.querySelectorAll('#a_pl [data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
-      document.querySelectorAll('#a_pl [data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { } }); };
+  if ($('#a_pl') && $('#a_r')) { const updPl = () => { const nm = $('#a_r').value; const pr = nm ? plRecFor(nm) : null;
+      $('#a_pl').innerHTML = livePlSection(nm) + (nm ? `<label style="margin-top:8px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="a_plnote" style="width:100%;min-height:54px" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc((pr && pr.notes) || '')}</textarea>` : '');
+      bindPlBox($('#a_pl'), () => $('#a_r').value, $('#a_plnote')); };
     $('#a_r').addEventListener('change', updPl); updPl(); }
   if ($('#a_notice') && $('#a_r')) { const upd = () => { const nm = $('#a_r').value; const run = nm ? (S.runs || []).find(x => rkey(x.store_name) === rkey(nm)) : null;
       const r = nm ? S.rests.find(x => rkey(x.name) === rkey(nm)) : null; $('#a_notice').innerHTML = nm ? noticeBox(nm, r && r.rid, run && run.created_at) : ''; };
@@ -1909,13 +1909,23 @@ let flPlTimer = 0;
 function bindFlowPl() {
   const sv = document.querySelector('.flsaved'); if (sv) sv.ontoggle = () => { S.flSavedOpen = sv.open; };
   document.querySelectorAll('[data-flgo]').forEach(b => b.onclick = () => goFlow(b.dataset.flgo));
-  const box = $('#flpl'); if (!box) return;
+  bindPlBox($('#flpl'), () => (flowRec() || {}).store_name, $('#flnote'));
+}
+/* Pre-Live System Check box (LIVE Process Flow + Record LIVE): every tick / note saves straight to the store's Pre-Live record */
+let plNoteTimer = 0;
+async function plRecEnsure(name) {
+  if (!name) return null; let p = plRecFor(name); if (p) return p;
+  if (!findRest(name)) { toast('เลือกร้านจากรายการก่อน', true); return null; }
+  if (!await ensurePl(name)) return null; return plRecFor(name);
+}
+function bindPlBox(box, getName, nt) {
+  if (!box) return;
   box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
   box.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { } });
-  const nt = $('#flnote'); if (nt) nt.onchange = async () => { const p = flowRec(); if (!p) return; const v = nt.value.trim() || null;
+  if (nt) nt.onchange = async () => { const p = await plRecEnsure(getName()); if (!p) return; const v = nt.value.trim() || null;
     const { error } = await sb.from('prelive').update({ notes: v, updated_at: new Date().toISOString() }).eq('id', p.id); if (error) return toast('บันทึกไม่ได้: ' + error.message, true); p.notes = v; toast('บันทึกหมายเหตุแล้ว'); };
   box.querySelectorAll('[data-lpi],[data-lpo]').forEach(x => x.onchange = () => { clearTimeout(flPlTimer); flPlTimer = setTimeout(async () => {
-    const p = flowRec(); if (!p) return; const checks = Object.assign({}, p.checks || {}); delete checks.draft;
+    const p = await plRecEnsure(getName()); if (!p) return; const checks = Object.assign({}, p.checks || {}); delete checks.draft;
     const on = [...box.querySelectorAll('[data-lpi]')].filter(c => c.checked).map(c => +c.dataset.lpi);
     PRELIVE.filter(i => !PL_IN_LIVE_SKIP.includes(i.n)).forEach(i => { if (on.includes(i.n)) checks['i' + i.n] = true; else delete checks['i' + i.n]; });
     const os = {}; box.querySelectorAll('[data-lpo]:checked').forEach(c => (os['o' + c.dataset.lpo] = os['o' + c.dataset.lpo] || []).push(c.value));
