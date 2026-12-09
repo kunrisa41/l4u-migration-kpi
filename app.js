@@ -1013,6 +1013,7 @@ const PRELIVE = [
   { n: 16, t: 'Notifications (Audio repeat 60 · E-mail reply-to = อีเมลร้าน)' },
   { n: 3, t: 'Lunch Menu Hours / Lunch Conditions' },
   { n: 17, t: 'Menu items, options & prices match OLD (Recorder เมนู 100%)' },
+  { n: 22, t: 'เช็กกลุ่ม "Menu Updates - Notice": ไม่มีแจ้งอัปเดตเมนู/ราคาของร้านนี้ หลังวันที่ scan Recorder (ถ้ามี → แก้ในระบบใหม่ก่อน LIVE)', link: 'menu_notice_url', linkT: 'กลุ่ม Menu Updates - Notice', scanDate: true },
   { n: 4, t: 'SCAN MENU Functional Verification' },
   { n: 5, t: 'Order Confirmation Mode / Wait Times & Auto Statuses', opts: ['GF Auto confirm', 'GF Manual Confirm'], one: true },
   { n: 6, t: 'All Services Verification', opts: ['Pickup', 'Delivery', 'Uber', 'Table Reservation', 'Dine-in'] },
@@ -1647,6 +1648,7 @@ function viewRun() {
   document.querySelectorAll('#main [data-tab]').forEach(b => b.onclick = () => { history.replaceState(null, '', location.pathname + location.search); S.tab = b.dataset.tab; render(); });
   bindRunLink(); bindRecheck(); bindRunChat();
   document.querySelectorAll('#main [data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
+  document.querySelectorAll('#main [data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว — วางในช่องค้นหาของกลุ่ม'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
   document.querySelectorAll('#main [data-rlpl]').forEach(b => b.onclick = () => { history.replaceState(null, '', location.pathname + location.search); const n = b.dataset.rlpl.trim().toLowerCase(); const p = (S.prelive || []).find(x => x.store_name.trim().toLowerCase() === n); S.pl = p ? Object.assign({}, p) : { store_name: b.dataset.rlpl, checks: {}, inspector: S.me.code }; S.tab = 'prelive'; render(); });
 }
 window.addEventListener('hashchange', () => { if (/^#(run|blk|tab)=/.test(location.hash) && S.me) render(); });
@@ -2002,7 +2004,7 @@ function viewPrelive() {
       <button class="btn s" id="pl_new">New / Reset</button><button class="btn s" id="pl_cp">Copy summary</button><button class="btn" id="pl_draft" title="บันทึกที่ติ๊กไว้ตอนนี้ แล้วกลับมาทำต่อได้ ยังไม่ส่ง follow-up">⏸ บันทึกไว้ก่อน (ทำต่อทีหลัง)</button><button class="btn p" id="pl_sv">✅ Save Audit Record</button></div>
     <div class="cl">${PRELIVE.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-pi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''} ${x.all ? 'disabled title="ติ๊กครบทุกช่องย่อยแล้วจะติ๊กให้เอง"' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}</span></label>
       ${(x.link && content(x.link)) || (x.link2 && content(x.link2)) ? `<div style="margin:4px 0 0 24px">${x.link && content(x.link) ? `<a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a> ` : ''}${x.link2 && content(x.link2) ? `<a class="btn s" href="${esc(content(x.link2))}" target="_blank" rel="noopener">📁 เปิด ${esc(x.linkT2)}</a>` : ''}</div>` : ''}
-      ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="po${x.n}" data-po="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}${autoBadge(x.n)}</div>`).join('')}</div>
+      ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="po${x.n}" data-po="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}${x.scanDate ? `<div class="small" style="margin:4px 0 0 24px;color:#9A3412">${run ? `🧪 Recorder scan ล่าสุดของร้านนี้: <b>${fmtDT(run.created_at)}</b> — ค้นชื่อร้านในกลุ่ม ถ้ามีข้อความ<b>หลังเวลานี้</b> ต้องแก้เมนู/ข้อมูลในระบบใหม่ก่อน` : 'ยังไม่มีผล Recorder ของร้านนี้ — scan ก่อน แล้วเช็กข้อความที่แจ้งหลังวันที่ scan'}${cur.store_name ? ` <button class="btn s" type="button" data-cpy="${esc(cur.store_name)}">📋 คัดลอกชื่อร้านไปค้นหา</button>` : ''}</div>` : ''}${autoBadge(x.n)}</div>`).join('')}</div>
     <p class="small muted">เมื่อติ๊กข้อบังคับครบ และร้านอยู่ใน Tracker ระบบจะเปลี่ยน Migration Status ของร้านเป็น "Ready to Live" ให้อัตโนมัติ</p></div>
   <div class="card"><h2>Saved Pre-Live Audits <small>${(S.prelive || []).length} รายการ</small></h2>
     ${(S.prelive || []).map(p => { const v = p.done / PL_REQ; return `<div class="sv"><div class="pc ${v >= 1 ? 'ok' : ''}">${pct(Math.min(1, v))}</div><div style="flex:1"><b>${esc(p.store_name)}</b>${p.rid ? ` <span class="small muted">${esc(p.rid)}</span>` : ''}
