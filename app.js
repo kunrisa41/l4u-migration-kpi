@@ -1892,6 +1892,24 @@ function livePlSection(name) {
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
       ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}</div>`).join('')}</div></details>`;
 }
+/* LIVE Process Flow: ticks in the Pre-Live box save straight to the store's record */
+let flPlTimer = 0;
+function bindFlowPl() {
+  const box = $('#flpl'); if (!box) return;
+  box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
+  box.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { } });
+  box.querySelectorAll('[data-lpi],[data-lpo]').forEach(x => x.onchange = () => { clearTimeout(flPlTimer); flPlTimer = setTimeout(async () => {
+    const p = flowRec(); if (!p) return; const checks = Object.assign({}, p.checks || {}); delete checks.draft;
+    const on = [...box.querySelectorAll('[data-lpi]')].filter(c => c.checked).map(c => +c.dataset.lpi);
+    PRELIVE.filter(i => !PL_IN_LIVE_SKIP.includes(i.n)).forEach(i => { if (on.includes(i.n)) checks['i' + i.n] = true; else delete checks['i' + i.n]; });
+    const os = {}; box.querySelectorAll('[data-lpo]:checked').forEach(c => (os['o' + c.dataset.lpo] = os['o' + c.dataset.lpo] || []).push(c.value));
+    PRELIVE.filter(i => i.opts && !PL_IN_LIVE_SKIP.includes(i.n)).forEach(i => { if (os['o' + i.n]) checks['o' + i.n] = os['o' + i.n]; else delete checks['o' + i.n]; });
+    const done = PRELIVE.filter(i => !i.optional && checks['i' + i.n]).length;
+    const { error } = await sb.from('prelive').update({ checks, done, updated_at: new Date().toISOString() }).eq('id', p.id);
+    if (error) return toast('บันทึกไม่ได้: ' + error.message, true);
+    p.checks = checks; p.done = done; const sm = box.querySelector('summary .small'); if (sm) sm.textContent = `${PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n) && checks['i' + i.n]).length} / ${PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n)).length} ข้อ · บันทึกแล้ว`;
+  }, 500); });
+}
 async function livePlSave(name, rid, rec, snap) {
   const p = plRecFor(name); const checks = Object.assign({}, (p && p.checks) || {}); delete checks.draft;
   PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n)).forEach(x => { if (snap.i.includes(x.n)) checks['i' + x.n] = true; else delete checks['i' + x.n]; });
@@ -2212,6 +2230,7 @@ function flowStorePick() {
     : `<p class="small muted" style="margin:6px 0">ยังไม่มีร้านใน Pre-Live Checklist — ทำ Pre-Live Checklist ของร้านก่อน แล้วชื่อร้านจะขึ้นที่นี่</p>`}</div></div>`;
 }
 function bindFlowPick() {
+  bindFlowPl();
   if ($('#fsel')) $('#fsel').onchange = e => { S.flowStore = e.target.value; S.fTk = null; const y = window.scrollY; render(); window.scrollTo(0, y); };
   if ($('#fpl')) $('#fpl').onclick = e => { e.preventDefault(); const p = plStores().find(x => x.store_name === S.flowStore); S.pl = Object.assign({}, p); S.tab = 'prelive'; render(); window.scrollTo(0, 0); };
   document.querySelectorAll('[data-gofu]').forEach(a => a.onclick = e => { e.preventDefault(); S.tab = 'blockers'; render(); window.scrollTo(0, 0); });
@@ -2336,8 +2355,9 @@ async function viewFlow() {
       <h2 style="margin:2px 0;color:#fff;font-size:20px"><img src="img/app-icon.png" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">LIVE PROJECT FLOW <small style="color:#CBD5E1">ขั้นตอนพาร้านเปิดระบบขณะอยู่ในสาย</small></h2>
       <div style="color:#E2E8F0">🚀 เป้าหมายจบสาย: <b>หน้ารับออเดอร์เปิดค้าง + เครื่องปริ้น Test print สำเร็จ + รับ Test order ได้</b></div></div>
       <button class="btn r" data-new="live">🔴 Record LIVE</button></div>
-    <div class="fsteps">${FLOW.map((s, i) => `<a href="#st${i}" class="fchip">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#after" class="fchip a">A. How-to</a><a href="#flyers" class="fchip a">B. Flyers</a><a href="#after" class="fchip a">C–D เว็บ / 486</a><a href="#oldsys" class="fchip a">E. ปิดระบบร้านเก่า</a><a href="#fpick" class="fchip a">F. บันทึก LIVE</a><a href="#feedback" class="fchip a">G. Feedback & Tools</a></div>
+    <div class="fsteps"><a href="#flpl" class="fchip a">✅ Pre-Live Check</a>${FLOW.map((s, i) => `<a href="#st${i}" class="fchip">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#after" class="fchip a">A. How-to</a><a href="#flyers" class="fchip a">B. Flyers</a><a href="#after" class="fchip a">C–D เว็บ / 486</a><a href="#oldsys" class="fchip a">E. ปิดระบบร้านเก่า</a><a href="#fpick" class="fchip a">F. บันทึก LIVE</a><a href="#feedback" class="fchip a">G. Feedback & Tools</a></div>
     ${flowTop()}</div>
+  ${flowRec() ? `<div class="card" id="flpl">${livePlSection(flowRec().store_name)}</div>` : ''}
   <div class="flowpairs">${[0, 2, 4, 6, 8].map(st => { const pair = FLOW.slice(st, st + 2);
     const pic = (s) => { const p = imgs[s.k]; const up = p && urls[p]; const list = up ? [up] : (REAL[s.k] || []); return { list, up }; };
     return `<div class="card fpair"><div class="fsubs">${pair.map((s, x) => { const i = st + x; const { list, up } = pic(s); const u = list[0];
