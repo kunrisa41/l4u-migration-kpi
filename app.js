@@ -1143,7 +1143,7 @@ function activityModal(kind, a, pre) {
   const ckSel = (k, l) => `<div><label>${l} *</label><select data-ck="${k}">${opts(['Yes', 'N/A', 'No'], chk[k], true)}</select></div>`;
   const isAp = kind === 'appointment';
   const title = isAp ? (isNew ? '📅 ลงนัดหมายร้านค้า (Appointment)' : '📅 นัดหมาย · ' + esc(a.store_name)) : '🔴 บันทึกเปิด LIVE ร้านค้า (Record Store LIVE)';
-  openModal(`<h3>${title}</h3>${isAp ? '' : menuUpdateBanner()}${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${!isNew && isAp && ['Scheduled', 'Rescheduled'].includes(a.status) ? `<div class="qswitch">🔁 <b>สลับคิว LIVE</b> <span class="small muted">ตอนนี้: ${a.live_agent ? esc(memberName(a.live_agent)) : '—'}${(a.checklist || {}).la_manual ? ' (เลือกเอง)' : ' (ตามคิว)'}</span>
+  openModal(`<h3>${title}</h3>${isAp ? '' : menuUpdateBanner() + liveExtras()}${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${!isNew && isAp && ['Scheduled', 'Rescheduled'].includes(a.status) ? `<div class="qswitch">🔁 <b>สลับคิว LIVE</b> <span class="small muted">ตอนนี้: ${a.live_agent ? esc(memberName(a.live_agent)) : '—'}${(a.checklist || {}).la_manual ? ' (เลือกเอง)' : ' (ตามคิว)'}</span>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<button class="btn s ${m.code === a.live_agent ? 'p' : ''}" data-qsw="${esc(m.code)}">${esc(memberName(m.code))}</button>`).join('')}
       ${(a.checklist || {}).la_manual ? '<button class="btn s" data-qsw="">🔄 กลับไปตามคิว</button>' : ''}</div>
       <div class="small muted" style="margin-top:4px">กดแล้วบันทึกทันที · นัดถัดไปจะเรียงคิวใหม่ให้สมดุลเอง</div></div>` : ''}${restList()}
@@ -1234,7 +1234,12 @@ function activityModal(kind, a, pre) {
     closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
   if ($('#a_pl') && $('#a_r')) { const updPl = () => { const nm = $('#a_r').value; const pr = nm ? plRecFor(nm) : null;
       $('#a_pl').innerHTML = livePlSection(nm) + (nm ? `<label style="margin-top:8px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="a_plnote" style="width:100%;min-height:54px" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc((pr && pr.notes) || '')}</textarea>` : '');
-      bindPlBox($('#a_pl'), () => $('#a_r').value, $('#a_plnote')); };
+      bindPlBox($('#a_pl'), () => $('#a_r').value, $('#a_plnote'));
+      document.querySelectorAll('#modal-box [data-lvgo]').forEach(b => b.classList.toggle('on', rkey(b.dataset.lvgo) === rkey(nm))); };
+    { const md = $('#modal-box'); bindWording(md);
+      md.querySelectorAll('[data-lvgo]').forEach(b => b.onclick = () => { const sel = $('#a_r'), nm = b.dataset.lvgo;
+        let o = [...sel.options].find(x => rkey(x.value) === rkey(nm)); if (!o) { o = new Option(nm, nm); sel.add(o); }
+        sel.value = o.value; sel.dispatchEvent(new Event('change')); const pl = $('#a_pl'); if (pl) pl.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); }
     $('#a_r').addEventListener('change', updPl); updPl(); }
   if ($('#a_notice') && $('#a_r')) { const upd = () => { const nm = $('#a_r').value; const run = nm ? (S.runs || []).find(x => rkey(x.store_name) === rkey(nm)) : null;
       const r = nm ? S.rests.find(x => rkey(x.name) === rkey(nm)) : null; $('#a_notice').innerHTML = nm ? noticeBox(nm, r && r.rid, run && run.created_at) : ''; };
@@ -1895,14 +1900,24 @@ function livePlSection(name) {
       ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}</div>`).join('')}</div></details>`;
 }
 /* LIVE Process Flow: list of stores with Pre-Live progress (was "Saved Pre-Live Audits") */
-function flowSaved() {
+function plListRows(attr, selName) {
   const list = plStores().slice().sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
   const req = PRELIVE.filter(i => !i.optional && !PL_IN_LIVE_SKIP.includes(i.n));
-  return `<details class="card flsaved" ${S.flSavedOpen ? 'open' : ''}><summary><b>📋 ร้านที่ทำ Pre-Live Check แล้ว</b> <small class="muted">${list.length} ร้าน · กดชื่อร้านเพื่อเลือก</small></summary>
-    <div class="flsvlist">${list.map(p => { const ck = p.checks || {}; const d = req.filter(i => ck['i' + i.n]).length, v = req.length ? d / req.length : 0;
-      const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(p.store_name)); const sel = rkey(p.store_name) === rkey(S.flowStore || '');
-      return `<button class="sv flsv ${sel ? 'on' : ''}" data-flgo="${esc(p.store_name)}"><div class="pc ${v >= 1 ? 'ok' : ''}">${pct(Math.min(1, v))}</div><div style="flex:1;text-align:left"><b>${esc(p.store_name)}</b>${p.rid ? ` <span class="small muted">${esc(p.rid)}</span>` : ''}
-        <div class="small muted">${d}/${req.length} ข้อ${p.inspector ? ' · ' + esc(memberName(p.inspector)) : ''}${run ? ' · 🧪 Recorder ' + fmtDT(run.created_at) : ''}${p.updated_at ? ' · แก้ล่าสุด ' + fmtDT(p.updated_at) : ''}</div></div></button>`; }).join('') || '<p class="small muted">ยังไม่มี</p>'}</div></details>`;
+  return { n: list.length, html: `<div class="flsvlist">${list.map(p => { const ck = p.checks || {}; const d = req.filter(i => ck['i' + i.n]).length, v = req.length ? d / req.length : 0;
+      const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(p.store_name)); const sel = rkey(p.store_name) === rkey(selName || '');
+      return `<button type="button" class="sv flsv ${sel ? 'on' : ''}" ${attr}="${esc(p.store_name)}"><div class="pc ${v >= 1 ? 'ok' : ''}">${pct(Math.min(1, v))}</div><div style="flex:1;text-align:left"><b>${esc(p.store_name)}</b>${p.rid ? ` <span class="small muted">${esc(p.rid)}</span>` : ''}
+        <div class="small muted">${d}/${req.length} ข้อ${p.inspector ? ' · ' + esc(memberName(p.inspector)) : ''}${run ? ' · 🧪 Recorder ' + fmtDT(run.created_at) : ''}${p.updated_at ? ' · แก้ล่าสุด ' + fmtDT(p.updated_at) : ''}</div></div></button>`; }).join('') || '<p class="small muted">ยังไม่มี</p>'}</div>` };
+}
+/* LIVE Process Flow: list of stores with Pre-Live progress (was "Saved Pre-Live Audits") */
+function flowSaved() {
+  const L = plListRows('data-flgo', S.flowStore);
+  return `<details class="card flsaved" ${S.flSavedOpen ? 'open' : ''}><summary><b>📋 ร้านที่ทำ Pre-Live Check แล้ว</b> <small class="muted">${L.n} ร้าน · กดชื่อร้านเพื่อเลือก</small></summary>${L.html}</details>`;
+}
+/* Record LIVE: wording templates + Pre-Live store list (folded) */
+function liveExtras() {
+  const L = plListRows('data-lvgo', '');
+  return `<details class="lvx"><summary><b>💬 ข้อความส่งร้าน (Wording Template)</b> <span class="small muted">Before appointment · Dine-in QR Code</span></summary>${wordingCard()}</details>
+    <details class="lvx flsaved"><summary><b>📋 ร้านที่ทำ Pre-Live Check แล้ว</b> <span class="small muted">${L.n} ร้าน · กดชื่อร้านเพื่อเลือก</span></summary>${L.html}</details>`;
 }
 /* LIVE Process Flow: ticks in the Pre-Live box save straight to the store's record */
 let flPlTimer = 0;
@@ -2078,9 +2093,9 @@ function wordingCard() {
       <div class="row" style="gap:6px;margin:6px 0"><button class="btn s p" data-wcp="${x.k}" data-wl="both">📋 Copy ไทย + English</button><button class="btn s" data-wcp="${x.k}" data-wl="th">ไทย</button><button class="btn s" data-wcp="${x.k}" data-wl="en">English</button></div>
       <details class="small"><summary>ดูข้อความ</summary><pre class="msg" id="wp_${x.k}">${esc(wordFill(x.th + '\n\n' + x.en))}</pre></details></div>`).join('')}</div></div>`;
 }
-function bindWording() {
-  ['date', 'time', 'link'].forEach(k => { const el = $('#wd_' + k); if (el) el.oninput = () => { S.word = Object.assign({}, S.word, { [k]: el.value.trim() }); const x = WORDING[0]; const p = $('#wp_before'); if (p) p.textContent = wordFill(x.th + '\n\n' + x.en); }; });
-  document.querySelectorAll('[data-wcp]').forEach(b => b.onclick = async () => { const x = WORDING.find(y => y.k === b.dataset.wcp), l = b.dataset.wl;
+function bindWording(root = document) {
+  ['date', 'time', 'link'].forEach(k => { const el = root.querySelector('#wd_' + k); if (el) el.oninput = () => { S.word = Object.assign({}, S.word, { [k]: el.value.trim() }); const x = WORDING[0]; const p = root.querySelector('#wp_before'); if (p) p.textContent = wordFill(x.th + '\n\n' + x.en); }; });
+  root.querySelectorAll('[data-wcp]').forEach(b => b.onclick = async () => { const x = WORDING.find(y => y.k === b.dataset.wcp), l = b.dataset.wl;
     const t = wordFill(l === 'th' ? x.th : l === 'en' ? x.en : x.th + '\n\n——————\n\n' + x.en);
     try { await navigator.clipboard.writeText(t); toast('คัดลอกข้อความแล้ว — วางในแชทได้เลย'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
 }

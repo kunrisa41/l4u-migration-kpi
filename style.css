@@ -790,3 +790,9 @@ table.blk tr.done input.tick{accent-color:#94A3B8;opacity:.7}
 table.blk tr.done select.mini{color:#94A3B8}
 .blkdone{margin-top:14px}.blkdone>summary{cursor:pointer;padding:8px 4px;color:#475569}
 table.blk tr.done td div.small{color:#94A3B8!important}
+/* Record LIVE: folded wording templates + Pre-Live store list */
+.lvx{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px;background:#fff}
+.lvx>summary{cursor:pointer;list-style:none}.lvx>summary::-webkit-details-marker{display:none}
+.lvx>summary::before{content:'▸ ';color:var(--muted)}.lvx[open]>summary::before{content:'▾ '}
+.lvx .wordcard{border:0;box-shadow:none;padding:6px 0 0;margin:0}.lvx .wordcard h2{display:none}
+.lvx .flsvlist{max-height:300px}
