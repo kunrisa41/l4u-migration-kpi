@@ -97,6 +97,7 @@ async function loadAll() {
     sb.from('recorder_runs').select('*').order('created_at', { ascending: false }).limit(300)]);
   const err = [m, s, r, b, d, k, ac, pl, fb, ct, rp, cl].find(x => x.error);
   S.runs = rr.error ? [] : rr.data;
+  { const x = await sb.from('menu_notices').select('msg_id,sent_at,sender,body,rid,store_name').gte('sent_at', new Date(Date.now() - 150 * C.DAY).toISOString()).order('sent_at', { ascending: false }).limit(800); S.notices = x.data || []; }
   { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 40 * C.DAY))); S.dayoff = x.data || []; }
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
@@ -1145,7 +1146,7 @@ function activityModal(kind, a, pre) {
       <div class="small muted" style="margin-top:4px">กดแล้วบันทึกทันที · นัดถัดไปจะเรียงคิวใหม่ให้สมดุลเอง</div></div>` : ''}${restList()}
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
-    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}</div>
+    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}${isAp ? '' : '<div id="a_notice" style="margin-top:6px"></div>'}</div>
     ${isAp ? `<div><label>🔴 คนเปิด LIVE (คิวอัตโนมัติ)</label><select id="a_la"><option value="">🔄 อัตโนมัติ (ตามคิว)${!isNew && a.live_agent && !(a.checklist || {}).la_manual ? ' — ตอนนี้: ' + esc(memberName(a.live_agent)) : ''}</option>${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<option value="${esc(m.code)}" ${(a.checklist || {}).la_manual && m.code === a.live_agent ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>` : ''}
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
@@ -1228,6 +1229,9 @@ function activityModal(kind, a, pre) {
     const { error } = await sb.from('activities').update({ live_agent: who || null, checklist: ck }).eq('id', a.id);
     if (error) return toast(error.message, true);
     closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
+  if ($('#a_notice') && $('#a_r')) { const upd = () => { const nm = $('#a_r').value; const run = nm ? (S.runs || []).find(x => rkey(x.store_name) === rkey(nm)) : null;
+      const r = nm ? S.rests.find(x => rkey(x.name) === rkey(nm)) : null; $('#a_notice').innerHTML = nm ? noticeBox(nm, r && r.rid, run && run.created_at) : ''; };
+    $('#a_r').addEventListener('change', upd); upd(); }
   if ($('#golive')) $('#golive').onclick = () => { closeModal();
     if (!pickRests().some(x => x.rec && rkey(x.r.name) === rkey(a.store_name))) return needRecorder(a.store_name);
     activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
@@ -1859,6 +1863,14 @@ function goalCard() {
       ${box('วันนี้ (ทั้งทีม)', tdDone, G.dayMin, `เป้า ${G.dayMin}–${G.dayMax} / วัน${isOff(today) ? ' · วันหยุด' : ''}`)}</div>
     <p class="small" style="color:#CBD5E1;margin:8px 0 0">นับเฉพาะ LIVE ที่เช็กครบ 4 ข้อ (Yes / N/A) · เป้าสัปดาห์ตามวันทำการจริง (หักวันหยุด Christmas, Boxing Day, New Year, Australia Day)</p></div>`;
 }
+/* messages from the "Menu Updates - Notice" chat about this store (read by the Google Apps Script) */
+function storeNotices(name, rid) { const k = rkey(name || ''); return (S.notices || []).filter(n => (rid && n.rid === rid) || (k && n.store_name && rkey(n.store_name) === k)); }
+function noticeBox(name, rid, scanAt) {
+  const L = storeNotices(name, rid); if (!L.length) return S.notices && S.notices.length ? `<div class="small" style="color:#166534">✅ ไม่พบข้อความเรื่องร้านนี้ในกลุ่ม Menu Updates - Notice (150 วันล่าสุด)</div>` : '';
+  const after = scanAt ? L.filter(n => n.sent_at > scanAt) : [];
+  return `<div class="noticebox ${after.length ? 'bad' : ''}">${after.length ? `<b>⚠️ มีแจ้งอัปเดตเมนู ${after.length} ข้อความ หลัง scan Recorder — ต้องแก้ในระบบใหม่ก่อน LIVE</b>` : `<b>✅ ไม่มีแจ้งหลัง scan</b> <span class="small muted">(ข้อความเก่าก่อน scan ${L.length} ข้อความ)</span>`}
+    ${L.slice(0, 6).map(n => `<div class="nmsg ${scanAt && n.sent_at > scanAt ? 'aft' : ''}"><span class="small muted">${fmtDT(n.sent_at)}${n.sender ? ' · ' + esc(n.sender) : ''}${scanAt && n.sent_at > scanAt ? ' · <b>หลัง scan</b>' : ''}</span><div>${esc(n.body || '').replace(/\n/g, '<br>')}</div></div>`).join('')}</div>`;
+}
 const siteTag = v => ({ CW: '🌐 CW', IT: '🛠️ IT', BTN: '🔘 ปุ่มบนเว็บอื่น', AREC: '📨 A record' })[v] || '🌐 CW';
 function liveTxt(a) { const c = a.checklist || {}; const ok = LIVE_CHK.every(k => c[k] === 'Yes' || c[k] === 'N/A');
   const pend = a.followup && !a.followup_done_at;
@@ -2004,7 +2016,7 @@ function viewPrelive() {
       <button class="btn s" id="pl_new">New / Reset</button><button class="btn s" id="pl_cp">Copy summary</button><button class="btn" id="pl_draft" title="บันทึกที่ติ๊กไว้ตอนนี้ แล้วกลับมาทำต่อได้ ยังไม่ส่ง follow-up">⏸ บันทึกไว้ก่อน (ทำต่อทีหลัง)</button><button class="btn p" id="pl_sv">✅ Save Audit Record</button></div>
     <div class="cl">${PRELIVE.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-pi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''} ${x.all ? 'disabled title="ติ๊กครบทุกช่องย่อยแล้วจะติ๊กให้เอง"' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}</span></label>
       ${(x.link && content(x.link)) || (x.link2 && content(x.link2)) ? `<div style="margin:4px 0 0 24px">${x.link && content(x.link) ? `<a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a> ` : ''}${x.link2 && content(x.link2) ? `<a class="btn s" href="${esc(content(x.link2))}" target="_blank" rel="noopener">📁 เปิด ${esc(x.linkT2)}</a>` : ''}</div>` : ''}
-      ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="po${x.n}" data-po="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}${x.scanDate ? `<div class="small" style="margin:4px 0 0 24px;color:#9A3412">${run ? `🧪 Recorder scan ล่าสุดของร้านนี้: <b>${fmtDT(run.created_at)}</b> — ค้นชื่อร้านในกลุ่ม ถ้ามีข้อความ<b>หลังเวลานี้</b> ต้องแก้เมนู/ข้อมูลในระบบใหม่ก่อน` : 'ยังไม่มีผล Recorder ของร้านนี้ — scan ก่อน แล้วเช็กข้อความที่แจ้งหลังวันที่ scan'}${cur.store_name ? ` <button class="btn s" type="button" data-cpy="${esc(cur.store_name)}">📋 คัดลอกชื่อร้านไปค้นหา</button>` : ''}</div>` : ''}${autoBadge(x.n)}</div>`).join('')}</div>
+      ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="po${x.n}" data-po="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(cur.store_name, r0 && r0.rid, run && run.created_at)}</div>` : ''}${x.scanDate ? `<div class="small" style="margin:4px 0 0 24px;color:#9A3412">${run ? `🧪 Recorder scan ล่าสุดของร้านนี้: <b>${fmtDT(run.created_at)}</b> — ค้นชื่อร้านในกลุ่ม ถ้ามีข้อความ<b>หลังเวลานี้</b> ต้องแก้เมนู/ข้อมูลในระบบใหม่ก่อน` : 'ยังไม่มีผล Recorder ของร้านนี้ — scan ก่อน แล้วเช็กข้อความที่แจ้งหลังวันที่ scan'}${cur.store_name ? ` <button class="btn s" type="button" data-cpy="${esc(cur.store_name)}">📋 คัดลอกชื่อร้านไปค้นหา</button>` : ''}</div>` : ''}${autoBadge(x.n)}</div>`).join('')}</div>
     <p class="small muted">เมื่อติ๊กข้อบังคับครบ และร้านอยู่ใน Tracker ระบบจะเปลี่ยน Migration Status ของร้านเป็น "Ready to Live" ให้อัตโนมัติ</p></div>
   <div class="card"><h2>Saved Pre-Live Audits <small>${(S.prelive || []).length} รายการ</small></h2>
     ${(S.prelive || []).map(p => { const v = p.done / PL_REQ; return `<div class="sv"><div class="pc ${v >= 1 ? 'ok' : ''}">${pct(Math.min(1, v))}</div><div style="flex:1"><b>${esc(p.store_name)}</b>${p.rid ? ` <span class="small muted">${esc(p.rid)}</span>` : ''}
