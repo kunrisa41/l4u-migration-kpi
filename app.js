@@ -1169,7 +1169,7 @@ function activityModal(kind, a, pre) {
       <div class="afh">B · Create & Send Flyers ${content('flyer_url') ? `<a class="small" href="${esc(content('flyer_url'))}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}</div>
       ${afc('af_fl1', 'fl1', 'สร้างใบปลิวแล้ว', 'e1')}${afc('af_fl5', 'fl5', 'สร้าง Dine-in QR Code แล้ว', 'e5')}${afc('af_fl2', 'fl2', 'ส่งใบปลิว + ข้อความให้ร้านทาง respond.io แล้ว', 'e2')}${afc('af_fl3', 'fl3', 'เตรียมข้อความโพสต์ (โดเมน + % ส่วนลด) แล้ว', 'e3')}${afc('af_fl4', 'fl4', 'เก็บใบปลิว + QR Code ใน Customer File ของร้านแล้ว', 'e4')}
       <div class="afh">C · เว็บไซต์ร้าน</div>
-      <div class="ls"><span>เว็บไซต์ร้านเป็นแบบไหน? *</span><span class="seg"><label><input type="radio" name="af_site" value="CW" ${chk.site === 'CW' ? 'checked' : ''}><b>🌐 CW</b></label><label><input type="radio" name="af_site" value="IT" ${chk.site === 'IT' ? 'checked' : ''}><b>🛠️ Template โดย IT</b></label></span></div>
+      <div class="ls"><span>เว็บไซต์ร้านเป็นแบบไหน? *</span><span class="seg"><label><input type="radio" name="af_site" value="CW" ${chk.site === 'CW' ? 'checked' : ''}><b>🌐 CW</b></label><label><input type="radio" name="af_site" value="IT" ${chk.site === 'IT' ? 'checked' : ''}><b>🛠️ Template โดย IT</b></label><label><input type="radio" name="af_site" value="BTN" ${chk.site === 'BTN' ? 'checked' : ''}><b>🔘 Add button to other provider web</b></label><label><input type="radio" name="af_site" value="AREC" ${chk.site === 'AREC' ? 'checked' : ''}><b>📨 Send A record to shop's to update web</b></label></span></div>
       <div id="af_cw" class="subbox" style="${chk.site === 'CW' ? '' : 'display:none'}">
         <label class="ci"><input type="checkbox" id="af_ton" ${chk.ton ? 'checked' : ''}> <span>แจ้ง <b>คุณต้น</b> ให้ LIVE website แล้ว (Cloudflare DNS → 35.238.2.132 · Custom domain + SSL · Search Console)</span></label>
         <div class="row">${content('cloudflare_url') ? `<a class="btn s" href="${esc(content('cloudflare_url'))}" target="_blank" rel="noopener">☁️ Cloudflare</a>` : ''}${content('gsc_url') ? `<a class="btn s" href="${esc(content('gsc_url'))}" target="_blank" rel="noopener">🔎 Search Console</a>` : ''}</div>
@@ -1178,6 +1178,13 @@ function activityModal(kind, a, pre) {
         <label class="ci"><input type="checkbox" id="af_24" ${chk.told_24h ? 'checked' : ''}> <span>บอกร้านแล้วว่า <b>พร้อมใช้พรุ่งนี้ (ภายใน 24 ชม.)</b></span></label>
         <label class="ci"><input type="checkbox" id="af_mit" ${chk.monday_it ? 'checked' : ''}> <span>แจ้งใน <b>Monday IT board</b> ให้อัปเดตปุ่ม Online Order & Table Reservation แล้ว</span></label>
         ${content('monday_it') ? `<a class="btn s" href="${esc(content('monday_it'))}" target="_blank" rel="noopener">🔗 เปิด Monday IT board</a>` : ''}</div>
+      <div id="af_btn" class="subbox" style="${chk.site === 'BTN' ? '' : 'display:none'}">
+        <label class="ci"><input type="checkbox" id="af_btnd" ${chk.btn_done ? 'checked' : ''}> <span>เพิ่มปุ่ม <b>Order Online / Table Reservation</b> (ลิงก์ระบบใหม่) บนเว็บของผู้ให้บริการอื่นแล้ว</span></label>
+        <label class="ci"><input type="checkbox" id="af_btnt" ${chk.btn_told ? 'checked' : ''}> <span>บอกร้านแล้วว่าปุ่มบนเว็บพาไประบบใหม่แล้ว</span></label></div>
+      <div id="af_arec" class="subbox" style="${chk.site === 'AREC' ? '' : 'display:none'}">
+        <label class="ci"><input type="checkbox" id="af_arecs" ${chk.arec_sent ? 'checked' : ''}> <span>ส่ง <b>A record (35.238.2.132)</b> ให้ร้าน / คนดูแลเว็บของร้าน อัปเดตเว็บแล้ว</span></label>
+        <label class="ci"><input type="checkbox" id="af_arect" ${chk.arec_told ? 'checked' : ''}> <span>บอกร้านแล้วว่า <b>เว็บใช้ได้หลังร้านอัปเดต A record</b> (DNS อาจใช้เวลาถึง 24 ชม.)</span></label>
+        <div class="row"><button class="btn s" type="button" data-cpy="Please update your website's DNS: set the A record of your domain (and www) to 35.238.2.132. After the change, the website may take up to 24 hours to show the new ordering system.">📋 คัดลอกข้อความ A record</button></div></div>
       <div class="afh">D · 486 Monday</div>
       <div class="ls"><span>อัปเดต 486 Monday Status * ${content('monday_486') ? `<a href="${esc(content('monday_486'))}" target="_blank" rel="noopener" class="small">🔗 เปิด 486 board</a>` : ''}</span><span class="seg"><label><input type="radio" name="af_486" value="Completed" ${chk.m486 === 'Completed' ? 'checked' : ''}><b>✅ Completed</b></label><label><input type="radio" name="af_486" value="Queue" ${chk.m486 === 'Queue' ? 'checked' : ''}><b>⏳ Back to queue to go live</b></label></span></div>
       <div id="af_fu" style="${chk.m486 === 'Queue' ? '' : 'display:none'}"><label>ต้องตามเรื่องอะไรต่อ? * <span class="small muted">(ระบบจะแจ้งเตือนเข้า Google Chat และขึ้นใน Dashboard จนกว่าจะเสร็จ)</span></label>
@@ -1206,7 +1213,8 @@ function activityModal(kind, a, pre) {
   const afn = () => { const e = $('#af_cnt'); if (!e) return; const all = document.querySelectorAll('[data-af]'); e.textContent = `หลังวางสาย A–E: ติ๊กแล้ว ${[...all].filter(x => x.checked).length} / ${all.length}`; };
   afn(); document.querySelectorAll('[data-af]').forEach(x => x.addEventListener('change', afn));
   if ($('#a_tz')) { const u = () => { const v = $('#a_at').value; $('#a_th').textContent = v ? '🇹🇭 ' + fmtTz(zonedToUtc(v, $('#a_tz').value).toISOString(), 'Asia/Bangkok') + ' น.' : '–'; }; u(); $('#a_at').oninput = u; $('#a_tz').onchange = u; }
-  document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { $('#af_cw').style.display = x.value === 'CW' ? '' : 'none'; $('#af_it').style.display = x.value === 'IT' ? '' : 'none'; });
+  document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { [['af_cw', 'CW'], ['af_it', 'IT'], ['af_btn', 'BTN'], ['af_arec', 'AREC']].forEach(([id, v]) => { if ($('#' + id)) $('#' + id).style.display = x.value === v ? '' : 'none'; }); });
+  document.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
   document.querySelectorAll('[name="af_486"]').forEach(x => x.onchange = () => { $('#af_fu').style.display = x.value === 'Queue' ? '' : 'none'; });
   document.querySelectorAll('[name="a_s"]').forEach(x => x.onchange = () => {
     const v = x.value; $('#iss').style.display = v === 'Problem' || v === 'No-show' ? '' : 'none';
@@ -1247,9 +1255,9 @@ function activityModal(kind, a, pre) {
       if (LIVE_CHK.some(k => !rec.checklist[k])) return toast('กรุณาเลือก ✓ / N/A / ✗ ให้ครบทุกข้อที่มี *', true);
       const g = id => !!($('#' + id) && $('#' + id).checked);
       AF_KEYS.forEach(k => { const el = document.querySelector(`[data-af="${k}"]`); if (el) rec.checklist[k] = el.checked; });
-      Object.assign(rec.checklist, { howto: g('af_howto'), ton: g('af_ton'), told_now: g('af_now'), told_24h: g('af_24'), monday_it: g('af_mit'),
+      Object.assign(rec.checklist, { howto: g('af_howto'), ton: g('af_ton'), told_now: g('af_now'), told_24h: g('af_24'), monday_it: g('af_mit'), btn_done: g('af_btnd'), btn_told: g('af_btnt'), arec_sent: g('af_arecs'), arec_told: g('af_arect'),
         site: (document.querySelector('[name="af_site"]:checked') || {}).value || null, m486: (document.querySelector('[name="af_486"]:checked') || {}).value || null });
-      if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW หรือ Template โดย IT)', true);
+      if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW / Template โดย IT / Add button / A record)', true);
       if (!rec.checklist.m486) return toast('กรุณาเลือกสถานะ 486 Monday', true);
       rec.followup = rec.checklist.m486 === 'Queue' ? ($('#af_fut').value.trim() || null) : null;
       if (rec.checklist.m486 === 'Queue' && !rec.followup) return toast('กรุณาใส่ว่าต้องตามเรื่องอะไรต่อ', true);
@@ -1320,7 +1328,7 @@ function viewHome() {
   const fus = lives.filter(a => a.followup && !a.followup_done_at).sort((x, y) => x.act_date.localeCompare(y.act_date));
   const fuCard = fus.length ? `<div class="card fucard"><h2>⏳ ต้องตามงานต่อหลัง LIVE <small>${fus.length} ร้าน · 486 Monday = Back to queue to go live · แจ้ง Google Chat ทุกเช้า 07:30 จนกว่าจะกดเสร็จ</small></h2>
     <div class="tw"><table><thead><tr><th>ร้าน</th><th>ต้องตามเรื่อง</th><th>โดย</th><th>LIVE เมื่อ</th><th></th></tr></thead><tbody>
-    ${fus.map(a => { const dd = Math.round((C.today() - C.parseD(a.act_date)) / C.DAY); return `<tr><td><b>${esc(a.store_name)}</b> <span class="small">${(a.checklist || {}).site === 'IT' ? '🛠️ IT' : '🌐 CW'}</span></td><td>${esc(a.followup)}</td><td>${esc(memberName(a.member_code))}</td>
+    ${fus.map(a => { const dd = Math.round((C.today() - C.parseD(a.act_date)) / C.DAY); return `<tr><td><b>${esc(a.store_name)}</b> <span class="small">${siteTag((a.checklist || {}).site)}</span></td><td>${esc(a.followup)}</td><td>${esc(memberName(a.member_code))}</td>
       <td class="small">${fd(a.act_date)}${dd > 0 ? ` · <b style="color:${dd >= 2 ? 'var(--badT)' : 'var(--warnT)'}">${dd} วัน</b>` : ''}</td>
       <td style="white-space:nowrap">${isMgr() || a.member_code === S.me.code ? `<button class="btn s t" data-fudone="${a.id}">✅ ตามเสร็จแล้ว</button> ` : ''}<button class="btn s" data-act="${a.id}">แก้ไข</button></td></tr>`; }).join('')}</tbody></table></div></div>` : '';
   $('#main').innerHTML = `${goalCard()}<div id="starbox">${starCard()}</div>${annCard()}${fuCard}
@@ -1849,9 +1857,10 @@ function goalCard() {
       ${box('วันนี้ (ทั้งทีม)', tdDone, G.dayMin, `เป้า ${G.dayMin}–${G.dayMax} / วัน${isOff(today) ? ' · วันหยุด' : ''}`)}</div>
     <p class="small" style="color:#CBD5E1;margin:8px 0 0">นับเฉพาะ LIVE ที่เช็กครบ 4 ข้อ (Yes / N/A) · เป้าสัปดาห์ตามวันทำการจริง (หักวันหยุด Christmas, Boxing Day, New Year, Australia Day)</p></div>`;
 }
+const siteTag = v => ({ CW: '🌐 CW', IT: '🛠️ IT', BTN: '🔘 ปุ่มบนเว็บอื่น', AREC: '📨 A record' })[v] || '🌐 CW';
 function liveTxt(a) { const c = a.checklist || {}; const ok = LIVE_CHK.every(k => c[k] === 'Yes' || c[k] === 'N/A');
   const pend = a.followup && !a.followup_done_at;
-  return (ok ? badge('Checks ✓', 'good') : badge('Checks ไม่ครบ', 'warn')) + ' ' + (pend ? badge('⏳ Back to queue to go live', 'warn') : c.m486 ? badge('486 ✓', 'good') : '') + (c.site ? ` <span class="small">${c.site === 'CW' ? '🌐 CW' : '🛠️ IT'}</span>` : '') + (pend ? `<div class="small" style="color:var(--warnT)">ต้องตาม: ${esc(a.followup)}</div>` : ''); }
+  return (ok ? badge('Checks ✓', 'good') : badge('Checks ไม่ครบ', 'warn')) + ' ' + (pend ? badge('⏳ Back to queue to go live', 'warn') : c.m486 ? badge('486 ✓', 'good') : '') + (c.site ? ` <span class="small">${siteTag(c.site)}</span>` : '') + (pend ? `<div class="small" style="color:var(--warnT)">ต้องตาม: ${esc(a.followup)}</div>` : ''); }
 function bindActButtons() {
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = e => { e.stopPropagation(); activityModal(null, S.acts.find(a => String(a.id) === b.dataset.act)); });
   document.querySelectorAll('#main [data-new]').forEach(b => b.onclick = () => activityModal(b.dataset.new));
