@@ -1161,7 +1161,7 @@ function activityModal(kind, a, pre) {
       <div><label>ปัญหาที่ทำให้ LIVE ไม่ได้</label><select id="a_ic">${opts(L.ISSUE, a.issue_category || (a.status === 'No-show' ? 'No-show' : ''), true)}</select></div>
       <div style="grid-column:span 2"><label>รายละเอียดปัญหา / สิ่งที่ต้องทำต่อ</label><input id="a_id" value="${esc(a.issue_detail || '')}" placeholder="เช่น ร้านยังไม่ส่งเมนู, เครื่องปริ้นเตอร์เสีย, ลูกค้าขอเลื่อน"></div></div>
     <p class="small muted">No-show / ติดปัญหา จะถูกบันทึกลง "ปัญหา & Followup" ให้อัตโนมัติ (ใช้ปรับเป้า KPI ให้ยุติธรรม) · ถ้าเลื่อนนัด ให้เปลี่ยนวันเวลานัดด้านบนแล้วเลือก "เลื่อนนัด"</p>` : ''}
-  ${!isAp ? `<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
+  ${!isAp ? '<div id="a_pl"></div>' : ''}${!isAp ? `<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
     <div class="cl">${LIVE_STEPS.map(x => `<div class="ls"><span>${esc(x.t)}${x.opt ? ' <span class="small muted">(ไม่บังคับ)</span>' : ' <span class="req">*</span>'}</span>
       <span class="seg">${(x.opt ? ['Yes', 'No'] : x.na ? ['Yes', 'N/A', 'No'] : ['Yes', 'No']).map(v => `<label><input type="radio" name="ck_${x.k}" data-ck="${x.k}" value="${v}" ${chk[x.k] === v ? 'checked' : ''}><b>${v === 'Yes' ? '✓' : v === 'No' ? '✗' : 'N/A'}</b></label>`).join('')}</span></div>`).join('')}</div>
     <div class="sec">หลังวางสาย</div>
@@ -1229,6 +1229,10 @@ function activityModal(kind, a, pre) {
     const { error } = await sb.from('activities').update({ live_agent: who || null, checklist: ck }).eq('id', a.id);
     if (error) return toast(error.message, true);
     closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
+  if ($('#a_pl') && $('#a_r')) { const updPl = () => { $('#a_pl').innerHTML = livePlSection($('#a_r').value);
+      document.querySelectorAll('#a_pl [data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
+      document.querySelectorAll('#a_pl [data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { } }); };
+    $('#a_r').addEventListener('change', updPl); updPl(); }
   if ($('#a_notice') && $('#a_r')) { const upd = () => { const nm = $('#a_r').value; const run = nm ? (S.runs || []).find(x => rkey(x.store_name) === rkey(nm)) : null;
       const r = nm ? S.rests.find(x => rkey(x.name) === rkey(nm)) : null; $('#a_notice').innerHTML = nm ? noticeBox(nm, r && r.rid, run && run.created_at) : ''; };
     $('#a_r').addEventListener('change', upd); upd(); }
@@ -1268,16 +1272,21 @@ function activityModal(kind, a, pre) {
       if (rec.checklist.m486 === 'Queue' && !rec.followup) return toast('กรุณาใส่ว่าต้องตามเรื่องอะไรต่อ', true);
       rec.followup_done_at = rec.checklist.m486 === 'Completed' && a.followup && !a.followup_done_at ? new Date().toISOString() : (rec.followup ? null : (a.followup_done_at || null));
       if (rec.checklist.m486 === 'Completed' && a.followup && !rec.followup) rec.followup = a.followup;
+      { const miss = [...document.querySelectorAll('[data-lpi]')].filter(x => !x.checked && !PRELIVE.find(p => p.n === +x.dataset.lpi).optional).length;
+        if (miss && !confirm(`Pre-Live System Check ยังไม่ครบ ${miss} ข้อ — บันทึก LIVE ต่อเลยไหม?`)) return; }
       if (LIVE_CHK.some(k => rec.checklist[k] === 'No') && !confirm('มีข้อที่เป็น ✗ — ร้านนี้จะยังไม่นับเป็น LIVE ใน KPI จนกว่าจะแก้เป็น ✓ / N/A บันทึกต่อไหม?')) return;
     }
     $('#sv').disabled = true;
     const r = await ensureRest(name); if (!r) { $('#sv').disabled = false; return; }
     rec.rid = r.rid;
     if (isAp) { const bid = await syncBlocker(Object.assign({}, a, rec), r.rid); if (bid) rec.checklist.blocker_id = bid; }
+    const plSnap = kind === 'live' && document.querySelector('#a_pl .plbox') ? { i: [...document.querySelectorAll('[data-lpi]')].filter(x => x.checked).map(x => +x.dataset.lpi),
+      o: [...document.querySelectorAll('[data-lpo]:checked')].map(x => [+x.dataset.lpo, x.value]) } : null;
     closeModal();
     const res = isNew ? await sb.from('activities').insert(rec) : await sb.from('activities').update(rec).eq('id', a.id);
     if (res.error) return toast(res.error.message, true);
     const p = feedPatch(rec, r); if (Object.keys(p).length) await sb.from('restaurants').update(p).eq('rid', r.rid);
+    if (plSnap) await livePlSave(r.name, r.rid, rec, plSnap);
     if (kind === 'live') { // close the appointment this LIVE came from (or the latest open one for this store)
       const ap = (S.acts || []).filter(x => x.kind === 'appointment' && x.rid === r.rid && x.status !== 'LIVE Completed' && x.status !== 'Cancelled')
         .sort((x, y) => (y.appt_at || '').localeCompare(x.appt_at || ''));
@@ -1864,6 +1873,39 @@ function goalCard() {
     <p class="small" style="color:#CBD5E1;margin:8px 0 0">นับเฉพาะ LIVE ที่เช็กครบ 4 ข้อ (Yes / N/A) · เป้าสัปดาห์ตามวันทำการจริง (หักวันหยุด Christmas, Boxing Day, New Year, Australia Day)</p></div>`;
 }
 /* messages from the "Menu Updates - Notice" chat about this store (read by the Google Apps Script) */
+/* Pre-Live system check merged into Record LIVE: same prelive record, ticked in one place.
+   Items done elsewhere in this form are ticked automatically on save: 10 Website (C), 11 Cloudflare (C · CW), 20 Flyers (B), 13 Queue to LIVE. */
+const PL_IN_LIVE_SKIP = [10, 11, 20, 13];
+const plRecFor = name => { const k = rkey(name || ''); return (S.prelive || []).filter(p => rkey(p.store_name) === k).sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')))[0] || null; };
+function livePlSection(name) {
+  if (!name) return '';
+  const p = plRecFor(name); const ck = (p && p.checks) || {}; const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(name));
+  const rp = run && ((S.reports || []).find(x => x.run_key && x.run_key === run.run_key) || (S.reports || []).find(x => rkey(x.store_name) === rkey(name)));
+  const items = PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n));
+  const req = items.filter(x => !x.optional), done = req.filter(x => ck['i' + x.n]).length;
+  return `<details class="plbox" ${done < req.length ? 'open' : ''}><summary><b>✅ Pre-Live System Check</b> <span class="small">${done} / ${req.length} ข้อ${done >= req.length ? ' · ครบแล้ว' : ''}</span>
+      ${run ? `<span class="small muted">· 🧪 Recorder ${fmtDT(run.created_at)} · เมนู ${run.menu_percent ?? '–'}% · หลังบ้าน ${run.backend_percent ?? '–'}%</span>` : '<span class="small" style="color:#B91C1C">· ยังไม่มีผล Recorder</span>'}</summary>
+    ${rp ? `<div style="margin:6px 0"><button class="btn s" type="button" data-dl="${rp.id}">📄 Compare Report (PDF)</button></div>` : ''}
+    <div class="small muted" style="margin:4px 0 6px">ข้อที่ Recorder ตรวจผ่านติ๊กให้แล้ว · ติ๊กที่นี่ที่เดียว บันทึกพร้อม LIVE (เว็บไซต์ · Cloudflare · Flyers · Queue to LIVE ติ๊กจากส่วน B / C ด้านล่างให้เอง)</div>
+    <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>
+      ${x.link && content(x.link) ? `<div style="margin:2px 0 0 24px"><a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a></div>` : ''}
+      ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
+      ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}</div>`).join('')}</div></details>`;
+}
+async function livePlSave(name, rid, rec, snap) {
+  const p = plRecFor(name); const checks = Object.assign({}, (p && p.checks) || {}); delete checks.draft;
+  PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n)).forEach(x => { if (snap.i.includes(x.n)) checks['i' + x.n] = true; else delete checks['i' + x.n]; });
+  const os = {}; snap.o.forEach(([n, v]) => (os['o' + n] = os['o' + n] || []).push(v));
+  PRELIVE.filter(x => x.opts && !PL_IN_LIVE_SKIP.includes(x.n)).forEach(x => { if (os['o' + x.n]) checks['o' + x.n] = os['o' + x.n]; else delete checks['o' + x.n]; });
+  const c = rec.checklist || {};
+  checks.i13 = true;                                                     // going LIVE now
+  if (c.site) checks.i10 = true;                                         // C · website type chosen
+  if (c.site !== 'CW' || c.ton) checks.i11 = true;                       // Cloudflare: CW needs the DNS step
+  if (c.fl1 && c.fl5 && c.fl4) { checks.i20 = true; checks.o20 = ['สร้าง Flyers', 'เก็บ Flyers ใน Customer File', 'สร้าง Dine-in QR Code', 'เก็บ QR Code ใน Customer File']; }
+  const row = { store_name: name, rid, checks, done: PRELIVE.filter(x => !x.optional && checks['i' + x.n]).length, updated_at: new Date().toISOString() };
+  const res = p ? await sb.from('prelive').update(row).eq('id', p.id) : await sb.from('prelive').insert(Object.assign({ inspector: rec.member_code || S.me.code, notes: '✅ ติ๊กจาก Record LIVE' }, row));
+  if (res.error) toast('บันทึก Pre-Live ไม่ได้: ' + res.error.message, true);
+}
 /* Record LIVE: stores checked by LFY Recorder that got a "Menu Updates - Notice" message AFTER their latest scan */
 function menuUpdateBanner() {
   const L = pickRests().filter(x => x.rec).map(x => { const run = (S.runs || []).find(r => rkey(r.store_name) === rkey(x.r.name)); if (!run) return null;
