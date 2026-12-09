@@ -796,3 +796,8 @@ table.blk tr.done td div.small{color:#94A3B8!important}
 .lvx>summary::before{content:'▸ ';color:var(--muted)}.lvx[open]>summary::before{content:'▾ '}
 .lvx .wordcard{border:0;box-shadow:none;padding:6px 0 0;margin:0}.lvx .wordcard h2{display:none}
 .lvx .flsvlist{max-height:300px}
+/* Tools: restaurant emoji picker */
+.emocard>summary{cursor:pointer;list-style:none}.emocard>summary::-webkit-details-marker{display:none}
+.emogrp{margin-top:8px}.emorow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+button.emo{font-size:24px;line-height:1;min-width:46px;height:46px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+button.emo:hover{background:#FEF3C7;border-color:#F59E0B;transform:translateY(-1px)}

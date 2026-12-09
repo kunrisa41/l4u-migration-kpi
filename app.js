@@ -309,13 +309,37 @@ function viewTools() {
     return s2(h); } catch (e) { return ''; } };
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">🧰 Tools <small>ลิงก์ทั้งหมดที่ทีมใช้ — เปิดจากที่นี่ที่เดียว ไม่ต้องใช้ bookmark</small></h2>
       <input id="tq" placeholder="ค้นหา เช่น Stripe, KML, Monday" value="${esc(S.toolQ || '')}" style="width:260px">${isMgr() ? '<button class="btn p s" id="tedit">✏️ จัดการลิงก์</button>' : ''}</div></div>
-    <div id="dnsbox"></div>
+    <div id="emobox"></div><div id="dnsbox"></div>
     ${groups.map(g => `<div class="card"><h2>${esc(g)}</h2><div class="toolgrid">${list.filter(t => (t.g || 'อื่นๆ') === g).map(t => t.u
       ? `<a class="tool" href="${esc(t.u)}" target="_blank" rel="noopener"><img src="${esc(fav(t.u, t.n))}" alt="" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?sz=64&domain='+new window.URL(this.closest('a').href).hostname"><span>${toolName(t.n)}</span></a>`
       : `<div class="tool off" title="ยังไม่มีลิงก์ — Manager ใส่ได้ที่ ✏️ จัดการลิงก์"><span>${esc(t.n)}</span><small>รอลิงก์</small></div>`).join('')}</div></div>`).join('') || '<div class="card"><p class="muted">ไม่พบลิงก์</p></div>'}`;
-  dnsCard();
+  emojiCard(); dnsCard();
   $('#tq').oninput = e => { S.toolQ = e.target.value; const pos = e.target.selectionStart; viewTools(); const n = $('#tq'); n.focus(); n.setSelectionRange(pos, pos); };
   if ($('#tedit')) $('#tedit').onclick = () => toolsEditor();
+}
+/* 😀 Emoji ที่ใช้บ่อยกับร้านอาหาร — กดแล้วคัดลอกทันที (ใส่ชื่อเมนู / คำอธิบาย / ประกาศ) */
+const EMOJI = [
+  ['🌶️ ความเผ็ด', [['🌶️', 'chili พริก เผ็ด spicy'], ['🌶️🌶️', 'medium เผ็ดกลาง'], ['🌶️🌶️🌶️', 'hot เผ็ดมาก'], ['🔥', 'fire ไฟ hot popular ขายดี'], ['🔥🔥', 'very hot'], ['🥵', 'very spicy เผ็ดมาก'], ['🫑', 'capsicum mild พริกหวาน ไม่เผ็ด']]],
+  ['⭐ ป้าย / แนะนำ', [['⭐', 'star แนะนำ recommended'], ['🌟', 'star'], ['👍', 'like good'], ['❤️', 'love favourite'], ['🏆', 'best seller'], ['👨‍🍳', 'chef special เชฟแนะนำ'], ['🆕', 'new ใหม่'], ['✨', 'new sparkle'], ['💯', 'best'], ['🎉', 'promo party'], ['🎁', 'gift free ฟรี'], ['💰', 'deal save'], ['🏷️', 'sale tag ลดราคา'], ['⏰', 'limited time เวลาจำกัด'], ['📣', 'announcement ประกาศ'], ['⚠️', 'warning note หมายเหตุ'], ['❗', 'important'], ['✅', 'available yes'], ['❌', 'no not available'], ['🚫', 'sold out หมด']]],
+  ['🥗 อาหารเฉพาะ / Dietary', [['🌱', 'vegan เจ วีแกน'], ['🥬', 'vegetarian มังสวิรัติ ผัก'], ['🌾', 'gluten wheat กลูเตน'], ['🥜', 'peanut nut ถั่ว allergy'], ['🦐', 'shellfish prawn กุ้ง seafood'], ['🐟', 'fish ปลา'], ['🥛', 'dairy milk นม lactose'], ['🥚', 'egg ไข่'], ['🫘', 'soy bean ถั่วเหลือง'], ['🐖', 'pork หมู'], ['🐄', 'beef เนื้อ'], ['🐔', 'chicken ไก่'], ['☪️', 'halal ฮาลาล'], ['🧄', 'garlic กระเทียม']]],
+  ['🍜 อาหาร', [['🍜', 'noodle soup ก๋วยเตี๋ยว'], ['🍝', 'pasta pad thai เส้น'], ['🍛', 'curry แกง rice'], ['🍚', 'rice ข้าว'], ['🍙', 'rice ball'], ['🍣', 'sushi ซูชิ'], ['🍱', 'bento lunch box ข้าวกล่อง'], ['🥟', 'dumpling เกี๊ยว ขนมจีบ'], ['🍤', 'tempura fried prawn กุ้งทอด'], ['🥢', 'chopsticks ตะเกียบ'], ['🍲', 'hot pot stew ต้ม'], ['🥘', 'pan paella'], ['🥗', 'salad สลัด ยำ'], ['🍢', 'skewer satay สะเต๊ะ'], ['🍗', 'chicken wing ไก่ทอด'], ['🍖', 'meat bbq'], ['🥩', 'steak'], ['🦀', 'crab ปู'], ['🦑', 'squid ปลาหมึก'], ['🐙', 'octopus'], ['🍕', 'pizza พิซซ่า'], ['🍔', 'burger เบอร์เกอร์'], ['🍟', 'fries chips เฟรนช์ฟรายส์'], ['🌭', 'hot dog'], ['🌮', 'taco'], ['🌯', 'wrap burrito'], ['🥪', 'sandwich'], ['🥙', 'kebab'], ['🍳', 'egg breakfast'], ['🥞', 'pancake'], ['🧆', 'falafel'], ['🫕', 'fondue']]],
+  ['🍰 ของหวาน / เครื่องดื่ม', [['🍰', 'cake เค้ก'], ['🧁', 'cupcake'], ['🍨', 'ice cream ไอศกรีม'], ['🍦', 'soft serve'], ['🍧', 'shaved ice น้ำแข็งไส'], ['🥭', 'mango sticky rice มะม่วง'], ['🍮', 'custard pudding'], ['🍩', 'donut'], ['🍪', 'cookie'], ['🍫', 'chocolate'], ['🧋', 'bubble tea ชานมไข่มุก'], ['☕', 'coffee กาแฟ'], ['🍵', 'tea ชา matcha'], ['🥤', 'soft drink น้ำอัดลม'], ['🧃', 'juice box น้ำผลไม้'], ['🍹', 'cocktail'], ['🍺', 'beer เบียร์'], ['🍷', 'wine ไวน์'], ['🥥', 'coconut มะพร้าว'], ['🍉', 'watermelon แตงโม'], ['🍋', 'lemon มะนาว']]],
+  ['🛵 บริการ / ร้าน', [['🛵', 'delivery ส่ง'], ['🚗', 'drive car'], ['🛍️', 'pickup takeaway รับเอง'], ['🥡', 'takeaway box'], ['🍽️', 'dine in ทานที่ร้าน'], ['🪑', 'table seat โต๊ะ'], ['📅', 'booking reservation จอง'], ['📞', 'phone call โทร'], ['📍', 'location address ที่อยู่'], ['🕒', 'opening hours เวลาเปิด'], ['🎄', 'christmas คริสต์มาส'], ['🎆', 'new year ปีใหม่'], ['🧧', 'chinese new year ตรุษจีน'], ['💳', 'card payment'], ['💵', 'cash เงินสด'], ['🏪', 'store shop ร้าน'], ['👋', 'hello welcome สวัสดี'], ['🙏', 'thank you ขอบคุณ'], ['😋', 'yummy อร่อย']]],
+];
+function emojiCard() {
+  const box = $('#emobox'); if (!box) return; const q = (S.emoQ || '').toLowerCase().trim();
+  const grp = EMOJI.map(([g, L]) => [g, L.filter(([e, k]) => !q || (g + ' ' + k + ' ' + e).toLowerCase().includes(q))]).filter(([, L]) => L.length);
+  box.innerHTML = `<details class="card emocard" ${S.emoOpen !== false ? 'open' : ''}><summary><h2 style="display:inline;margin:0">😀 Emoji ร้านอาหาร</h2> <small class="muted">กดที่ emoji = คัดลอกทันที · กดหลายอันต่อกันได้ แล้วกด "คัดลอกทั้งหมด"</small></summary>
+    <div class="row" style="gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap"><input id="emoq" placeholder="🔎 ค้นหา เช่น เผ็ด, vegan, กุ้ง, new" value="${esc(S.emoQ || '')}" style="width:240px">
+      <input id="emotray" value="${esc(S.emoTray || '')}" placeholder="emoji ที่กดจะมาต่อกันตรงนี้" style="width:260px;font-size:18px"><button class="btn s p" id="emocp">📋 คัดลอกทั้งหมด</button><button class="btn s" id="emoclr">ล้าง</button></div>
+    ${grp.map(([g, L]) => `<div class="emogrp"><div class="small muted">${esc(g)}</div><div class="emorow">${L.map(([e, k]) => `<button class="emo" data-emo="${esc(e)}" title="${esc(k)}">${e}</button>`).join('')}</div></div>`).join('') || '<p class="small muted">ไม่พบ emoji</p>'}</details>`;
+  const cp = async t => { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } };
+  box.querySelector('details').ontoggle = e => { S.emoOpen = e.target.open; };
+  box.querySelectorAll('[data-emo]').forEach(b => b.onclick = async () => { const e = b.dataset.emo; await cp(e); S.emoTray = ($('#emotray').value || '') + e; $('#emotray').value = S.emoTray; toast('คัดลอก ' + e + ' แล้ว'); });
+  $('#emotray').oninput = e => { S.emoTray = e.target.value; };
+  $('#emocp').onclick = async () => { const t = $('#emotray').value; if (!t) return toast('ยังไม่ได้เลือก emoji', true); await cp(t); toast('คัดลอก ' + t + ' แล้ว'); };
+  $('#emoclr').onclick = () => { S.emoTray = ''; $('#emotray').value = ''; };
+  $('#emoq').oninput = e => { S.emoQ = e.target.value; const pos = e.target.selectionStart; emojiCard(); const n = $('#emoq'); n.focus(); n.setSelectionRange(pos, pos); };
 }
 /* 🌐 Old DNS records — keep the domain's old name servers so they can be reused later */
 const dnsClean = d => String(d || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
