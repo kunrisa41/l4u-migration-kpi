@@ -1140,7 +1140,7 @@ function activityModal(kind, a, pre) {
   const ckSel = (k, l) => `<div><label>${l} *</label><select data-ck="${k}">${opts(['Yes', 'N/A', 'No'], chk[k], true)}</select></div>`;
   const isAp = kind === 'appointment';
   const title = isAp ? (isNew ? '📅 ลงนัดหมายร้านค้า (Appointment)' : '📅 นัดหมาย · ' + esc(a.store_name)) : '🔴 บันทึกเปิด LIVE ร้านค้า (Record Store LIVE)';
-  openModal(`<h3>${title}</h3>${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${!isNew && isAp && ['Scheduled', 'Rescheduled'].includes(a.status) ? `<div class="qswitch">🔁 <b>สลับคิว LIVE</b> <span class="small muted">ตอนนี้: ${a.live_agent ? esc(memberName(a.live_agent)) : '—'}${(a.checklist || {}).la_manual ? ' (เลือกเอง)' : ' (ตามคิว)'}</span>
+  openModal(`<h3>${title}</h3>${isAp ? '' : menuUpdateBanner()}${!isNew && isAp ? `<div style="margin-bottom:8px">${stBadge(a.status)} <span class="small muted">ลงนัดเมื่อ ${fd(a.act_date)} โดย ${esc(memberName(a.member_code))}</span></div>` : ''}${!isNew && isAp && ['Scheduled', 'Rescheduled'].includes(a.status) ? `<div class="qswitch">🔁 <b>สลับคิว LIVE</b> <span class="small muted">ตอนนี้: ${a.live_agent ? esc(memberName(a.live_agent)) : '—'}${(a.checklist || {}).la_manual ? ' (เลือกเอง)' : ' (ตามคิว)'}</span>
       <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<button class="btn s ${m.code === a.live_agent ? 'p' : ''}" data-qsw="${esc(m.code)}">${esc(memberName(m.code))}</button>`).join('')}
       ${(a.checklist || {}).la_manual ? '<button class="btn s" data-qsw="">🔄 กลับไปตามคิว</button>' : ''}</div>
       <div class="small muted" style="margin-top:4px">กดแล้วบันทึกทันที · นัดถัดไปจะเรียงคิวใหม่ให้สมดุลเอง</div></div>` : ''}${restList()}
@@ -1864,6 +1864,14 @@ function goalCard() {
     <p class="small" style="color:#CBD5E1;margin:8px 0 0">นับเฉพาะ LIVE ที่เช็กครบ 4 ข้อ (Yes / N/A) · เป้าสัปดาห์ตามวันทำการจริง (หักวันหยุด Christmas, Boxing Day, New Year, Australia Day)</p></div>`;
 }
 /* messages from the "Menu Updates - Notice" chat about this store (read by the Google Apps Script) */
+/* Record LIVE: stores checked by LFY Recorder that got a "Menu Updates - Notice" message AFTER their latest scan */
+function menuUpdateBanner() {
+  const L = pickRests().filter(x => x.rec).map(x => { const run = (S.runs || []).find(r => rkey(r.store_name) === rkey(x.r.name)); if (!run) return null;
+    const after = storeNotices(x.r.name, x.r.rid).filter(n => n.sent_at > run.created_at); return after.length ? { name: x.r.name, run, after } : null; }).filter(Boolean);
+  if (!L.length) return '';
+  return `<div class="mubanner"><b>⚠️ มีแจ้งอัปเดตเมนูหลัง scan Recorder — ${L.length} ร้าน</b><div class="small">ต้องแก้เมนู/ข้อมูลในระบบใหม่ก่อน LIVE (และ scan Recorder ใหม่ถ้าแก้เยอะ)</div>
+    ${L.map(x => `<div class="mur"><b>${esc(x.name)}</b> <span class="small">· scan ล่าสุด ${fmtDT(x.run.created_at)}</span>${x.after.slice(0, 3).map(n => `<div class="small">📣 ${fmtDT(n.sent_at)}${n.sender ? ' · ' + esc(n.sender) : ''}: ${esc(String(n.body || '').replace(/\s+/g, ' ').slice(0, 160))}</div>`).join('')}</div>`).join('')}</div>`;
+}
 function storeNotices(name, rid) { const k = rkey(name || ''); return (S.notices || []).filter(n => (rid && n.rid === rid) || (k && n.store_name && rkey(n.store_name) === k)); }
 function noticeBox(name, rid, scanAt) {
   const L = storeNotices(name, rid); if (!L.length) return S.notices && S.notices.length ? `<div class="small" style="color:#166534">✅ ไม่พบข้อความเรื่องร้านนี้ในกลุ่ม Menu Updates - Notice (150 วันล่าสุด)</div>` : '';
