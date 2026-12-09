@@ -681,6 +681,8 @@ const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know',
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 export function mountGuides(el, getUrls, st = {}, getLib) {
+  if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.amsh); b.textContent = '✓ คัดลอกแล้ว'; } catch (err) { prompt('คัดลอกลิงก์นี้', b.dataset.amsh); } }); }
   const draw = () => {
     const guide = g => { const mode = st[g.id] || 'video';
       const step = s => `<div class="amstep" id="amst-${g.id}-${s.n}"><div class="amnum">${s.n}</div><div class="ambody"><div class="amt">${esc(s.t)}</div><div class="amd">${esc(s.d)}</div>
@@ -707,7 +709,7 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
         return `<div class="vlrow ${open ? 'on' : ''}"><div class="vlmain"><span class="vlid">${esc(r.id)}</span><div class="vltx"><b>${esc(r.title)}</b>${r.level ? ` <span class="vllv ${L[1]}">${esc(L[0])}</span>` : ''}<div class="small muted">${esc(r.covers)}</div></div>
           ${r.url ? `<button class="btn s ${open ? '' : 'p'}" data-vlplay="${esc(r.id)}">${open ? '✕ ปิด' : '▶ ดู'}</button><a class="btn s" href="${esc(r.url)}" target="_blank" rel="noopener" title="เปิดใน Vimeo">↗</a>` : `<span class="small muted">${esc(r.status || 'ยังไม่มีวิดีโอ')}</span>`}</div>
           ${open && emb ? `<div class="vlplayer"><iframe src="${esc(emb)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>` : ''}</div>`; };
-      return `<div class="card amguide" id="amlib"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🎬 Food Amigo Video Library <small>${ready} วิดีโอ · อัปเดตอัตโนมัติจากชีตของ Food Amigo · ดึงล่าสุด ${esc(new Date(D.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></h2>
+      return `<div class="card amguide" id="amlib"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🎬 Food Amigo Video Library <small>${ready} วิดีโอ · อัปเดตอัตโนมัติจากชีตของ Food Amigo · ดึงล่าสุด ${esc(new Date(D.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></h2>${D.sheet ? `<a class="btn s" href="${esc(D.sheet)}" target="_blank" rel="noopener" title="ชีตต้นแบบของ Food Amigo — เปิดแล้ว File › Make a copy เพื่อส่งต่อ">📊 Google Sheet ต้นแบบ</a><button class="btn s" type="button" data-amsh="${esc(D.sheet)}">📋 คัดลอกลิงก์ชีต</button>` : ''}
           <input id="vlq" placeholder="🔎 ค้นหา เช่น printer, modifiers, domain, M3-04" value="${esc(st.libQ || '')}" style="width:300px"></div>
         <div class="vllvs">${[['', 'ทั้งหมด'], ['Core', '⭐ Core'], ['Good to know', '💡 Good to know'], ['Deep dive', '🔬 Deep dive']].map(([k, t]) => `<button class="btn s ${lv === k ? 'p' : ''}" data-vllv="${esc(k)}">${t}</button>`).join('')}
           <span class="small muted">มือใหม่: ดู M1-01 ก่อน แล้วดู M2 ทั้งหมด · บอก Food Amigo ด้วยรหัส เช่น M3-04</span></div>
