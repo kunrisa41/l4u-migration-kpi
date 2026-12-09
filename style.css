@@ -783,3 +783,10 @@ body.noscroll{overflow:hidden}
 button.flsv{background:none;border:0;border-bottom:1px solid var(--line);width:100%;cursor:pointer;font:inherit;color:inherit;border-radius:0}
 button.flsv:hover{background:#F8FAFC}button.flsv.on{background:#ECFDF5}
 #flnote{width:100%;min-height:60px}
+/* ปัญหา & Followup: solved problems grouped below, greyed out */
+table.blk tr.done td{background:#F8FAFC;color:#94A3B8}
+table.blk tr.done td b{color:#94A3B8}
+table.blk tr.done input.tick{accent-color:#94A3B8;opacity:.7}
+table.blk tr.done select.mini{color:#94A3B8}
+.blkdone{margin-top:14px}.blkdone>summary{cursor:pointer;padding:8px 4px;color:#475569}
+table.blk tr.done td div.small{color:#94A3B8!important}
