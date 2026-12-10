@@ -1168,6 +1168,7 @@ function feedPatch(a, r) {
 }
 // No-show / problem → Blocker & No-show log (used by the KPI for fair targets)
 /* appointment outcome: which ones show the problem fields, and which must fill them (No-show = optional) */
+const NS_CALLS = [['owner', '📞 Called Owner'], ['shop', '☎️ Called shop number'], ['m15', '⏱️ Called again in the next 15 min'], ['m30', '⏱️ Called again in the next 30 min']];
 const ISS_SHOW = ['Rescheduled', 'No-show', 'Problem', 'Cancelled'], ISS_REQ = ['Rescheduled', 'Problem', 'Cancelled'];
 async function syncBlocker(a, rid) {
   const bid = (a.checklist || {}).blocker_id;
@@ -1242,7 +1243,9 @@ function activityModal(kind, a, pre) {
       ${a.status === 'LIVE Completed' ? `<label class="pick"><input type="radio" name="a_s" value="LIVE Completed" checked> ✅ LIVE แล้ว</label>` : ''}</div>
     <div id="iss" class="fg" style="${ISS_SHOW.includes(a.status) ? '' : 'display:none'}">
       <div><label>ปัญหาที่ทำให้ LIVE ไม่ได้ <span class="req issreq" style="${ISS_REQ.includes(a.status) ? '' : 'display:none'}">*</span></label><select id="a_ic">${opts(L.ISSUE, a.issue_category || (a.status === 'No-show' ? 'No-show' : ''), true)}</select></div>
-      <div style="grid-column:span 2"><label>รายละเอียดปัญหา / สิ่งที่ต้องทำต่อ <span class="req issreq" style="${ISS_REQ.includes(a.status) ? '' : 'display:none'}">*</span></label><input id="a_id" value="${esc(a.issue_detail || '')}" placeholder="เช่น ร้านยังไม่ส่งเมนู, เครื่องปริ้นเตอร์เสีย, ลูกค้าขอเลื่อน"></div></div>
+      <div style="grid-column:span 2"><label>รายละเอียดปัญหา / สิ่งที่ต้องทำต่อ <span class="req issreq" style="${ISS_REQ.includes(a.status) ? '' : 'display:none'}">*</span></label><input id="a_id" value="${esc(a.issue_detail || (a.status === 'No-show' ? 'Not pickup' : ''))}" placeholder="เช่น ร้านยังไม่ส่งเมนู, เครื่องปริ้นเตอร์เสีย, ลูกค้าขอเลื่อน"></div></div>
+    <div id="nschk" class="subbox" style="${a.status === 'No-show' ? '' : 'display:none'}"><div class="small"><b>❌ No-show: ติ๊กให้ครบก่อนบันทึก</b> <span class="req">*</span></div>
+      ${NS_CALLS.map(([k, t]) => `<label class="ci"><input type="checkbox" data-ns="${k}" ${((a.checklist || {}).ns || {})[k] ? 'checked' : ''}> <span>${t}</span></label>`).join('')}</div>
     <p class="small muted">No-show / ติดปัญหา จะถูกบันทึกลง "ปัญหา & Followup" ให้อัตโนมัติ (ใช้ปรับเป้า KPI ให้ยุติธรรม) · ถ้าเลื่อนนัด ให้เปลี่ยนวันเวลานัดด้านบนแล้วเลือก "เลื่อนนัด"</p>` : ''}
   ${!isAp ? '<div id="a_pl"></div>' : ''}${!isAp ? `<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
     <div class="cl">${LIVE_STEPS.map(x => `<div class="ls"><span>${esc(x.t)}${x.opt ? ' <span class="small muted">(ไม่บังคับ)</span>' : ' <span class="req">*</span>'}</span>
@@ -1304,6 +1307,8 @@ function activityModal(kind, a, pre) {
   document.querySelectorAll('[name="a_s"]').forEach(x => x.onchange = () => {
     const v = x.value; $('#iss').style.display = ISS_SHOW.includes(v) ? '' : 'none';
     document.querySelectorAll('.issreq').forEach(e => e.style.display = ISS_REQ.includes(v) ? '' : 'none');
+    if ($('#nschk')) $('#nschk').style.display = v === 'No-show' ? '' : 'none';
+    if (v === 'No-show' && $('#a_id') && !$('#a_id').value.trim()) $('#a_id').value = 'Not pickup';
     if (v === 'No-show' && !$('#a_ic').value) $('#a_ic').value = 'No-show';
   });
   $('#cx').onclick = closeModal;
@@ -1353,6 +1358,8 @@ function activityModal(kind, a, pre) {
       if (!isNew && a.appt_at && rec.appt_at !== a.appt_at && rec.status === 'Scheduled') rec.status = 'Rescheduled';
       rec.issue_category = ISS_SHOW.includes(rec.status) && $('#a_ic') ? $('#a_ic').value || null : null;
       rec.issue_detail = ISS_SHOW.includes(rec.status) && $('#a_id') ? $('#a_id').value.trim() || null : null;
+      if (rec.status === 'No-show') { const ns = {}; document.querySelectorAll('[data-ns]').forEach(x => ns[x.dataset.ns] = x.checked); rec.checklist.ns = ns;
+        if (NS_CALLS.some(([k]) => !ns[k])) { if ($('#nschk')) $('#nschk').scrollIntoView({ block: 'center' }); return toast('No-show: ติ๊กให้ครบทั้ง 4 ข้อก่อน (โทรเจ้าของ · โทรเบอร์ร้าน · โทรซ้ำใน 15 นาที · ใน 30 นาที)', true); } }
       if (ISS_REQ.includes(rec.status) && (!rec.issue_category || !rec.issue_detail)) {
         if ($('#iss')) { $('#iss').style.display = ''; document.querySelectorAll('.issreq').forEach(e => e.style.display = ''); (!rec.issue_category ? $('#a_ic') : $('#a_id')).focus(); }
         return toast(`${ST[rec.status].th}: กรุณาเลือกปัญหา และพิมพ์รายละเอียด / สิ่งที่ต้องทำต่อ`, true); }
