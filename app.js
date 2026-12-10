@@ -1774,7 +1774,7 @@ function viewRun() {
   const pct = v => v === null || v === undefined ? '–' : v + '%';
   const bad = (r.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c));
   $('#main').innerHTML = `<div class="card">
-    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><h2 style="flex:1;margin:0">🧪 ผลตรวจ: ${esc(r.store_name)} <small>${fmtDT(r.created_at)} · ${esc(r.mode || '')} · ${esc(r.version || '')}${r.operator ? ' · ' + esc(r.operator) : ''}</small></h2>
+    <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><h2 style="flex:1;margin:0">🧪 ผลตรวจ: ${esc(r.store_name)} <small>${fmtDT(r.created_at)} · ${esc(r.mode || '')} · ${esc(r.version || '')}${r.operator ? ' · ' + esc(opName(r.operator)) : ''}</small></h2>
       ${runChatBtn(r)}${runLinkBtn(r)}${recheckBtn(r)}${pdfOf(r) ? `<button class="btn s p" data-dl="${pdfOf(r).id}">📄 PDF</button>` : ''}<button class="btn s" data-rlpl="${esc(r.store_name)}">✅ เปิด Pre-Live Check ของร้านนี้</button><button class="btn s" data-tab="home">← หน้าแรก</button></div>
     <div class="grid g3" style="margin-top:10px">${[['เมนู (OLD vs NEW)', r.menu_percent, r.items_need_fixing ? `ต้องแก้ ${r.items_need_fixing} เมนู` : ''], ['หลังบ้าน (Backend)', r.backend_percent, `${bad.length} จุดต้องดู`], ['รวม (Overall)', r.overall_percent, '']].map(x => `<div class="kpi"><div class="l">${x[0]}</div><div class="v">${pct(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>
     ${r.summary && r.summary.newUrl ? `<p class="small muted" style="margin:8px 0 0">NEW: <a href="${esc(r.summary.newUrl)}" target="_blank" rel="noopener">${esc(r.summary.newUrl)}</a>${r.summary.oldUrl ? ` · OLD: <a href="${esc(r.summary.oldUrl)}" target="_blank" rel="noopener">${esc(r.summary.oldUrl)}</a>` : ''}</p>` : ''}
@@ -1793,7 +1793,7 @@ function recLog() {
   const pctB = v => v === null || v === undefined ? '<span class="muted">–</span>' : `<b style="color:${v >= 100 ? 'var(--goodT)' : v >= 90 ? 'var(--warnT)' : 'var(--badT)'}">${v}%</b>`;
   const row = r => { const bad = (r.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c)); const open = S.rlOpen === r.id;
     const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
-    return `<tr class="clk" data-rl="${r.id}"><td class="small">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td><td class="small">${esc(r.mode || '')}</td><td class="small">${esc(r.operator || '')}${recVerTag(r.version)}</td>
+    return `<tr class="clk" data-rl="${r.id}"><td class="small">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td><td class="small">${esc(r.mode || '')}</td><td class="small"><b>${esc(opName(r.operator))}</b>${recVerTag(r.version)}</td>
       <td class="num">${pctB(r.menu_percent)}${r.items_need_fixing ? `<div class="small">ต้องแก้ ${r.items_need_fixing}</div>` : ''}</td><td class="num">${pctB(r.backend_percent)}${bad.length ? `<div class="small">${bad.length} จุด</div>` : ''}</td><td class="num">${pctB(r.overall_percent)}</td>
       <td>${bad.length || r.items_need_fixing ? badge('ต้องแก้', 'bad') : badge('✓ ผ่าน', 'good')}${pdfOf(r) ? ' <span title="มี PDF">📄</span>' : ''}</td><td class="small">${open ? '▲' : '▼'}</td></tr>
       ${open ? `<tr><td colspan="9" style="background:#F8FAFC">${bad.length ? Object.entries(groups).map(([g, l]) => `<div class="sec" style="margin-top:6px">${esc(g)} (${l.length})</div><table class="small issues"><thead><tr><th></th><th>รายการ</th><th>OLD / ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
@@ -2171,6 +2171,8 @@ function bindActButtons() {
 
 // --- LFY Recorder (runs locally on each Mac; links live here) ---
 /* which Recorder version made the check (from V18.72; older packs all reported "V18.33") */
+const OPNAME = { risarkrs: 'Aom', phattarawadee: 'Phat', txoxn: 'Ton' };
+function opName(o) { o = String(o || '').trim(); return OPNAME[o.toLowerCase()] || o; }
 function recVerTag(v) {
   v = String(v || ''); const f = recFile(); const latest = f && f.version || '';
   const n = x => { const m = String(x).match(/V(\d+)\.(\d+)/); return m ? +m[1] * 1000 + +m[2] : 0; };
