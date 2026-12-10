@@ -859,14 +859,14 @@ export const AMIGO_GUIDES = [
 "to": 8
 },
 {
-"t": "คนขับรับงาน & ส่งของ",
+"t": "คนขับรับงาน & ติดตามบนแผนที่",
 "from": 9,
-"to": 12
+"to": 13
 },
 {
 "t": "ถ้า FIRST ยกเลิก & สรุป",
-"from": 13,
-"to": 15
+"from": 14,
+"to": 16
 }
 ],
 "steps": [
@@ -962,48 +962,57 @@ export const AMIGO_GUIDES = [
 },
 {
 "n": 11,
-"t": "อัปเดตอัตโนมัติ",
-"d": "เวลารับของขยับได้ตามคนขับ · ถึงร้านแล้วสถานะเปลี่ยนเป็น At the restaurant",
-"en": "Live updates",
-"ed": "Times and status update automatically. The pickup time can move a few minutes as the courier gets closer, and the status changes to At the restaurant when they arrive.",
+"t": "ดูแผนที่",
+"d": "ซูมแผนที่เพื่อดูว่าร้านอยู่ตรงไหนและคนขับอยู่ไหนแล้ว · จุดสีน้ำเงิน = ร้านของคุณ · จุดสีเขียว = คนขับ (เคลื่อนเข้าหาร้าน) · บนคอมกด Command / Ctrl ค้างแล้วเลื่อนเมาส์เพื่อซูม",
+"en": "Reading the map",
+"ed": "Zoom in on the map to see where your restaurant is and where the courier is right now. The blue dot is your restaurant, and the green dot is the courier. Watch the green dot move toward you as the courier gets closer. On a computer, hold Command or Control and scroll to zoom.",
 "img": "amigo/first-delivery/s11.jpg",
 "at": 128.7
 },
 {
 "n": 12,
+"t": "อัปเดตอัตโนมัติ",
+"d": "เวลารับของขยับได้ตามคนขับ · ถึงร้านแล้วสถานะเปลี่ยนเป็น At the restaurant",
+"en": "Live updates",
+"ed": "Times and status update automatically. The pickup time can move a few minutes as the courier gets closer, and the status changes to At the restaurant when they arrive.",
+"img": "amigo/first-delivery/s12.jpg",
+"at": 145.8
+},
+{
+"n": 13,
 "t": "ส่งของให้คนขับ",
 "d": "ส่งอาหารให้คนขับแล้วกด Mark as complete",
 "en": "Mark as complete",
 "ed": "Hand the food to the courier, then tap Mark as complete.",
-"img": "amigo/first-delivery/s12.jpg",
-"at": 143.7
+"img": "amigo/first-delivery/s13.jpg",
+"at": 160.8
 },
 {
-"n": 13,
+"n": 14,
 "t": "ถ้า FIRST ยกเลิก",
 "d": "ออเดอร์ย้ายไป Completed และขึ้นว่า Cancelled by FIRST",
 "en": "If FIRST cancels",
 "ed": "If FIRST cancels a delivery, the order moves to Completed and is marked Cancelled by FIRST.",
-"img": "amigo/first-delivery/s13.jpg",
-"at": 147.6
+"img": "amigo/first-delivery/s14.jpg",
+"at": 164.8
 },
 {
-"n": 14,
+"n": 15,
 "t": "ลูกค้าได้เงินคืน",
 "d": "เปิดดูรายละเอียด: FIRST ยกเลิกการส่ง ออเดอร์ถูกยกเลิก และคืนเงินลูกค้าแล้ว · มีคำถามติดต่อทีม support",
 "en": "Customer refunded",
 "ed": "Open the order to see what happened. Here, FIRST cancelled the delivery, the order was cancelled and the customer was refunded. If you have any questions, contact our support team.",
-"img": "amigo/first-delivery/s14.jpg",
-"at": 153.8
+"img": "amigo/first-delivery/s15.jpg",
+"at": 171.0
 },
 {
-"n": 15,
+"n": 16,
 "t": "สรุปสั้น ๆ",
 "d": "เริ่มทำอาหารเมื่อขึ้น DRIVER ASSIGNED เท่านั้น · เปิดหน้าออเดอร์ไว้ตลอดจะได้ไม่พลาดออเดอร์ใหม่",
 "en": "Quick tips",
 "ed": "Remember: only start cooking when you see Driver assigned, and keep your orders screen open so you never miss a new delivery order.",
-"img": "amigo/first-delivery/s15.jpg",
-"at": 165.1
+"img": "amigo/first-delivery/s16.jpg",
+"at": 182.2
 }
 ]
 }
