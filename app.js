@@ -2903,81 +2903,92 @@ async function viewHealth() {
 const hbHM = m => { m = Math.round(+m || 0); const neg = m < 0; m = Math.abs(m); const h = Math.floor(m / 60), mm = m % 60; return (neg ? '−' : '') + (h ? `${h} ชม.` : '') + (h && mm ? ' ' : '') + (mm || !h ? `${mm} นาที` : ''); };
 const HB_ST = { pending: ['⏳ รออนุมัติ', 'hbp'], approved: ['✅', 'hba'], rejected: ['✖ ไม่อนุมัติ', 'hbr'], void: ['🚫 ยกเลิก', 'hbv'] };
 const HB_TY = { OT: 'OT — ทำงานเกินเวลา', Holiday: 'วันหยุด — ประชุม/ทำงาน', Use: 'ใช้ชั่วโมง (ออกเร็ว)' };
+const HB_EARN = [['🔴 LIVE เลยเวลา', 'OT'], ['🤝 ดู LIVE แทนเพื่อน', 'OT'], ['📞 โทรตามร้านเลยเวลา', 'OT'], ['👥 ประชุมนอกเวลา', 'OT'], ['🗓️ ทำงานวันหยุด', 'Holiday'], ['✏️ อื่นๆ', 'OT']];
+const HB_USE = ['🏃 ออกเร็ว', '🌅 เข้าสาย', '🏥 ไปหาหมอ', '🏠 ธุระส่วนตัว'];
+const HB_MIN = [15, 30, 60, 90, 120, 180, 240, 480];
 async function viewHbank() {
-  const main = $('#main'); main.innerHTML = '<div class="card"><p class="muted">กำลังโหลด…</p></div>';
+  /* ⏳ Hour Bank — tap-tap: pick what → which day → how long → why → one button. Every row stays (audit); Manager can cancel with a reason */
+  const main = $('#main'); if (!main.querySelector('.hbq')) main.innerHTML = '<div class="card"><p class="muted">กำลังโหลด…</p></div>';
   const { data: rows, error } = await sb.from('hour_bank').select('*').order('created_at', { ascending: false }).limit(1000);
   if (error) { main.innerHTML = `<div class="card">โหลดไม่ได้ ${esc(error.message)}</div>`; return; }
   const mgr = !!(S.me && S.me.is_manager), me = S.me && S.me.code;
   const people = S.members.filter(m => m.active !== false && !m.is_team);
   const bal = c => { let e = 0, u = 0, p = 0; rows.filter(r => r.member_code === c).forEach(r => { if (r.status === 'approved') { if (r.kind === 'earn') e += r.minutes; else u += r.minutes; } if (r.status === 'pending') p += r.minutes; }); return { e, u, b: e - u, p }; };
   const my = bal(me); S.hbF = S.hbF || '';
-  const hm = (n) => `<div class="hbhm"><input type="number" name="${n}h" min="0" max="24" value="0"><span>ชม.</span><input type="number" name="${n}m" min="0" max="59" step="5" value="0"><span>นาที</span></div>`;
-  const today = C.iso(C.today()); const pend = rows.filter(r => r.status === 'pending');
+  const today = C.iso(C.today()), yday = C.iso(new Date(C.today().getTime() - C.DAY));
+  const Q = S.hq = S.hq || { mode: 'earn', d: today, m: 0, why: '', note: '', who: [] };
+  const pend = rows.filter(r => r.status === 'pending');
   const log = rows.filter(r => !S.hbF || r.member_code === S.hbF).slice(0, 300);
-  main.innerHTML = `<div class="card"><h2>⏳ Hour Bank <small>ทำงานเกินเวลา ➔ เก็บเข้าธนาคารชั่วโมง ➔ ใช้เพื่อออกงานเร็วได้</small></h2>
-      <div class="hbmine"><div><div class="small muted">คงเหลือของฉัน</div><div class="hbbig">${hbHM(my.b)}</div></div>
-        <div class="small muted">สะสมรวม <b>${hbHM(my.e)}</b> · ใช้ไปแล้ว <b>${hbHM(my.u)}</b>${my.p ? ` · รออนุมัติ <b>${hbHM(my.p)}</b>` : ''}</div></div></div>
-    <div class="hbgrid">
-      <form class="card" id="hbuse"><h2>🏃 ใช้ชั่วโมง (ออกงานเร็ว)</h2>
-        <label>วันที่ต้องการใช้</label><input type="date" name="d" value="${today}" required>
-        <label>ใช้กี่ชั่วโมง</label>${hm('u')}
-        <label>หมายเหตุ</label><input name="n" placeholder="เช่น ออกเร็ว 1 ชม. ไปหาหมอ">
-        <button class="btn" style="width:100%;margin-top:8px" ${my.b <= 0 ? 'disabled' : ''}>− ใช้ชั่วโมง</button>
-        <div class="small muted" style="margin-top:6px">${my.b <= 0 ? 'ยังไม่มีชั่วโมงคงเหลือ' : 'กดแล้วหักทันที และแจ้งเข้า Google Chat ของทีมให้อัตโนมัติ'}</div></form>
-      <form class="card" id="hbreq"><h2>➕ แจ้งทำงานเกินเวลา ${mgr ? '' : '<small>ส่งให้ออม · ออมอนุมัติแล้วถึงเข้า Bank</small>'}</h2>
-        <label>วันที่ทำงาน</label><input type="date" name="d" value="${today}" required>
-        <label>ทำเกินไปกี่ชั่วโมง</label>${hm('r')}
-        <label>ประเภท</label><select name="t"><option value="OT">${HB_TY.OT}</option><option value="Holiday">${HB_TY.Holiday}</option></select>
-        <label>ทำอะไร</label><input name="n" required placeholder="เช่น โทร LIVE ร้าน Aharn Thai จนถึง 20:00">
-        <button class="btn s" style="width:100%;margin-top:8px">${mgr ? "บันทึกเข้า Bank" : "ส่งให้ออมอนุมัติ"}</button></form>
-    </div>
-    ${mgr ? `<div class="card"><h2>👑 Manager <small>เฉพาะออม · อนุมัติคำขอของทีม หรือใส่ชั่วโมงเองได้เลย</small></h2>
-      <div class="hsec">คำขอรออนุมัติ (${pend.length})</div>
-      ${pend.length ? `<table class="small"><thead><tr><th>ชื่อ</th><th>วันที่ทำงาน</th><th>ประเภท</th><th>ชม.</th><th>ทำอะไร</th><th></th></tr></thead><tbody>${pend.map(r => `<tr><td><b>${esc(memberName(r.member_code))}</b></td><td>${fd(r.occ_date)}</td><td>${esc(HB_TY[r.etype])}</td><td><b>${hbHM(r.minutes)}</b></td><td>${esc(r.note || '')}</td>
-        <td style="white-space:nowrap"><button class="btn s" data-hbok="${r.id}">✅ อนุมัติ</button> <button class="btn s ghost" data-hbno="${r.id}">✖</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">ไม่มีคำขอค้าง</p>'}
-      <div class="hsec">เพิ่มชั่วโมงให้ทีม (เข้า Bank ทันที)</div>
-      <form id="hbadd" class="hbadd"><div><label>วันที่ทำงาน</label><input type="date" name="d" value="${today}" required></div><div><label>ชั่วโมง</label>${hm('a')}</div>
-        <div><label>ประเภท</label><select name="t"><option value="OT">${HB_TY.OT}</option><option value="Holiday">${HB_TY.Holiday}</option></select></div>
-        <div style="flex:2"><label>หมายเหตุ</label><input name="n" placeholder="เช่น ประชุม Management วันเสาร์"></div>
-        <div style="flex-basis:100%"><label>ให้ใคร</label><label class="hbchk"><input type="checkbox" id="hball"> <b>เลือกทั้งหมด</b></label>${people.map(m => `<label class="hbchk"><input type="checkbox" name="c" value="${esc(m.code)}"> ${esc(m.name)}</label>`).join('')}</div>
-        <button class="btn">+ บันทึกชั่วโมงให้คนที่เลือก</button></form></div>` : ''}
-    <div class="card"><h2>👥 ยอดคงเหลือทีม</h2><table class="small"><thead><tr><th>ชื่อ</th><th class="num">สะสมรวม</th><th class="num">ใช้ไปแล้ว</th><th class="num">คงเหลือ</th><th class="num">รออนุมัติ</th></tr></thead>
-      <tbody>${people.map(m => { const x = bal(m.code); return `<tr${m.code === me ? ' class="hbme"' : ''}><td><b>${esc(m.name)}</b></td><td class="num">${hbHM(x.e)}</td><td class="num">${hbHM(x.u)}</td><td class="num"><b>${hbHM(x.b)}</b></td><td class="num muted">${x.p ? hbHM(x.p) : '–'}</td></tr>`; }).join('')}</tbody></table></div>
-    <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📜 ประวัติทุกรายการ <small>ลบไม่ได้ · Manager ยกเลิกได้พร้อมเหตุผล</small></h2>
-      <select id="hbf" style="width:auto"><option value="">ทุกคน</option>${people.map(m => `<option value="${esc(m.code)}" ${S.hbF === m.code ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
+  const chip = (attr, val, on, label, dis) => `<button type="button" class="hbc${on ? ' on' : ''}" ${attr}="${esc(String(val))}" ${dis ? 'disabled' : ''}>${label}</button>`;
+  const minLbl = m => m === 480 ? 'ทั้งวัน (8 ชม.)' : hbHM(m);
+  const draw = () => {
+    const use = Q.mode === 'use', add = Q.mode === 'add';
+    const reasons = use ? HB_USE : HB_EARN.map(x => x[0]);
+    const other = !use && Q.why === '✏️ อื่นๆ';
+    const dOther = Q.d !== today && Q.d !== yday;
+    const mOther = Q.m && !HB_MIN.includes(Q.m) || Q.mx;
+    const st = () => { const ready = Q.m > 0 && (use || Q.why) && (!other || Q.note.trim()) && (!add || Q.who.length) && (!use || Q.m <= my.b);
+      const sum = `${use ? '−' : '+'}${Q.m ? hbHM(Q.m) : '?'} · ${Q.d === today ? 'วันนี้' : Q.d === yday ? 'เมื่อวาน' : fd(Q.d)}${Q.why ? ' · ' + esc(Q.why.replace(/^\S+\s/, '')) : ''}${add && Q.who.length ? ' · ให้ ' + esc(Q.who.map(memberName).join(', ')) : ''}`;
+      return { ready, txt: use ? `ใช้ชั่วโมง ${sum}` : add ? `เพิ่มเข้า Bank ${sum}` : mgr ? `เข้า Bank ${sum}` : `ส่งให้ออมอนุมัติ ${sum}` }; };
+    const upd = () => { const x = st(), g = $('#hqgo'); g.disabled = !x.ready; g.innerHTML = x.txt; };
+    const { ready, txt: btnTxt } = st();
+    $('#hbq').innerHTML = `<div class="hbtabs">${chip('data-hqm', 'earn', Q.mode === 'earn', '➕ ทำงานเกินเวลา')}${chip('data-hqm', 'use', use, '🏃 ใช้ชั่วโมง')}${mgr ? chip('data-hqm', 'add', add, '👑 ให้ชั่วโมงทีม') : ''}</div>
+      ${add ? `<div class="hbstep"><b>1 · ให้ใคร</b><div class="hbcs">${chip('data-hqw', '*', Q.who.length === people.length, '✔ ทุกคน')}${people.map(m => chip('data-hqw', m.code, Q.who.includes(m.code), esc(m.name))).join('')}</div></div>` : ''}
+      <div class="hbstep"><b>${add ? 2 : 1} · ${use ? 'ใช้วันไหน' : 'ทำงานวันไหน'}</b><div class="hbcs">${chip('data-hqd', today, Q.d === today, 'วันนี้')}${chip('data-hqd', yday, Q.d === yday, 'เมื่อวาน')}${chip('data-hqd', '?', dOther, dOther ? '📅 ' + fd(Q.d) : '📅 วันอื่น')}
+        ${dOther || Q.dx ? `<input type="date" id="hqdate" value="${Q.d}" style="width:auto">` : ''}</div></div>
+      <div class="hbstep"><b>${add ? 3 : 2} · กี่ชั่วโมง</b>${use ? ` <span class="small muted">(คงเหลือ ${hbHM(my.b)})</span>` : ''}<div class="hbcs">${HB_MIN.map(m => chip('data-hqn', m, Q.m === m && !Q.mx, minLbl(m), use && m > my.b)).join('')}${chip('data-hqn', '?', mOther, '✏️ ระบุเอง')}
+        ${mOther ? `<span class="hbhm"><input type="number" id="hqh" min="0" max="24" value="${Math.floor(Q.m / 60)}"><span>ชม.</span><input type="number" id="hqmm" min="0" max="59" step="5" value="${Q.m % 60}"><span>นาที</span></span>` : ''}</div></div>
+      <div class="hbstep"><b>${add ? 4 : 3} · ${use ? 'ใช้ทำอะไร' : 'ทำอะไร'}</b>${use ? ' <span class="small muted">(ไม่เลือกก็ได้)</span>' : ''}<div class="hbcs">${reasons.map(r => chip('data-hqy', r, Q.why === r, esc(r))).join('')}</div>
+        <input id="hqnote" value="${esc(Q.note)}" placeholder="${other ? 'พิมพ์ว่าทำอะไร (จำเป็น)' : 'รายละเอียดเพิ่ม เช่น ชื่อร้าน (ไม่บังคับ)'}" style="margin-top:6px"></div>
+      <button class="btn ${use ? '' : 'p'} hbgo" id="hqgo" ${ready ? '' : 'disabled'}>${btnTxt}</button>
+      <div class="small muted" style="margin-top:6px;text-align:center">${use && my.b <= 0 ? 'ยังไม่มีชั่วโมงคงเหลือ' : use ? 'กดแล้วหักทันที และแจ้งทีมใน Google Chat' : add ? 'เข้า Bank ทันที และแจ้งทีมใน Google Chat' : mgr ? 'เข้า Bank ทันที' : 'ออมกดอนุมัติแล้วชั่วโมงจะเข้า Bank'}</div>`;
+    const re = () => draw();
+    document.querySelectorAll('[data-hqm]').forEach(b => b.onclick = () => { Q.mode = b.dataset.hqm; Q.why = ''; Q.note = ''; Q.who = []; if (Q.mode === 'use' && Q.m > my.b) Q.m = 0; re(); });
+    document.querySelectorAll('[data-hqw]').forEach(b => b.onclick = () => { const c = b.dataset.hqw;
+      Q.who = c === '*' ? (Q.who.length === people.length ? [] : people.map(m => m.code)) : Q.who.includes(c) ? Q.who.filter(x => x !== c) : Q.who.concat(c); re(); });
+    document.querySelectorAll('[data-hqd]').forEach(b => b.onclick = () => { if (b.dataset.hqd === '?') { Q.dx = true; re(); const i = $('#hqdate'); if (i) { i.focus(); try { i.showPicker(); } catch { } } } else { Q.d = b.dataset.hqd; Q.dx = false; re(); } });
+    if ($('#hqdate')) $('#hqdate').onchange = e => { if (e.target.value) { Q.d = e.target.value; upd(); } };
+    document.querySelectorAll('[data-hqn]').forEach(b => b.onclick = () => { if (b.dataset.hqn === '?') { Q.mx = true; re(); const i = $('#hqh'); if (i) i.focus(); } else { Q.m = +b.dataset.hqn; Q.mx = false; re(); } });
+    const hm = () => { Q.m = (+($('#hqh').value) || 0) * 60 + (+($('#hqmm').value) || 0); upd(); };
+    if ($('#hqh')) { $('#hqh').oninput = hm; $('#hqmm').oninput = hm; }
+    document.querySelectorAll('[data-hqy]').forEach(b => b.onclick = () => { Q.why = Q.why === b.dataset.hqy ? '' : b.dataset.hqy; re(); });
+    $('#hqnote').oninput = e => { Q.note = e.target.value; upd(); };
+    $('#hqgo').onclick = async () => { const g = $('#hqgo'); g.disabled = true;
+      const why = Q.why === '✏️ อื่นๆ' ? '' : Q.why.replace(/^\S+\s/, ''); const note = [why, Q.note.trim()].filter(Boolean).join(' · ');
+      const type = (HB_EARN.find(x => x[0] === Q.why) || [0, 'OT'])[1]; let err, msg;
+      if (use) { const { data: left, error: e2 } = await sb.rpc('hb_use', { p_date: Q.d, p_minutes: Q.m, p_note: note || 'ออกเร็ว' }); err = e2;
+        if (!err) { await chat(`🏦 *Hour Bank* — ${S.me.name} ใช้ ${hbHM(Q.m)} วันที่ ${fd(Q.d)}${note ? ` · ${note}` : ''}\nคงเหลือ ${hbHM(left)}`); msg = `ใช้ ${hbHM(Q.m)} แล้ว · คงเหลือ ${hbHM(left)}`; } }
+      else if (add) { const { error: e2 } = await sb.rpc('hb_add', { p_codes: Q.who, p_date: Q.d, p_minutes: Q.m, p_type: type, p_note: note }); err = e2;
+        if (!err) { await chat(`🏦 *Hour Bank* — ออมเพิ่ม ${hbHM(Q.m)} (${fd(Q.d)}) ให้ ${Q.who.map(memberName).join(', ')}${note ? ` · ${note}` : ''}`); msg = `เพิ่มเข้า Bank แล้ว ${Q.who.length} คน`; } }
+      else { const { error: e2 } = await sb.rpc('hb_request', { p_date: Q.d, p_minutes: Q.m, p_type: type, p_note: note }); err = e2;
+        if (!err) { if (!mgr) await chat(`⏳ *Hour Bank* — ${S.me.name} แจ้งทำงานเกินเวลา ${hbHM(Q.m)} วันที่ ${fd(Q.d)} · ${note}\nรอ Manager อนุมัติ`); msg = mgr ? 'เข้า Bank แล้ว' : 'ส่งแล้ว — รอออมอนุมัติ'; } }
+      if (err) { g.disabled = false; return toast(err.message, true); }
+      S.hq = { mode: Q.mode, d: today, m: 0, why: '', note: '', who: [] }; toast(msg); viewHbank(); };
+  };
+  main.innerHTML = `<div class="card hbtop"><div><div class="small muted">⏳ Hour Bank ของฉัน · คงเหลือ</div><div class="hbbig">${hbHM(my.b)}</div>
+        <div class="small muted">สะสม ${hbHM(my.e)} · ใช้ไป ${hbHM(my.u)}${my.p ? ` · <b>รอออมอนุมัติ ${hbHM(my.p)}</b>` : ''}</div></div>
+      <div class="hbteam">${people.map(m => { const x = bal(m.code); return `<div class="hbp${m.code === me ? ' me' : ''}"><div class="small">${esc(m.name)}</div><b>${hbHM(x.b)}</b>${x.p ? `<div class="small muted">รอ ${hbHM(x.p)}</div>` : ''}</div>`; }).join('')}</div></div>
+    ${mgr && pend.length ? `<div class="card hbpend"><h2>🔔 รอออมอนุมัติ (${pend.length})</h2>${pend.map(r => `<div class="hbpr"><div style="flex:1"><b>${esc(memberName(r.member_code))}</b> · <b>+${hbHM(r.minutes)}</b> · ${fd(r.occ_date)}<div class="small muted">${esc(r.note || '')}</div></div>
+        <button class="btn s p" data-hbok="${r.id}">✅ อนุมัติ</button><button class="btn s ghost" data-hbno="${r.id}">✖</button></div>`).join('')}</div>` : ''}
+    <div class="card hbq" id="hbq"></div>
+    <details class="card"><summary><b>📜 ประวัติทุกรายการ</b> <span class="small muted">ลบไม่ได้ · Manager ยกเลิกได้พร้อมเหตุผล</span></summary>
+      <div class="row" style="justify-content:flex-end;margin:8px 0"><select id="hbf" style="width:auto"><option value="">ทุกคน</option>${people.map(m => `<option value="${esc(m.code)}" ${S.hbF === m.code ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>
       ${log.length ? `<div class="tw"><table class="small"><thead><tr><th>บันทึกเมื่อ</th><th>ชื่อ</th><th>รายการ</th><th>วันที่</th><th class="num">ชม.</th><th>หมายเหตุ</th><th>สถานะ</th>${mgr ? '<th></th>' : ''}</tr></thead><tbody>
-      ${log.map(r => { const [st, cls] = HB_ST[r.status]; return `<tr class="${cls}"><td>${fd(String(r.created_at).slice(0, 10))}</td><td>${esc(memberName(r.member_code))}</td><td>${esc(HB_TY[r.etype])}</td><td>${fd(r.occ_date)}</td>
+      ${log.map(r => { const [st, cls] = HB_ST[r.status]; return `<tr class="${cls}"><td>${fd(String(r.created_at).slice(0, 10))}</td><td>${esc(memberName(r.member_code))}</td><td>${esc(HB_TY[r.etype] || (r.kind === 'use' ? HB_TY.Use : ''))}</td><td>${fd(r.occ_date)}</td>
         <td class="num"><b>${r.kind === 'use' ? '−' : '+'}${hbHM(r.minutes)}</b></td><td>${esc(r.note || '')}${r.decide_note ? `<div class="muted">↳ ${esc(r.decide_note)}</div>` : ''}</td><td>${st}${r.decided_by && r.decided_by !== r.created_by ? ` <span class="muted">${esc(memberName(r.decided_by))}</span>` : ''}</td>
-        ${mgr ? `<td>${r.status === 'approved' ? `<button class="btn s ghost" data-hbvoid="${r.id}">ยกเลิก</button>` : ''}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีรายการ</p>'}</div>`;
-  const mins = (f, n) => (+(f[n + 'h'].value) || 0) * 60 + (+(f[n + 'm'].value) || 0);
+        ${mgr ? `<td>${r.status === 'approved' ? `<button class="btn s ghost" data-hbvoid="${r.id}">ยกเลิก</button>` : ''}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">ยังไม่มีรายการ</p>'}</details>`;
   const chat = async t => { try { const ok = await sb.rpc('gchat_ready'); if (ok.data) await sb.rpc('gchat_post', { p_text: t }); } catch { } };
+  draw();
+  if (S.hbOpen) main.querySelector('details').open = true;
+  main.querySelector('details').ontoggle = e => S.hbOpen = e.target.open;
   $('#hbf').onchange = e => { S.hbF = e.target.value; viewHbank(); };
-  const fu = $('#hbuse'); fu.onsubmit = async e => { e.preventDefault(); const m = mins(fu, 'u'); if (m <= 0) return toast('ใส่จำนวนชั่วโมงหรือนาที', true);
-    if (m > my.b) return toast(`ชั่วโมงคงเหลือไม่พอ (เหลือ ${hbHM(my.b)})`, true);
-    if (!confirm(`ยืนยันใช้ ${hbHM(m)} วันที่ ${fd(fu.d.value)}?\nคงเหลือหลังใช้: ${hbHM(my.b - m)}`)) return;
-    const { data: left, error: e2 } = await sb.rpc('hb_use', { p_date: fu.d.value, p_minutes: m, p_note: fu.n.value }); if (e2) return toast(e2.message, true);
-    await chat(`🏦 *Hour Bank* — ${S.me.name} ใช้ ${hbHM(m)} (ออกงานเร็ว) วันที่ ${fd(fu.d.value)}${fu.n.value ? ` · ${fu.n.value}` : ''}\nคงเหลือ ${hbHM(left)}`);
-    toast(`ใช้ ${hbHM(m)} แล้ว · คงเหลือ ${hbHM(left)} · แจ้งทีมใน Google Chat แล้ว`); viewHbank(); };
-  const fr = $('#hbreq'); fr.onsubmit = async e => { e.preventDefault(); const m = mins(fr, 'r'); if (m <= 0) return toast('ใส่จำนวนชั่วโมงหรือนาที', true);
-    const { error: e2 } = await sb.rpc('hb_request', { p_date: fr.d.value, p_minutes: m, p_type: fr.t.value, p_note: fr.n.value }); if (e2) return toast(e2.message, true);
-    if (!mgr) await chat(`⏳ *Hour Bank* — ${S.me.name} แจ้งทำงานเกินเวลา ${hbHM(m)} วันที่ ${fd(fr.d.value)} · ${fr.n.value}\nรอ Manager อนุมัติ`);
-    toast(mgr ? 'เพิ่มเข้า Bank แล้ว' : 'ส่งคำขอแล้ว — รอ Manager อนุมัติ'); viewHbank(); };
   document.querySelectorAll('[data-hbok],[data-hbno],[data-hbvoid]').forEach(b => b.onclick = async () => {
     const id = b.dataset.hbok || b.dataset.hbno || b.dataset.hbvoid; const st = b.dataset.hbok ? 'approved' : b.dataset.hbno ? 'rejected' : 'void';
     const r = rows.find(x => String(x.id) === id); let note = '';
-    if (st !== 'approved') { note = prompt(st === 'void' ? 'เหตุผลที่ยกเลิกรายการนี้' : 'เหตุผลที่ไม่อนุมัติ (ไม่บังคับ)') ; if (note === null) return; if (st === 'void' && !note.trim()) return toast('กรุณาใส่เหตุผล', true); }
+    if (st !== 'approved') { note = prompt(st === 'void' ? 'เหตุผลที่ยกเลิกรายการนี้' : 'เหตุผลที่ไม่อนุมัติ (ไม่บังคับ)'); if (note === null) return; if (st === 'void' && !note.trim()) return toast('กรุณาใส่เหตุผล', true); }
     const { error: e2 } = await sb.rpc('hb_decide', { p_id: +id, p_status: st, p_note: note }); if (e2) return toast(e2.message, true);
     if (r && st === 'approved') await chat(`✅ *Hour Bank* — อนุมัติ ${hbHM(r.minutes)} ให้ ${memberName(r.member_code)} (${fd(r.occ_date)})`);
     toast(st === 'approved' ? 'อนุมัติแล้ว' : st === 'rejected' ? 'ไม่อนุมัติ' : 'ยกเลิกรายการแล้ว'); viewHbank(); });
-  const fa = $('#hbadd'); if (fa) {
-    $('#hball').onchange = e => fa.querySelectorAll('input[name=c]').forEach(c => c.checked = e.target.checked);
-    fa.onsubmit = async e => { e.preventDefault(); const m = mins(fa, 'a'); const codes = [...fa.querySelectorAll('input[name=c]:checked')].map(c => c.value);
-      if (m <= 0) return toast('ใส่จำนวนชั่วโมงหรือนาที', true); if (!codes.length) return toast('เลือกคนอย่างน้อย 1 คน', true);
-      if (!confirm(`เพิ่ม ${hbHM(m)} ให้ ${codes.map(memberName).join(', ')}?`)) return;
-      const { error: e2 } = await sb.rpc('hb_add', { p_codes: codes, p_date: fa.d.value, p_minutes: m, p_type: fa.t.value, p_note: fa.n.value }); if (e2) return toast(e2.message, true);
-      await chat(`🏦 *Hour Bank* — ออมเพิ่ม ${hbHM(m)} (${fa.t.value === 'OT' ? 'OT' : 'วันหยุด'} ${fd(fa.d.value)}) ให้ ${codes.map(memberName).join(', ')}${fa.n.value ? ` · ${fa.n.value}` : ''}`);
-      toast(`เพิ่มเข้า Bank แล้ว ${codes.length} คน`); viewHbank(); };
-  }
 }
 /* 🎯 Personal goal — one per person per month (NAMED, separate from the anonymous answers) */
 const HG_AREAS = ['🚀 ทำร้านให้ LIVE ได้เร็วขึ้น / มากขึ้น', '🔍 งานถูกต้องตั้งแต่ครั้งแรก (ผล Recorder)', '⭐ ดูแลร้าน / สื่อสารกับร้านให้ดีขึ้น', '✅ ตามปัญหาให้ทันเวลา',

@@ -817,3 +817,11 @@ button.emo:hover{background:#FEF3C7;border-color:#F59E0B;transform:translateY(-1
 
 table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px solid #EEF2F7}
 .amdocvid{margin:10px 0 14px}.amdocvid .amvid{margin-top:0;max-height:70vh}
+/* Hour Bank tap-tap */
+.hbtop{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.hbtop>div:first-child{flex:1;min-width:220px}
+.hbteam{display:flex;gap:8px;flex-wrap:wrap}.hbp{border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:6px 12px;min-width:90px;text-align:center}.hbp.me{border-color:var(--accent,#0f3b4c);background:#f0f9ff}
+.hbtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.hbtabs .hbc{font-size:16px;padding:10px 18px;font-weight:700}
+.hbstep{margin-top:14px}.hbstep>b{display:inline-block;margin-bottom:6px}.hbcs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hbc{border:1.5px solid var(--line,#cbd5e1);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:inherit}
+.hbc:hover:not(:disabled){border-color:var(--accent,#0f3b4c)}.hbc.on{background:var(--accent,#0f3b4c);border-color:var(--accent,#0f3b4c);color:#fff;font-weight:700}.hbc:disabled{opacity:.35;cursor:not-allowed}
+.hbgo{width:100%;margin-top:16px;padding:14px;font-size:16px}.hbpr{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#eef2f7)}.hbpend{border-left:4px solid #f59e0b}
