@@ -451,7 +451,7 @@ function toolsEditor() {
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['audit', 'Audit Reports'], ['flow', 'LIVE Process Flow'],
   ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['hbank', '⏳ Hour Bank'], ['perf', 'Team Performance'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
-const KPI_TABS = [['score', '⭐ Scorecard'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
+const KPI_TABS = [['score', '⭐ Scorecard & ประเมินเดือน'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
   perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
@@ -981,13 +981,8 @@ function viewSettings() {
     <td><input type="number" data-w="${i}" data-wk="live" value="${w.live}" ${dis}></td></tr>`).join('')}</tbody></table></div>
     <p class="small muted">Total Live target: ${st.weeks.reduce((a, w) => a + (+w.live || 0), 0)}</p></div>
   <div class="card"><h2>Holidays <small>one per line: YYYY-MM-DD name</small></h2><textarea id="hol" style="min-height:110px" ${dis}>${esc((st.holidays || []).map(h => h.date + ' ' + (h.name || '')).join('\n'))}</textarea></div>
-  <div class="card"><h2>Scoring</h2><div class="fg">${f('t5', 'Score 5 if ≥ (0-1)', 'number', st.thresholds.t5)}${f('t4', 'Score 4 if ≥', 'number', st.thresholds.t4)}${f('t3', 'Score 3 if ≥', 'number', st.thresholds.t3)}${f('t2', 'Score 2 if ≥ (else 1)', 'number', st.thresholds.t2)}
-    <div><label>Score basis</label><select data-s="basis" ${dis}>${opts(['Target Achievement', 'Composite'], st.basis)}</select></div>${f('migWeight', 'Migration KPI weight in overall evaluation (0-1)', 'number')}
-    ${f('cw_output', 'Composite weight: output vs target', 'number', st.compWeights.output)}${f('cw_tasks', 'Composite: task completion', 'number', st.compWeights.tasks)}${f('cw_ontime', 'Composite: on-time', 'number', st.compWeights.ontime)}
-    ${f('cw_followup', 'Composite: follow-up', 'number', st.compWeights.followup)}${f('cw_docs', 'Composite: documentation', 'number', st.compWeights.docs)}
-    ${f('onTrack', 'Project On Track if ≥ (0-1)', 'number', st.status.onTrack)}${f('atRisk', 'At Risk if ≥ (else Behind)', 'number', st.status.atRisk)}
-    ${f('countries', 'Countries (comma separated)', 'text', (st.countries || []).join(', '))}</div>
-    <p class="small muted">Thresholds and levels are proposals, not confirmed HR policy. No score triggers disciplinary action automatically.</p>
+  <div class="card"><h2>Countries</h2><div class="fg">${f('countries', 'Countries (comma separated)', 'text', (st.countries || []).join(', '))}</div>
+    <p class="small muted">⚙️ การตั้งค่าคะแนน (Scoring) ย้ายไปอยู่หน้า <b>⭐ Scorecard</b> แล้ว — ประเมินสิ้นเดือนที่หน้าเดียว</p>
     ${isMgr() ? '<div class="actions"><button class="btn p" id="ssv">Save settings</button></div>' : ''}</div>`;
   if (!isMgr()) return;
   $('#ssv').onclick = async () => {
@@ -996,9 +991,7 @@ function viewSettings() {
     const weeks = st.weeks.map((w, i) => { const o = { build: 0 }; document.querySelectorAll(`[data-w="${i}"]`).forEach(el => o[el.dataset.wk] = ['build', 'live'].includes(el.dataset.wk) ? +el.value || 0 : el.value); return o; });
     const hol = $('#hol').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const d = normDate(l.split(/\s+/)[0]); return d ? { date: d, name: l.split(/\s+/).slice(1).join(' ') } : null; }).filter(Boolean);
     const data = Object.assign({}, st, { start: g('start'), end: g('end'), total: num('total'), buildTarget: 0, effDays: num('effDays'), asof: g('asof') || '', weeks, holidays: hol,
-      thresholds: { t5: num('t5'), t4: num('t4'), t3: num('t3'), t2: num('t2') }, basis: g('basis'), migWeight: num('migWeight'),
-      compWeights: { output: num('cw_output'), tasks: num('cw_tasks'), ontime: num('cw_ontime'), followup: num('cw_followup'), docs: num('cw_docs') },
-      status: { onTrack: num('onTrack'), atRisk: num('atRisk') }, minutes: st.minutes,
+      minutes: st.minutes,
       countries: g('countries').split(',').map(x => x.trim()).filter(Boolean) });
     if (!C.parseD(data.start) || !C.parseD(data.end)) return toast('Project dates are required', true);
     await save(sb.from('settings').update({ data, updated_at: new Date().toISOString() }).eq('id', 1), 'Settings saved');
@@ -3022,16 +3015,12 @@ function scLiveTarget(a, b) { /* per person: before go-live start 4 / week; from
   for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) { const wd = d.getDay(); if (wd === 0 || wd === 6) continue;
     if (d < start) tgt += 2 / 5; else { const w = (S.settings.weeks || []).find(w => d >= C.parseD(w.start) && d <= C.parseD(w.end)); tgt += w ? (+w.live || 0) / 2 / Math.max(1, C.workdays(C.parseD(w.start), C.parseD(w.end), C.holidaySet(S.settings))) : 0; } }
   return Math.round(tgt); }
-function scColor(v) { return v == null ? 'scx' : v >= 90 ? 'scg' : v >= 70 ? 'scy' : 'scr'; }
-function viewScore() {
-  if (!isMgr()) { $('#main').innerHTML = '<div class="card">เฉพาะ Manager</div>'; return; }
-  const P = scPeriods(); S.scP = S.scP || 'tw'; const [plabel, a, b] = P[S.scP]; const inP = d => { const x = C.parseD(d); return x && x >= a && x <= b; };
-  const people = S.members.filter(m => m.active && !m.is_manager && !m.is_team);
-  /* first Recorder check per store = quality before corrections */
+/* one person's Scorecard for a date range: parts = [key, title, percent|null, detail, raw] */
+function scCalc(m, a, b) {
+  const inP = d => { const x = C.parseD(d); return x && x >= a && x <= b; };
   const first = {}; [...(S.runs || [])].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))).forEach(r => { const k = String(r.store_name || '').trim().toLowerCase(); if (k && !first[k]) first[k] = r; });
   const firsts = Object.values(first).filter(r => inP(String(r.created_at).slice(0, 10)));
   const lives = (S.acts || []).filter(a => a.kind === 'live');
-  const card = m => {
     const code = String(m.code || '').toUpperCase(), area = SC_AREA[code];
     const myL = lives.filter(x => x.member_code === m.code && inP(x.act_date)); const tgt = scLiveTarget(a, b);
     const pLive = tgt ? Math.min(100, Math.round(100 * myL.length / tgt)) : null;
@@ -3045,6 +3034,67 @@ function viewScore() {
       ['cust', '⭐ ร้านพอใจ', pCust, cAvg == null ? 'ยังไม่มีคะแนนจากร้าน' : `เฉลี่ย ${cAvg.toFixed(1)} / 5 จาก ${rated.length} ร้าน (เป้า 4.5)`], ['fu', '✅ ตามปัญหาทันเวลา', pFu, bl.length ? `${ok} / ${bl.length} เรื่อง ทันกำหนด` : 'ไม่มีปัญหาที่ครบกำหนดในช่วงนี้']];
     const have = parts.filter(p => p[2] != null); const wSum = have.reduce((x, p) => x + SC_W[p[0]], 0);
     const total = wSum ? Math.round(have.reduce((x, p) => x + p[2] * SC_W[p[0]], 0) / wSum) : null;
+  return { total, parts };
+}
+/* 🧮 where the Scorecard numbers come from — plain Thai + a worked line per person */
+function scExplain(people, a, b, plabel) {
+  const pc = v => v == null ? '–' : v + '%';
+  const rows = people.map(m => { const { total, parts } = scCalc(m, a, b); const have = parts.filter(p => p[2] != null);
+    const top = have.map(p => `${p[2]}×${SC_W[p[0]]}`).join(' + '), wSum = have.reduce((x, p) => x + SC_W[p[0]], 0);
+    return `<tr><td><b>${esc(m.name)}</b></td>${parts.map(p => `<td class="num ${scColor(p[2])}"><b>${pc(p[2])}</b><div class="small muted">${esc(p[3])}</div></td>`).join('')}
+      <td class="small">${have.length ? `(${top}) ÷ ${wSum}` : 'ยังไม่มีข้อมูล'}</td><td class="num"><b class="${scColor(total)}">${total ?? '–'}</b></td></tr>`; }).join('');
+  return `<div class="card scx2"><h2>🧮 คะแนนมาจากไหน <small>${esc(plabel)} · ช่วงเดียวกับการ์ดด้านบน</small></h2>
+    <div class="scexp">
+      <div><b>🚀 LIVE ตามเป้า · ${SC_W.live} คะแนน</b><p>จำนวนร้านที่กด "บันทึก LIVE" ในช่วงนี้ ÷ เป้าของคนนั้น × 100 (ทำเกินเป้าก็ได้สูงสุด 100%)<br>เป้าต่อคน: ก่อนเริ่ม Go-Live (${fd(S.settings.start || '2026-12-21')}) = 2 ร้าน/สัปดาห์ · หลังจากนั้น = เป้าทีมของสัปดาห์นั้น (หน้า KPI Settings) ÷ 2 คน</p></div>
+      <div><b>🔍 คุณภาพงาน · ${SC_W.qual} คะแนน</b><p>ใช้ผล LFY Recorder <u>ครั้งแรก</u>ของแต่ละร้าน (ก่อนแก้) · Ton ดู % หลังบ้าน, Phat ดู % เมนู<br>ค่าเฉลี่ย ÷ 90 × 100 → ได้ 90% ขึ้นไป = เต็ม 100%</p></div>
+      <div><b>⭐ ร้านพอใจ · ${SC_W.cust} คะแนน</b><p>ดาวที่ออมโทรถามร้านหลัง LIVE (กดดาวด้านล่าง) เฉลี่ย ÷ 4.5 × 100 → เฉลี่ย 4.5 ดาวขึ้นไป = เต็ม</p></div>
+      <div><b>✅ ตามปัญหาทันเวลา · ${SC_W.fu} คะแนน</b><p>เรื่องในหน้า "ปัญหา & Followup" ที่ครบกำหนดในช่วงนี้ ปิดได้ทันกำหนดกี่เรื่อง ÷ ทั้งหมด × 100</p></div>
+    </div>
+    <p class="small" style="margin:10px 0 4px"><b>คะแนนรวม (เต็ม 100)</b> = เอา % ของแต่ละเรื่อง × คะแนนของเรื่องนั้น มารวมกัน ÷ คะแนนของเรื่องที่มีข้อมูล · เรื่องไหนยังไม่มีข้อมูล ไม่นับ (ไม่ทำให้คะแนนตก)</p>
+    <div class="tw"><table class="small"><thead><tr><th>ชื่อ</th>${[['live', '🚀 LIVE'], ['qual', '🔍 คุณภาพ'], ['cust', '⭐ ร้านพอใจ'], ['fu', '✅ ตามปัญหา']].map(([k, t]) => `<th class="num">${t} (${SC_W[k]})</th>`).join('')}<th>วิธีคิด</th><th class="num">รวม</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small muted" style="margin-top:6px">🟢 90+ ดีมาก · 🟡 70–89 พอใช้ · 🔴 ต่ำกว่า 70 ต้องช่วย · เกณฑ์เป็นข้อเสนอของทีม ไม่ใช่นโยบาย HR และไม่มีคะแนนไหนนำไปลงโทษอัตโนมัติ</p></div>`;
+}
+/* ⚙️ Migration score 1–5 settings (used on Team Performance → Individual KPI) — moved here from KPI Settings, in plain Thai */
+function scSettingsCard() {
+  const st = S.settings, th = st.thresholds || {}, cw = st.compWeights || {}, ss = st.status || {};
+  const P = v => Math.round((+v || 0) * 1000) / 10;
+  const f = (k, v, l, hint, unit = '%') => `<div class="scsf"><label>${l}</label><div class="row" style="gap:4px;align-items:center"><input type="number" step="any" data-sc="${k}" value="${P(v)}"><span class="small">${unit}</span></div><div class="small muted">${hint}</div></div>`;
+  const cwSum = ['output', 'tasks', 'ontime', 'followup', 'docs'].reduce((x, k) => x + P(cw[k]), 0);
+  return `<div class="card"><h2>⚙️ ตั้งค่าคะแนน Migration 1–5 <small>คะแนนนี้ใช้ในหน้า Team Performance → 👤 Individual KPI (เดิมอยู่ที่ KPI Settings → Scoring)</small></h2>
+    <div class="hsec">1 · ทำได้กี่ % ของเป้า ถึงได้คะแนนเท่าไหร่</div>
+    <div class="scsg">${f('t5', th.t5, 'ได้ 5 ถ้าทำได้ ≥', 'เช่น 100 = ทำได้ครบเป้า')}${f('t4', th.t4, 'ได้ 4 ถ้า ≥', '')}${f('t3', th.t3, 'ได้ 3 ถ้า ≥', '')}${f('t2', th.t2, 'ได้ 2 ถ้า ≥', 'ต่ำกว่านี้ = 1')}</div>
+    <div class="small muted">ตัวอย่างตอนนี้: เป้า 10 ร้าน ทำได้ ${Math.ceil(P(th.t4) / 10)} ร้าน = ${P(th.t4)}% → ได้ 4 · ทำได้ ${Math.ceil(P(th.t3) / 10)} ร้าน → ได้ 3</div>
+    <div class="hsec">2 · "% ที่ทำได้" ดูจากอะไร</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${[['Target Achievement', '🎯 ดูแค่ LIVE เทียบเป้า'], ['Composite', '🧩 ดูหลายเรื่องรวมกัน (ตามน้ำหนักข้อ 3)']].map(([v, t]) => `<label class="hbchk"><input type="radio" name="scbasis" value="${v}" ${st.basis === v ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+    <div class="hsec">3 · น้ำหนักแต่ละเรื่อง (ใช้เมื่อเลือก 🧩) <span id="cwsum" class="${Math.round(cwSum) === 100 ? 'hgood' : 'hbad'}">รวม ${Math.round(cwSum)}%</span> <span class="small muted">ควรรวมได้ 100</span></div>
+    <div class="scsg">${f('cw_output', cw.output, '🚀 LIVE เทียบเป้า', 'จำนวน LIVE ÷ เป้าที่ปรับแล้ว')}${f('cw_tasks', cw.tasks, '✅ ทำงานที่ครบกำหนดเสร็จ', 'งานถึงกำหนดในเดือน ทำเสร็จกี่ %')}${f('cw_ontime', cw.ontime, '⏰ เสร็จทันเวลา', 'งานที่เสร็จ เสร็จก่อนกำหนดกี่ %')}
+      ${f('cw_followup', cw.followup, '📞 ตามปัญหาทัน', 'Follow-up ทันวันนัดกี่ %')}${f('cw_docs', cw.docs, '📝 บันทึกปัญหาครบ', 'ร้านติดปัญหา มีบันทึกครบกี่ %')}</div>
+    <div class="hsec">4 · รวมกับการประเมิน HR 7 หมวด</div>
+    <div class="scsg">${f('migWeight', st.migWeight, 'คะแนน Migration มีน้ำหนัก', `ตัวอย่าง: HR 7 หมวดได้ 80, Migration ได้ 4/5 (=80) → รวม = 80×${Math.round(100 - P(st.migWeight))}% + 80×${P(st.migWeight)}% = 80`)}</div>
+    <div class="hsec">5 · สถานะโปรเจกต์บน Dashboard</div>
+    <div class="scsg">${f('onTrack', ss.onTrack, '🟢 On Track ถ้าคืบหน้า ≥', 'เทียบกับที่ควรทำได้ ณ วันนี้')}${f('atRisk', ss.atRisk, '🟡 At Risk ถ้า ≥', 'ต่ำกว่านี้ = 🔴 Behind')}</div>
+    <div class="actions"><button class="btn p" id="scsv">💾 บันทึกการตั้งค่าคะแนน</button></div>
+    <p class="small muted">เกณฑ์เป็นข้อเสนอ ไม่ใช่นโยบาย HR · ไม่มีคะแนนไหนนำไปลงโทษอัตโนมัติ</p></div>`;
+}
+function bindScSettings() {
+  const v = k => (+((document.querySelector(`[data-sc="${k}"]`) || {}).value) || 0) / 100;
+  const sum = () => { const n = Math.round(['cw_output', 'cw_tasks', 'cw_ontime', 'cw_followup', 'cw_docs'].reduce((x, k) => x + v(k) * 100, 0)); const e = $('#cwsum'); if (e) { e.textContent = `รวม ${n}%`; e.className = n === 100 ? 'hgood' : 'hbad'; } };
+  document.querySelectorAll('[data-sc^="cw_"]').forEach(i => i.oninput = sum);
+  const b = $('#scsv'); if (!b) return;
+  b.onclick = async () => { const st = S.settings; const basis = (document.querySelector('[name=scbasis]:checked') || {}).value || st.basis;
+    if (!(v('t5') >= v('t4') && v('t4') >= v('t3') && v('t3') >= v('t2'))) return toast('เกณฑ์ต้องเรียงจากมากไปน้อย (5 ≥ 4 ≥ 3 ≥ 2)', true);
+    const data = Object.assign({}, st, { thresholds: { t5: v('t5'), t4: v('t4'), t3: v('t3'), t2: v('t2') }, basis, migWeight: v('migWeight'),
+      compWeights: { output: v('cw_output'), tasks: v('cw_tasks'), ontime: v('cw_ontime'), followup: v('cw_followup'), docs: v('cw_docs') }, status: { onTrack: v('onTrack'), atRisk: v('atRisk') } });
+    await save(sb.from('settings').update({ data, updated_at: new Date().toISOString() }).eq('id', 1), 'บันทึกการตั้งค่าคะแนนแล้ว'); };
+}
+function scColor(v) { return v == null ? 'scx' : v >= 90 ? 'scg' : v >= 70 ? 'scy' : 'scr'; }
+function viewScore() {
+  if (!isMgr()) { $('#main').innerHTML = '<div class="card">เฉพาะ Manager</div>'; return; }
+  const P = scPeriods(); S.scP = S.scP || 'tw'; const [plabel, a, b] = P[S.scP]; const inP = d => { const x = C.parseD(d); return x && x >= a && x <= b; };
+  const people = S.members.filter(m => m.active && !m.is_manager && !m.is_team);
+  /* first Recorder check per store = quality before corrections */
+  const lives = (S.acts || []).filter(a => a.kind === 'live');
+  const card = m => { const { total, parts } = scCalc(m, a, b);
     return `<div class="card sccard"><div class="schead"><div><div class="scname">${esc(m.name)}</div><div class="small muted">${esc(m.role || '')}</div></div><div class="sctot ${scColor(total)}">${total == null ? '–' : total}<small>/100</small></div></div>
       ${parts.map(([k, t, v, d]) => `<div class="scrow"><div class="sct">${t} <span class="small muted">· ${SC_W[k]} คะแนน</span></div><div class="scbar"><i class="${scColor(v)}" style="width:${v == null ? 0 : v}%"></i></div><div class="scv ${scColor(v)}">${v == null ? '–' : v + '%'}</div><div class="small muted scd">${esc(d)}</div></div>`).join('')}</div>`;
   };
@@ -3054,18 +3104,185 @@ function viewScore() {
   const done = lives.filter(x => x.cust_rating).sort((x, y) => String(y.rated_at || '').localeCompare(String(x.rated_at || ''))).slice(0, 15);
   const star = (x, n) => `<button class="scstar${x.cust_rating >= n ? ' on' : ''}" data-scr="${x.id}" data-n="${n}" title="${n} ดาว">★</button>`;
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">⭐ Scorecard <small>คะแนนเต็ม 100 · ไม่ได้ดูแค่จำนวน LIVE แต่ดูคุณภาพและความพอใจของร้านด้วย</small></h2>
-      <select id="scp" style="width:auto">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${S.scP === k ? 'selected' : ''}>${v[0]} (${fd(C.iso(v[1]))} – ${fd(C.iso(v[2]))})</option>`).join('')}</select></div>
+      <select id="scp" style="width:auto">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${S.scP === k ? 'selected' : ''}>${v[0]} (${fd(C.iso(v[1]))} – ${fd(C.iso(v[2]))})</option>`).join('')}</select>
+      <button class="btn p" id="schr">📤 Export ให้ HR (Excel / PDF)</button></div>
+    <div class="scsteps small"><b>ประเมินสิ้นเดือน ทำที่หน้านี้หน้าเดียว:</b> ① กดดาวให้คะแนนจากร้าน (ด้านล่าง) → ② เลือก "เดือนนี้" ดูคะแนนแต่ละคน → ③ อ่าน "คะแนนมาจากไหน" → ④ กด 📤 Export ส่ง HR (รวม Health Check + เป้าหมายส่วนตัวได้)</div>
     <p class="small muted" style="margin:6px 0 0">🟢 90+ ดีมาก · 🟡 70–89 พอใช้ · 🔴 ต่ำกว่า 70 ต้องช่วย · เรื่องไหนยังไม่มีข้อมูล ไม่นับ และคิดจากเรื่องที่มีข้อมูล · เป้า LIVE ก่อน ${fd(S.settings.start || '2026-12-21')} = ทีม 4 ร้าน/สัปดาห์ (คนละ 2)</p></div>
     <div class="scgrid">${people.map(card).join('') || '<div class="card muted">ยังไม่มีสมาชิก</div>'}</div>
+    ${scExplain(people, a, b, plabel)}
     <div class="card"><h2>⭐ ให้คะแนนจากร้าน <small>ออมโทรถามร้านหลัง LIVE แล้วกดดาว 1–5 ที่นี่ · ร้าน LIVE ใน 60 วันที่ยังไม่มีคะแนน (${wait.length})</small></h2>
       ${wait.length ? `<table class="small"><thead><tr><th>วันที่ LIVE</th><th>ร้าน</th><th>ทำโดย</th><th>คะแนนจากร้าน</th><th>ร้านพูดว่า (ถ้ามี)</th></tr></thead><tbody>${wait.map(x => `<tr><td>${fd(x.act_date)}</td><td><b>${esc(x.store_name)}</b></td><td>${esc(memberName(x.member_code))}</td><td style="white-space:nowrap">${[1, 2, 3, 4, 5].map(n => star(x, n)).join('')}</td><td><input class="scnote" data-scn="${x.id}" placeholder="เช่น ชอบ ใช้ง่าย / ปริ้นช้า"></td></tr>`).join('')}</tbody></table>` : '<p class="small muted">ไม่มีร้านรอคะแนน 🎉</p>'}
       ${done.length ? `<details style="margin-top:10px"><summary class="small"><b>ให้คะแนนแล้วล่าสุด (${done.length})</b></summary><table class="small"><tbody>${done.map(x => `<tr><td>${fd(x.act_date)}</td><td><b>${esc(x.store_name)}</b></td><td>${esc(memberName(x.member_code))}</td><td style="white-space:nowrap">${[1, 2, 3, 4, 5].map(n => star(x, n)).join('')}</td><td class="muted">${esc(x.cust_note || '')}</td></tr>`).join('')}</tbody></table></details>` : ''}</div>`;
+  $('#main').insertAdjacentHTML('beforeend', scSettingsCard());
+  bindScSettings();
+  $('#schr').onclick = () => hrExportModal();
   $('#scp').onchange = e => { S.scP = e.target.value; viewScore(); };
   document.querySelectorAll('[data-scr]').forEach(btn => btn.onclick = async () => { const id = btn.dataset.scr, n = +btn.dataset.n;
     const note = (document.querySelector(`[data-scn="${id}"]`) || {}).value; const x = (S.acts || []).find(y => String(y.id) === id); if (!x) return;
     const patch = { cust_rating: n, rated_at: new Date().toISOString(), rated_by: S.me.name }; if (note != null && note !== '') patch.cust_note = note;
     const { error } = await sb.from('activities').update(patch).eq('id', x.id); if (error) return toast(error.message, true);
     Object.assign(x, patch); toast(`บันทึก ${n} ดาว · ${x.store_name}`); viewScore(); });
+}
+/* 📤 HR export — Health Check (team, anonymous) + personal goals + KPI Scorecard, one section per month, Excel or PDF */
+const HR_COL = { g: '#2E7D32', y: '#F2B705', r: '#D64545', x: '#94A3B8', navy: '#1E293B', acc: '#0F766E' };
+const hrLoad = (src, glob) => window[glob] ? Promise.resolve(window[glob]) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok(window[glob]); s.onerror = () => no(new Error('โหลดตัวช่วยไม่ได้ ลองใหม่อีกครั้ง')); document.head.appendChild(s); });
+const hrMonLbl = p => new Date(p + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const hrHc = v => v == null ? HR_COL.x : v >= 4 ? HR_COL.g : v >= 3 ? HR_COL.y : HR_COL.r;
+const hrKc = v => v == null ? HR_COL.x : v >= 90 ? HR_COL.g : v >= 70 ? HR_COL.y : HR_COL.r;
+function hrExportModal() {
+  const people = S.members.filter(m => m.active && !m.is_manager && !m.is_team);
+  const t = C.today(), ym = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const X = S.hrx = S.hrx || { from: ym(new Date(t.getFullYear(), t.getMonth() - 2, 1)), to: ym(t), who: '', h: true, g: true, k: true };
+  const chip = (attr, v, on, l) => `<button type="button" class="hbc${on ? ' on' : ''}" ${attr}="${esc(v)}">${l}</button>`;
+  const draw = () => {
+    openModal(`<h2>📤 Export ให้ HR</h2>
+      <div class="hbstep"><b>1 · ช่วงเวลา</b> <span class="small muted">(แยกเป็นเดือนละหน้า/ชีต)</span><div class="row" style="gap:8px;align-items:center;margin-top:6px">ตั้งแต่ <input type="month" id="hxf" value="${X.from}" style="width:auto"> ถึง <input type="month" id="hxt" value="${X.to}" style="width:auto"></div>
+        <div class="hbcs" style="margin-top:6px">${chip('data-hxp', 'tm', 0, 'เดือนนี้')}${chip('data-hxp', 'lm', 0, 'เดือนที่แล้ว')}${chip('data-hxp', '3m', 0, '3 เดือนล่าสุด')}${chip('data-hxp', '6m', 0, '6 เดือนล่าสุด')}</div></div>
+      <div class="hbstep"><b>2 · ของใคร</b><div class="hbcs">${chip('data-hxw', '', !X.who, '👥 ทั้งทีม')}${people.map(m => chip('data-hxw', m.code, X.who === m.code, esc(m.name))).join('')}</div></div>
+      <div class="hbstep"><b>3 · ใส่อะไรบ้าง</b><div style="display:grid;gap:4px;margin-top:4px">
+        <label class="hbchk"><input type="checkbox" id="hxh" ${X.h ? 'checked' : ''}> 🌱 Health Check — ภาพรวมทีม</label>
+        <label class="hbchk"><input type="checkbox" id="hxg" ${X.g ? 'checked' : ''}> 🎯 เป้าหมายส่วนตัว</label>
+        <label class="hbchk"><input type="checkbox" id="hxk" ${X.k ? 'checked' : ''}> ⭐ KPI Scorecard (คะแนนเต็ม 100 + ที่มาของคะแนน)</label></div>
+        <div class="small muted" style="margin-top:4px">🔒 คะแนน Health Check ไม่ระบุชื่อ จึงส่งออกเป็นภาพรวมทีมเสมอ แม้เลือกรายคน · คำขอ "อยากคุยตัวต่อตัว" ไม่ถูกส่งออก</div></div>
+      <div class="row" style="gap:8px;margin-top:16px"><button class="btn p" id="hxx" style="flex:1;padding:12px">📊 ดาวน์โหลด Excel</button><button class="btn p" id="hxp" style="flex:1;padding:12px">📄 ดาวน์โหลด PDF</button><button class="btn" id="hxc">ปิด</button></div>
+      <div id="hxs" class="small muted" style="margin-top:8px"></div>`);
+    const rd = () => { X.from = $('#hxf').value || X.from; X.to = $('#hxt').value || X.to; X.h = $('#hxh').checked; X.g = $('#hxg').checked; X.k = $('#hxk').checked; };
+    document.querySelectorAll('[data-hxw]').forEach(b => b.onclick = () => { rd(); X.who = b.dataset.hxw; draw(); });
+    document.querySelectorAll('[data-hxp]').forEach(b => b.onclick = () => { rd(); const k = b.dataset.hxp, back = { tm: 0, lm: 1, '3m': 2, '6m': 5 }[k];
+      X.from = ym(new Date(t.getFullYear(), t.getMonth() - back, 1)); X.to = ym(k === 'lm' ? new Date(t.getFullYear(), t.getMonth() - 1, 1) : t); draw(); });
+    $('#hxc').onclick = closeModal;
+    const go = async kind => { rd(); if (X.from > X.to) return toast('เดือนเริ่มต้องไม่หลังเดือนสุดท้าย', true); if (!X.h && !X.g && !X.k) return toast('เลือกอย่างน้อย 1 อย่าง', true);
+      const bx = $('#hxx'), bp = $('#hxp'); bx.disabled = bp.disabled = true; $('#hxs').textContent = '⏳ กำลังสร้างไฟล์… (ไม่เกิน 1 นาที)';
+      try { const D = await hrData(X); if (!D.months.length) throw new Error('ช่วงนี้ยังไม่มีข้อมูล'); await (kind === 'x' ? hrExcel(D) : hrPdf(D)); $('#hxs').textContent = '✅ ดาวน์โหลดแล้ว — ดูในโฟลเดอร์ Downloads'; }
+      catch (e) { $('#hxs').textContent = '❌ ' + (e.message || e); } bx.disabled = bp.disabled = false; };
+    $('#hxx').onclick = () => go('x'); $('#hxp').onclick = () => go('p');
+  };
+  draw();
+}
+async function hrData(X) {
+  const people = S.members.filter(m => m.active && !m.is_manager && !m.is_team && (!X.who || m.code === X.who));
+  let H = { months: [], goals: [], team: 0 };
+  if (X.h || X.g) { const { data, error } = await sb.rpc('health_export', { p_from: X.from, p_to: X.to }); if (error) throw error; H = data || H; }
+  const per = []; for (let d = new Date(+X.from.slice(0, 4), +X.from.slice(5) - 1, 1); ; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) { const p = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; if (p > X.to) break; per.push(p); if (per.length > 24) break; }
+  const today = C.today();
+  const months = per.map(p => { const a = new Date(+p.slice(0, 4), +p.slice(5) - 1, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0);
+    const hm = (H.months || []).find(m => m.period === p);
+    const inM = d => { const x = C.parseD(String(d || '').slice(0, 10)); return x && x >= a && x <= b; };
+    const has = (S.acts || []).some(x => (x.kind === 'live' && inM(x.act_date)) || (x.kind === 'appointment' && inM(x.appt_at))) || (S.runs || []).some(r => inM(r.created_at));
+    const kpi = X.k && a <= today && has ? people.map(m => Object.assign({ name: m.name, code: m.code }, scCalc(m, a, b))) : [];
+    const goals = X.g ? (H.goals || []).filter(g => g.period === p && (!X.who || g.code === X.who)) : [];
+    return { p, label: hrMonLbl(p), partial: b > today, health: X.h && hm && hm.n ? hm : null, goals, kpi }; }).filter(m => m.health || m.goals.length || m.kpi.length);
+  const whoName = X.who ? memberName(X.who) : 'ทั้งทีม';
+  return { X, months, team: H.team, whoName, title: `Team Report · ${whoName}`, range: `${hrMonLbl(X.from)} – ${hrMonLbl(X.to)}`, made: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) };
+}
+/* charts drawn off-screen → PNG (used by both Excel and PDF) */
+async function hrChart(cfg, w = 900, h = 420) {
+  Chart.defaults.font.family = "'IBM Plex Sans Thai','IBM Plex Sans',sans-serif";
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px`; document.body.appendChild(cv);
+  const o = cfg.options = Object.assign({ responsive: false, animation: false, devicePixelRatio: 2 }, cfg.options || {});
+  o.plugins = Object.assign({ legend: { position: 'bottom', labels: { font: { family: 'IBM Plex Sans Thai', size: 13 } } } }, o.plugins || {});
+  const ch = new Chart(cv, cfg); await new Promise(r => setTimeout(r, 50)); const url = cv.toDataURL('image/png'); ch.destroy(); cv.remove(); return url;
+}
+const hrValLbl = { id: 'vl', afterDatasetsDraw(c) { const x = c.ctx; x.save(); x.font = '600 13px IBM Plex Sans Thai'; x.fillStyle = '#1E293B';
+  c.data.datasets.forEach((ds, i) => c.getDatasetMeta(i).data.forEach((el, j) => { const v = ds.data[j]; if (v == null) return; const hz = c.options.indexAxis === 'y';
+    x.textAlign = hz ? 'left' : 'center'; x.textBaseline = hz ? 'middle' : 'bottom'; x.fillText(String(v) + (ds.unit || ''), hz ? el.x + 6 : el.x, hz ? el.y : el.y - 4); })); x.restore(); } };
+async function hrCharts(D) {
+  for (const m of D.months) {
+    if (m.health) m.hImg = await hrChart({ type: 'bar', plugins: [hrValLbl], data: { labels: HQ.map(q => q[2].length > 34 ? q[2].slice(0, 33) + '…' : q[2]),
+      datasets: [{ data: HQ.map(q => m.health.avg[q[0]] ?? null), backgroundColor: HQ.map(q => hrHc(m.health.avg[q[0]])), borderRadius: 6, barThickness: 22 }] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false }, title: { display: true, text: `Health Check ${m.label} · คะแนนเฉลี่ยทีม (1–5)`, font: { size: 16, family: 'IBM Plex Sans Thai' } } },
+        scales: { x: { min: 0, max: 5.5, ticks: { stepSize: 1 } }, y: { ticks: { font: { family: 'IBM Plex Sans Thai', size: 13 } } } } } }, 900, 440);
+    if (m.kpi.length) { const P = [['live', '🚀 LIVE', '#3B82F6'], ['qual', '🔍 คุณภาพ', '#8B5CF6'], ['cust', '⭐ ร้านพอใจ', '#F59E0B'], ['fu', '✅ ตามปัญหา', '#10B981']];
+      m.kImg = await hrChart({ type: 'bar', plugins: [hrValLbl], data: { labels: m.kpi.map(k => k.name), datasets: P.map(([k, t, c]) => ({ label: t, data: m.kpi.map(x => (x.parts.find(p => p[0] === k) || [])[2] ?? null), backgroundColor: c, borderRadius: 4, unit: '%' }))
+        .concat([{ label: '🏆 รวม /100', data: m.kpi.map(x => x.total), backgroundColor: m.kpi.map(x => hrKc(x.total)), borderRadius: 4 }]) },
+        options: { plugins: { title: { display: true, text: `KPI Scorecard ${m.label}`, font: { size: 16, family: 'IBM Plex Sans Thai' } } }, scales: { y: { min: 0, max: 110, ticks: { stepSize: 20 } }, x: { ticks: { font: { family: 'IBM Plex Sans Thai', size: 14 } } } } } }, 900, 420); }
+  }
+  const hm = D.months.filter(m => m.health), km = D.months.filter(m => m.kpi.length);
+  if (hm.length + km.length > 2) { const lab = D.months.map(m => m.label);
+    const ds = []; if (hm.length) ds.push({ label: '🌱 Health Check ทีม (×20 = เต็ม 100)', data: D.months.map(m => m.health ? Math.round(HQ.reduce((x, q) => x + (+m.health.avg[q[0]] || 0), 0) / HQ.filter(q => m.health.avg[q[0]] != null).length * 20) : null), borderColor: HR_COL.acc, backgroundColor: HR_COL.acc, borderWidth: 3, tension: .3, spanGaps: true });
+    const pc = ['#3B82F6', '#F59E0B', '#8B5CF6', '#EF4444']; const names = [...new Set(km.flatMap(m => m.kpi.map(k => k.name)))];
+    names.forEach((n, i) => ds.push({ label: '⭐ KPI ' + n, data: D.months.map(m => { const k = m.kpi.find(x => x.name === n); return k ? k.total : null; }), borderColor: pc[i % 4], backgroundColor: pc[i % 4], borderWidth: 3, borderDash: [6, 4], tension: .3, spanGaps: true }));
+    D.trend = await hrChart({ type: 'line', plugins: [hrValLbl], data: { labels: lab, datasets: ds }, options: { plugins: { title: { display: true, text: 'แนวโน้มรายเดือน', font: { size: 16, family: 'IBM Plex Sans Thai' } } }, scales: { y: { min: 0, max: 105 } } } }, 900, 400); }
+}
+async function hrPdf(D) {
+  await hrCharts(D); await hrLoad('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js', 'html2pdf');
+  const hTot = m => { const v = HQ.map(q => m.health.avg[q[0]]).filter(x => x != null); return v.length ? (v.reduce((a, b) => +a + +b, 0) / v.length).toFixed(1) : '–'; };
+  const tile = (l, v, c, s = '') => `<div class="hrt" style="border-color:${c}"><div class="hrtl">${l}</div><div class="hrtv" style="color:${c}">${v}</div><div class="hrts">${s}</div></div>`;
+  const head = (t, s) => `<div class="hrh"><div><div class="hrb">LOCAL FOR YOU · HR REPORT</div><div class="hrtt">${esc(t)}</div></div><div class="hrhs">${esc(s)}</div></div>`;
+  const pages = [];
+  pages.push(`${head(D.title, D.range)}<div class="hrcov"><div class="hrbig">📊 ${esc(D.whoName)}</div><div>${esc(D.range)} · ${D.months.length} เดือน</div><div class="hrmut">สร้างเมื่อ ${esc(D.made)} · Restaurant Migration Tracker</div></div>
+    <div class="hrtiles">${D.months.map(m => tile(m.label, m.health ? hTot(m) + ' / 5' : '–', m.health ? hrHc(+hTot(m)) : HR_COL.x, m.kpi.length ? 'KPI ' + m.kpi.map(k => `${k.name.split(/[\s(]/)[0]} ${k.total ?? '–'}`).join(' · ') : '')).join('')}</div>
+    ${D.trend ? `<img class="hrimg" src="${D.trend}">` : ''}
+    <div class="hrnote">🟢 ดี (Health ≥ 4 · KPI ≥ 90) · 🟡 พอใช้ (3–3.9 · 70–89) · 🔴 ต้องช่วย (&lt; 3 · &lt; 70)<br>🔒 Health Check เป็นแบบไม่ระบุชื่อ แสดงเฉพาะภาพรวมทีม · ข้อความเรียงแบบสุ่ม · คะแนน KPI เป็นข้อเสนอของทีม ไม่ใช่นโยบาย HR</div>`);
+  for (const m of D.months) {
+    let h = head(m.label + (m.partial ? ' (ยังไม่จบเดือน)' : ''), D.whoName);
+    if (m.health) { const H = m.health;
+      h += `<div class="hrsec">🌱 Health Check · ภาพรวมทีม <span>ตอบ ${H.answered || H.n}/${D.team} คน · เฉลี่ย ${hTot(m)} / 5</span></div><img class="hrimg" src="${m.hImg}">`;
+      const tx = HT.map(([k, e, t]) => { const L = (H.texts || []).filter(x => x.q === k); return L.length ? `<div class="hrq">${e} ${esc(t)}</div>${L.map(x => `<div class="hrqt">“${esc(x.t)}”</div>`).join('')}` : ''; }).join('');
+      if (tx) h += `<div class="hrbox">${tx}</div>`; }
+    if (m.goals.length) h += `<div class="hrsec">🎯 เป้าหมายส่วนตัว</div><div class="hrgoals">${m.goals.map(g => { const [how, help] = String(g.how || '').split('\n🙌 ช่วย: ');
+      return `<div class="hrg"><b>${esc(g.name)}</b> <span class="hrmut">${esc(g.area || '')}</span><div>🎯 ${esc(g.goal || '')}</div>${how ? `<div class="hrmut">วิธี: ${esc(how)}</div>` : ''}${help ? `<div class="hrmut">🙌 ขอให้ช่วย: ${esc(help)}</div>` : ''}${g.prev_progress ? `<div class="hrmut">↩️ เป้าเดือนก่อนทำได้ ${g.prev_progress}/5 ${esc(g.prev_note || '')}</div>` : ''}</div>`; }).join('')}</div>`;
+    if (m.kpi.length) h += `<div class="hrsec">⭐ KPI Scorecard <span>เต็ม 100</span></div><img class="hrimg" src="${m.kImg}">
+      <table class="hrtab"><tr><th>ชื่อ</th><th>เรื่อง</th><th>%</th><th>คะแนน</th><th>ที่มา</th></tr>${m.kpi.map(k => k.parts.map((p, i) => `<tr>${i ? '' : `<td rowspan="${k.parts.length + 1}"><b>${esc(k.name)}</b></td>`}<td>${esc(p[1])}</td><td style="color:${hrKc(p[2])};font-weight:700">${p[2] == null ? '–' : p[2] + '%'}</td><td>${SC_W[p[0]]}</td><td>${esc(p[3])}</td></tr>`).join('')
+        + `<tr class="hrtot"><td>🏆 รวม</td><td colspan="3" style="color:${hrKc(k.total)}">${k.total ?? '–'} / 100</td></tr>`).join('')}</table>
+      <div class="hrnote">คะแนนรวม = (% แต่ละเรื่อง × คะแนนเรื่องนั้น) รวมกัน ÷ คะแนนของเรื่องที่มีข้อมูล · LIVE = ร้านที่บันทึก LIVE ÷ เป้า · คุณภาพ = ผล Recorder ครั้งแรก ÷ 90% · ร้านพอใจ = ดาวเฉลี่ย ÷ 4.5 · ตามปัญหา = ปิดทันกำหนด ÷ ครบกำหนด</div>`;
+    pages.push(h);
+  }
+  const hold = document.createElement('div'); hold.style.cssText = 'position:fixed;left:-10000px;top:0'; const wrap = document.createElement('div'); wrap.className = 'hrpdf';
+  wrap.innerHTML = pages.map(p => `<div class="hrpage">${p}</div>`).join(''); hold.appendChild(wrap); document.body.appendChild(hold);
+  await Promise.all([...wrap.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); try { await document.fonts.ready; } catch { }
+  try { await html2pdf().set({ margin: [8, 8, 8, 8], filename: `HR-Report_${D.whoName.split(/[\s(]/)[0]}_${D.X.from}_to_${D.X.to}.pdf`, image: { type: 'jpeg', quality: .95 },
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css'], before: '.hrpage + .hrpage', avoid: ['.hrg', 'tr', '.hrimg', '.hrqt'] } }).from(wrap).save(); }
+  finally { hold.remove(); }
+}
+async function hrExcel(D) {
+  await hrCharts(D); const EX = await hrLoad('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'ExcelJS');
+  const wb = new EX.Workbook(); wb.creator = 'L4U Migration Tracker';
+  const F = { name: 'Tahoma', size: 11 }, fill = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + c.replace('#', '') } });
+  const soft = c => ({ [HR_COL.g]: 'DCFCE7', [HR_COL.y]: 'FEF3C7', [HR_COL.r]: 'FEE2E2', [HR_COL.x]: 'F1F5F9' }[c] || 'FFFFFF');
+  const img = (ws, url, row, w = 760, h = 360) => { const id = wb.addImage({ base64: url, extension: 'png' }); ws.addImage(id, { tl: { col: 0, row }, ext: { width: w, height: h } }); return row + Math.ceil(h / 20) + 1; };
+  const title = (ws, t, sub) => { ws.mergeCells('A1:F1'); const c = ws.getCell('A1'); c.value = t; c.font = { name: 'Tahoma', size: 16, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(HR_COL.navy); c.alignment = { vertical: 'middle', indent: 1 }; ws.getRow(1).height = 32;
+    ws.mergeCells('A2:F2'); const d = ws.getCell('A2'); d.value = sub; d.font = { name: 'Tahoma', size: 10, color: { argb: 'FF64748B' } }; };
+  const hdr = (ws, r, vals) => { const row = ws.getRow(r); vals.forEach((v, i) => { const c = row.getCell(i + 1); c.value = v; c.font = { ...F, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = fill(HR_COL.acc); c.alignment = { vertical: 'middle', wrapText: true }; }); row.height = 22; };
+  const sec = (ws, r, t) => { ws.mergeCells(r, 1, r, 6); const c = ws.getCell(r, 1); c.value = t; c.font = { name: 'Tahoma', size: 13, bold: true, color: { argb: 'FF0F766E' } }; return r + 1; };
+  const hAvg = m => { const v = HQ.map(q => m.health.avg[q[0]]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => +a + +b, 0) / v.length * 10) / 10 : null; };
+  // summary sheet
+  const ws0 = wb.addWorksheet('สรุป', { properties: { tabColor: { argb: 'FF0F766E' } } }); ws0.columns = [{ width: 22 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 18 }, { width: 18 }];
+  title(ws0, `📊 ${D.title}`, `${D.range} · สร้างเมื่อ ${D.made}`);
+  const names = [...new Set(D.months.flatMap(m => m.kpi.map(k => k.name)))];
+  hdr(ws0, 4, ['เดือน', 'Health Check ทีม (/5)'].concat(names.map(n => 'KPI ' + n + ' (/100)')));
+  D.months.forEach((m, i) => { const r = ws0.getRow(5 + i); r.getCell(1).value = m.label + (m.partial ? ' *' : ''); const hv = m.health ? hAvg(m) : null; r.getCell(2).value = hv ?? '–'; r.getCell(2).fill = fill(soft(hrHc(hv)));
+    names.forEach((n, j) => { const k = m.kpi.find(x => x.name === n); const c = r.getCell(3 + j); c.value = k && k.total != null ? k.total : '–'; c.fill = fill(soft(hrKc(k && k.total))); });
+    r.eachCell(c => { c.font = c.font && c.font.bold ? c.font : F; c.alignment = { horizontal: 'center' }; }); });
+  let r0 = 6 + D.months.length; ws0.getCell(r0, 1).value = '🟢 ดี (Health ≥ 4 · KPI ≥ 90)   🟡 พอใช้   🔴 ต้องช่วย   * ยังไม่จบเดือน · 🔒 Health Check ไม่ระบุชื่อ แสดงเฉพาะภาพรวมทีม'; ws0.getCell(r0, 1).font = { name: 'Tahoma', size: 9, color: { argb: 'FF64748B' } };
+  if (D.trend) img(ws0, D.trend, r0 + 1);
+  // one sheet per month
+  for (const m of D.months) {
+    const ws = wb.addWorksheet(m.label.replace(/[\\/?*[\]:]/g, ''), { properties: { tabColor: { argb: 'FF' + (m.health ? hrHc(hAvg(m)) : HR_COL.acc).slice(1) } } });
+    ws.columns = [{ width: 46 }, { width: 14 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }, { width: 10 }];
+    title(ws, `${m.label}${m.partial ? ' (ยังไม่จบเดือน)' : ''} · ${D.whoName}`, D.range); let r = 4;
+    if (m.health) { const H = m.health; r = sec(ws, r, `🌱 Health Check · ภาพรวมทีม (ตอบ ${H.answered || H.n}/${D.team} คน · เฉลี่ย ${hAvg(m)} / 5)`);
+      hdr(ws, r, ['คำถาม', 'เฉลี่ย (/5)', 'ให้ 1', 'ให้ 2', 'ให้ 3', 'ให้ 4', 'ให้ 5']); r++;
+      HQ.forEach(([k, e, t]) => { const row = ws.getRow(r++); const v = H.avg[k]; row.getCell(1).value = `${e} ${t}`; row.getCell(2).value = v ?? '–'; row.getCell(2).fill = fill(soft(hrHc(v))); row.getCell(2).font = { ...F, bold: true, color: { argb: 'FF' + hrHc(v).slice(1) } };
+        [1, 2, 3, 4, 5].forEach(n => { const c = row.getCell(2 + n); const x = +((H.dist[k] || {})[n] || 0); c.value = x || ''; if (x) c.fill = fill(['', 'FEE2E2', 'FFEDD5', 'FEF3C7', 'D9F99D', 'BBF7D0'][n]); });
+        row.eachCell(c => { if (!c.font || !c.font.bold) c.font = F; }); row.getCell(2).alignment = { horizontal: 'center' }; });
+      r = img(ws, m.hImg, r, 760, 370);
+      const tx = HT.map(([k, e, t]) => [e + ' ' + t, (H.texts || []).filter(x => x.q === k)]).filter(x => x[1].length);
+      if (tx.length) { r = sec(ws, r, '💬 ความเห็นทีม (ไม่ระบุชื่อ · เรียงแบบสุ่ม)'); tx.forEach(([t, L]) => { ws.getCell(r, 1).value = t; ws.getCell(r++, 1).font = { ...F, bold: true };
+        L.forEach(x => { ws.mergeCells(r, 1, r, 7); const c = ws.getCell(r, 1); c.value = '“' + x.t + '”'; c.font = { ...F, italic: true }; c.alignment = { wrapText: true }; c.fill = fill('#F8FAFC'); ws.getRow(r).height = Math.max(18, Math.ceil(String(x.t).length / 90) * 16); r++; }); }); r++; } }
+    if (m.goals.length) { r = sec(ws, r, '🎯 เป้าหมายส่วนตัว'); hdr(ws, r++, ['ชื่อ / เรื่อง', 'เป้าหมาย', '', '', '', '', '']); ws.mergeCells(r - 1, 2, r - 1, 7);
+      m.goals.forEach(g => { const [how, help] = String(g.how || '').split('\n🙌 ช่วย: '); ws.getCell(r, 1).value = `${g.name}\n${g.area || ''}`; ws.mergeCells(r, 2, r, 7);
+        ws.getCell(r, 2).value = [`🎯 ${g.goal || ''}`, how ? `วิธี: ${how}` : '', help ? `🙌 ขอให้ช่วย: ${help}` : '', g.prev_progress ? `↩️ เป้าเดือนก่อนทำได้ ${g.prev_progress}/5 ${g.prev_note || ''}` : ''].filter(Boolean).join('\n');
+        [1, 2].forEach(i => { const c = ws.getCell(r, i); c.font = F; c.alignment = { wrapText: true, vertical: 'top' }; }); ws.getRow(r).height = 70; r++; }); r++; }
+    if (m.kpi.length) { r = sec(ws, r, '⭐ KPI Scorecard (เต็ม 100)'); hdr(ws, r++, ['ชื่อ / เรื่อง', '%', 'คะแนนเต็ม', 'ที่มา', '', '', '']); ws.mergeCells(r - 1, 4, r - 1, 7);
+      m.kpi.forEach(k => { const t = ws.getRow(r++); t.getCell(1).value = `🏆 ${k.name} — รวม`; t.getCell(2).value = k.total ?? '–'; t.getCell(3).value = 100; [1, 2, 3].forEach(i => { t.getCell(i).font = { ...F, bold: true }; t.getCell(i).fill = fill(soft(hrKc(k.total))); });
+        k.parts.forEach(p => { const row = ws.getRow(r); row.getCell(1).value = '    ' + p[1]; row.getCell(2).value = p[2] == null ? '–' : p[2] / 100; if (p[2] != null) row.getCell(2).numFmt = '0%'; row.getCell(2).font = { ...F, bold: true, color: { argb: 'FF' + hrKc(p[2]).slice(1) } };
+          row.getCell(3).value = SC_W[p[0]]; ws.mergeCells(r, 4, r, 7); row.getCell(4).value = p[3]; [1, 3, 4].forEach(i => row.getCell(i).font = F); r++; }); });
+      ws.mergeCells(r, 1, r, 7); const n = ws.getCell(r, 1); n.value = 'คะแนนรวม = (% แต่ละเรื่อง × คะแนนเรื่องนั้น) รวมกัน ÷ คะแนนของเรื่องที่มีข้อมูล · LIVE = ร้านที่บันทึก LIVE ÷ เป้า · คุณภาพ = ผล Recorder ครั้งแรก ÷ 90% · ร้านพอใจ = ดาวเฉลี่ย ÷ 4.5 · ตามปัญหา = ปิดทันกำหนด ÷ ครบกำหนด';
+      n.font = { name: 'Tahoma', size: 9, color: { argb: 'FF64748B' } }; n.alignment = { wrapText: true }; ws.getRow(r).height = 30; r += 2; r = img(ws, m.kImg, r, 760, 355); }
+  }
+  const buf = await wb.xlsx.writeBuffer(); const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `HR-Report_${D.whoName.split(/[\s(]/)[0]}_${D.X.from}_to_${D.X.to}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
 /* 🎯 FY2027 goals from the management meeting — Manager only (table mgr_docs, RLS = manager) · tick what is done */
 async function viewFy27() {
@@ -3106,11 +3323,12 @@ async function healthSummary() {
   const rows = HQ.map(([k, e, t]) => { const c = cur && cur.avg[k], pv = prev && prev.avg[k];
     return `<tr><td>${e} ${esc(t)}</td><td class="num"><span class="hv ${col(c)}">${c ?? '–'}</span>${arrow(c, pv)}</td><td style="min-width:150px">${dist(k)}</td>${M.slice(0, 6).filter(m => m.period !== h.period).map(m => `<td class="num small ${col(m.avg[k])}">${m.avg[k]}</td>`).join('')}</tr>`; }).join('');
   const texts = HT.map(([k, e, t]) => { const L = (h.texts || []).filter(x => x.q === k && String(x.t).trim()); return L.length ? `<div class="hsec">${e} ${esc(t)}</div>${L.map(x => `<div class="htx">“${esc(x.t)}”</div>`).join('')}` : ''; }).join('');
-  box.innerHTML = `<div class="card"><h2>📊 ผลรวมของทีม <small>เห็นเฉพาะ Manager · ตอบแล้ว ${h.answered}/${h.team} คน</small></h2>
+  box.innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📊 ผลรวมของทีม <small>เห็นเฉพาะ Manager · ตอบแล้ว ${h.answered}/${h.team} คน</small></h2><button class="btn p" id="hrxb">📤 Export ให้ HR (Excel / PDF)</button></div>
     ${(h.talk || []).length ? `<div class="htalkbox">🙋 อยากคุยตัวต่อตัว: <b>${h.talk.map(esc).join(', ')}</b></div>` : ''}
     ${cur ? `<div class="tw"><table class="rtab"><thead><tr><th>คำถาม</th><th class="num">${ml(h.period)}</th><th>คำตอบเดือนนี้ (คะแนน × คน)</th>${M.slice(0, 6).filter(m => m.period !== h.period).map(m => `<th class="num">${ml(m.period)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
       <div class="small muted" style="margin-top:6px">คะแนนเฉลี่ย 1–5 · 🟢 4 ขึ้นไป · 🟡 3–3.9 · 🔴 ต่ำกว่า 3 · ลูกศรเทียบกับเดือนก่อน</div>` : '<p class="muted">เดือนนี้ยังไม่มีคำตอบ</p>'}
     ${texts ? `<div style="margin-top:10px">${texts}</div><div class="small muted">ข้อความสลับลำดับทุกครั้งที่เปิด เพื่อไม่ให้เดาได้ว่าใครเขียน</div>` : ''}</div>`;
+  $('#hrxb').onclick = () => hrExportModal();
 }
 /* 🍽️ Food Amigo — stand-alone training page for the new system (not linked to other data) */
 function viewAmigo() {

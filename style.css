@@ -825,3 +825,18 @@ table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px
 .hbc{border:1.5px solid var(--line,#cbd5e1);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:inherit}
 .hbc:hover:not(:disabled){border-color:var(--accent,#0f3b4c)}.hbc.on{background:var(--accent,#0f3b4c);border-color:var(--accent,#0f3b4c);color:#fff;font-weight:700}.hbc:disabled{opacity:.35;cursor:not-allowed}
 .hbgo{width:100%;margin-top:16px;padding:14px;font-size:16px}.hbpr{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line,#eef2f7)}.hbpend{border-left:4px solid #f59e0b}
+/* Scorecard & evaluation */
+.scsteps{margin-top:8px;padding:8px 12px;background:#F0FDFA;border:1px solid #99F6E4;border-radius:10px}
+.scexp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.scexp>div{background:#F8FAFC;border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:10px 12px}.scexp p{margin:4px 0 0;font-size:13px;color:#475569;line-height:1.5}
+.scsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.scsf label{font-size:13px;font-weight:600}.scsf input{width:90px}
+/* HR PDF (rendered off-screen, captured to PDF) */
+.hrpdf{width:700px;background:#fff;font-family:'IBM Plex Sans Thai','IBM Plex Sans',sans-serif;color:#1E293B}
+.hrpage{width:700px;padding:4px 6px}.hrh{display:flex;justify-content:space-between;align-items:flex-end;background:#1E293B;color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:12px;border-bottom:5px solid #0F766E}
+.hrb{font-size:10px;letter-spacing:.12em;color:#5EEAD4;font-weight:700}.hrtt{font-size:20px;font-weight:700}.hrhs{font-size:12px;color:#CBD5E1}
+.hrcov{text-align:center;padding:18px 0 10px}.hrbig{font-size:30px;font-weight:700;color:#0F766E}.hrmut{color:#64748B;font-size:11px}
+.hrtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.hrt{border:2px solid;border-radius:10px;padding:8px 10px;text-align:center}.hrtl{font-size:12px;font-weight:600}.hrtv{font-size:24px;font-weight:700}.hrts{font-size:10px;color:#64748B}
+.hrimg{width:100%;display:block;margin:6px 0}.hrsec{font-size:15px;font-weight:700;color:#0F766E;border-left:5px solid #0F766E;padding-left:8px;margin:12px 0 4px}.hrsec span{font-size:11px;color:#64748B;font-weight:400;margin-left:6px}
+.hrbox{background:#F8FAFC;border-radius:10px;padding:6px 12px}.hrq{font-weight:700;font-size:12px;margin-top:6px}.hrqt{font-size:12px;font-style:italic;border-left:3px solid #FBBF24;padding:3px 8px;margin:3px 0;background:#fff}
+.hrgoals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrg{border:1px solid #E2E8F0;border-left:4px solid #8B5CF6;border-radius:8px;padding:6px 10px;font-size:12px}
+.hrtab{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.hrtab th{background:#0F766E;color:#fff;padding:5px;text-align:left}.hrtab td{border-bottom:1px solid #E2E8F0;padding:4px 5px;vertical-align:top}.hrtot td{background:#F1F5F9;font-weight:700}
+.hrnote{font-size:10px;color:#64748B;margin-top:6px;line-height:1.5}
