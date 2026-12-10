@@ -99,7 +99,7 @@ async function loadAll() {
   S.runs = rr.error ? [] : rr.data;
   { const x = await sb.from('menu_notices').select('msg_id,sent_at,sender,body,rid,store_name').gte('sent_at', new Date(Date.now() - 150 * C.DAY).toISOString()).order('sent_at', { ascending: false }).limit(800); S.notices = x.data || []; }
   { const x = await sb.from('custdb_files').select('id,name,folder,url,modified,k,kind').limit(3000); S.custdb = x.data || []; const st = await sb.rpc('custdb_status'); S.custdbAt = st.data || null; }
-  { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 40 * C.DAY))); S.dayoff = x.data || []; }
+  { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 400 * C.DAY))); S.dayoff = x.data || []; }
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
   S.acts = ac.data; S.calls = cl.data; S.prelive = pl.data; S.feedback = fb.data; S.content = ct.data; S.reports = rp.data;
@@ -2709,10 +2709,18 @@ function viewPerfTeam() {
     const n = s => ap.filter(a => a.status === s).length;
     const done = ap.filter(a => a.status !== 'Scheduled' && a.status !== 'Rescheduled' && a.status !== 'Cancelled').length;
     const pl = (S.prelive || []).filter(p => p.inspector === m.code && inP(p.updated_at));
+    /* 🤝 covered: LIVE jobs done on a day another LIVE-queue member was on day off */
+    const qm = S.members.filter(x => x.active && !x.is_manager && !x.is_team && x.code !== m.code).map(x => x.code);
+    const offD = new Set((S.dayoff || []).filter(o => qm.includes(o.member_code)).map(o => String(o.d).slice(0, 10)));
+    const today = C.iso(C.today());
+    const jobs = (S.acts || []).filter(a => a.kind === 'appointment' && a.live_agent === m.code && a.status !== 'Cancelled' && a.status !== 'Scheduled' && a.status !== 'Rescheduled').map(a => String(apptDay(a) || '').slice(0, 10))
+      .concat((S.acts || []).filter(a => a.kind === 'live' && a.member_code === m.code && !(a.checklist && a.checklist.from_appt)).map(a => String(a.act_date || '').slice(0, 10)))
+      .filter(d => d && d <= today && inP(d));
+    const cov = jobs.filter(d => offD.has(d)).length;
     const k = (l, v, s) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     return `<div class="card"><h2>${esc(m.name)}${m.is_manager ? ' ⭐' : ''} <small>${esc(m.role)} · Daily: LIVE ${t.live} • นัด ${t.appt}</small></h2><div class="grid g3">
       ${k('🔴 LIVE', lv, 'ร้านที่เปิดแล้ว')}${k('📅 นัดทั้งหมด', ap.length, `รอ ${n('Scheduled') + n('Rescheduled')}`)}${k('❌ No-show', n('No-show'), done ? 'อัตรา ' + pct(n('No-show') / done) : '')}
-      ${k('⚠️ ติดปัญหา', n('Problem'), 'LIVE ไม่ได้')}${k('✅ Pre-Live', pl.length, `ครบ 100%: ${pl.filter(p => p.done >= PL_REQ).length}`)}</div></div>`; }).join('')}</div><div id="hof"></div>`;
+      ${k('⚠️ ติดปัญหา', n('Problem'), 'LIVE ไม่ได้')}${k('✅ Pre-Live', pl.length, `ครบ 100%: ${pl.filter(p => p.done >= PL_REQ).length}`)}${k('🤝 ดู LIVE แทนเพื่อน', cov, 'งานในวันที่เพื่อนในคิวหยุด')}</div></div>`; }).join('')}</div><div id="hof"></div>`;
   document.querySelectorAll('[data-pm]').forEach(x => x.onclick = () => { P.mode = x.dataset.pm; render(); });
   document.querySelectorAll('[data-pstep]').forEach(x => x.onclick = () => { const st = +x.dataset.pstep;
     if (!st) P.at = C.iso(C.today()); else { const t = C.parseD(P.at) || C.today();
