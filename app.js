@@ -1302,8 +1302,12 @@ function activityModal(kind, a, pre) {
       const r = nm ? S.rests.find(x => rkey(x.name) === rkey(nm)) : null; $('#a_notice').innerHTML = nm ? noticeBox(nm, r && r.rid, run && run.created_at) : ''; };
     $('#a_r').addEventListener('change', upd); upd(); }
   if ($('#golive')) $('#golive').onclick = () => { closeModal();
-    if (!pickRests().some(x => x.rec && rkey(x.r.name) === rkey(a.store_name))) return needRecorder(a.store_name);
-    activityModal('live', null, { store_name: a.store_name, rid: a.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
+    const recd = pickRests().filter(x => x.rec);
+    // same store under a slightly different name ("Thai Topia" vs "Thai Topia Street Food Kitchen") counts as checked
+    const hit = recd.find(x => rkey(x.r.name) === rkey(a.store_name)) || recd.find(x => nameMatch(x.r.name, a.store_name) || nameMatch(a.store_name, x.r.name));
+    if (!hit) return needRecorder(a.store_name);
+    if (rkey(hit.r.name) !== rkey(a.store_name)) toast(`ใช้ผลตรวจ Recorder ของ "${hit.r.name}" (ชื่อใกล้เคียงกัน)`);
+    activityModal('live', null, { store_name: hit.r.name, rid: hit.r.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
   if ($('#del')) $('#del').onclick = async () => {
     if (!confirm('ลบรายการนี้?' + (isAp ? ' (นัดใน Google Calendar จะถูกลบด้วย)' : ''))) return;
     closeModal(); await save(sb.from('activities').delete().eq('id', a.id), 'ลบแล้ว');
