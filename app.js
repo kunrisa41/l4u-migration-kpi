@@ -1167,6 +1167,8 @@ function feedPatch(a, r) {
   return p;
 }
 // No-show / problem → Blocker & No-show log (used by the KPI for fair targets)
+/* appointment outcome: which ones show the problem fields, and which must fill them (No-show = optional) */
+const ISS_SHOW = ['Rescheduled', 'No-show', 'Problem', 'Cancelled'], ISS_REQ = ['Rescheduled', 'Problem', 'Cancelled'];
 async function syncBlocker(a, rid) {
   const bid = (a.checklist || {}).blocker_id;
   const need = a.status === 'No-show' || a.status === 'Problem';
@@ -1238,9 +1240,9 @@ function activityModal(kind, a, pre) {
   ${isAp && !isNew ? `<div class="sec">ผลของนัดนี้</div>
     <div class="row">${['Scheduled', 'Rescheduled', 'No-show', 'Problem', 'Cancelled'].map(s => `<label class="pick"><input type="radio" name="a_s" value="${s}" ${a.status === s ? 'checked' : ''}> ${ST[s].icon} ${ST[s].th}</label>`).join('')}
       ${a.status === 'LIVE Completed' ? `<label class="pick"><input type="radio" name="a_s" value="LIVE Completed" checked> ✅ LIVE แล้ว</label>` : ''}</div>
-    <div id="iss" class="fg" style="${a.status === 'Problem' || a.status === 'No-show' ? '' : 'display:none'}">
-      <div><label>ปัญหาที่ทำให้ LIVE ไม่ได้</label><select id="a_ic">${opts(L.ISSUE, a.issue_category || (a.status === 'No-show' ? 'No-show' : ''), true)}</select></div>
-      <div style="grid-column:span 2"><label>รายละเอียดปัญหา / สิ่งที่ต้องทำต่อ</label><input id="a_id" value="${esc(a.issue_detail || '')}" placeholder="เช่น ร้านยังไม่ส่งเมนู, เครื่องปริ้นเตอร์เสีย, ลูกค้าขอเลื่อน"></div></div>
+    <div id="iss" class="fg" style="${ISS_SHOW.includes(a.status) ? '' : 'display:none'}">
+      <div><label>ปัญหาที่ทำให้ LIVE ไม่ได้ <span class="req issreq" style="${ISS_REQ.includes(a.status) ? '' : 'display:none'}">*</span></label><select id="a_ic">${opts(L.ISSUE, a.issue_category || (a.status === 'No-show' ? 'No-show' : ''), true)}</select></div>
+      <div style="grid-column:span 2"><label>รายละเอียดปัญหา / สิ่งที่ต้องทำต่อ <span class="req issreq" style="${ISS_REQ.includes(a.status) ? '' : 'display:none'}">*</span></label><input id="a_id" value="${esc(a.issue_detail || '')}" placeholder="เช่น ร้านยังไม่ส่งเมนู, เครื่องปริ้นเตอร์เสีย, ลูกค้าขอเลื่อน"></div></div>
     <p class="small muted">No-show / ติดปัญหา จะถูกบันทึกลง "ปัญหา & Followup" ให้อัตโนมัติ (ใช้ปรับเป้า KPI ให้ยุติธรรม) · ถ้าเลื่อนนัด ให้เปลี่ยนวันเวลานัดด้านบนแล้วเลือก "เลื่อนนัด"</p>` : ''}
   ${!isAp ? '<div id="a_pl"></div>' : ''}${!isAp ? `<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
     <div class="cl">${LIVE_STEPS.map(x => `<div class="ls"><span>${esc(x.t)}${x.opt ? ' <span class="small muted">(ไม่บังคับ)</span>' : ' <span class="req">*</span>'}</span>
@@ -1300,7 +1302,8 @@ function activityModal(kind, a, pre) {
   document.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
   if ($('#af_q')) $('#af_q').onchange = () => { $('#af_fu').style.display = $('#af_q').checked ? '' : 'none'; };
   document.querySelectorAll('[name="a_s"]').forEach(x => x.onchange = () => {
-    const v = x.value; $('#iss').style.display = v === 'Problem' || v === 'No-show' ? '' : 'none';
+    const v = x.value; $('#iss').style.display = ISS_SHOW.includes(v) ? '' : 'none';
+    document.querySelectorAll('.issreq').forEach(e => e.style.display = ISS_REQ.includes(v) ? '' : 'none');
     if (v === 'No-show' && !$('#a_ic').value) $('#a_ic').value = 'No-show';
   });
   $('#cx').onclick = closeModal;
@@ -1348,9 +1351,11 @@ function activityModal(kind, a, pre) {
       rec.checklist.tz = $('#a_tz').value; S.lastTz = rec.checklist.tz; rec.appt_at = zonedToUtc(v, rec.checklist.tz).toISOString(); rec.contact = $('#a_c').value.trim() || null; if ($('#a_wl')) rec.checklist.weblink = $('#a_wl').value.trim() || undefined; rec.act_date = a.act_date;
       const sEl = document.querySelector('[name="a_s"]:checked'); rec.status = sEl ? sEl.value : 'Scheduled';
       if (!isNew && a.appt_at && rec.appt_at !== a.appt_at && rec.status === 'Scheduled') rec.status = 'Rescheduled';
-      rec.issue_category = (rec.status === 'Problem' || rec.status === 'No-show') && $('#a_ic') ? $('#a_ic').value || null : null;
-      rec.issue_detail = (rec.status === 'Problem' || rec.status === 'No-show') && $('#a_id') ? $('#a_id').value.trim() || null : null;
-      if (rec.status === 'Problem' && !rec.issue_category && !rec.issue_detail) return toast('กรุณาเลือกหรือพิมพ์ปัญหาที่ทำให้ LIVE ไม่ได้', true);
+      rec.issue_category = ISS_SHOW.includes(rec.status) && $('#a_ic') ? $('#a_ic').value || null : null;
+      rec.issue_detail = ISS_SHOW.includes(rec.status) && $('#a_id') ? $('#a_id').value.trim() || null : null;
+      if (ISS_REQ.includes(rec.status) && (!rec.issue_category || !rec.issue_detail)) {
+        if ($('#iss')) { $('#iss').style.display = ''; document.querySelectorAll('.issreq').forEach(e => e.style.display = ''); (!rec.issue_category ? $('#a_ic') : $('#a_id')).focus(); }
+        return toast(`${ST[rec.status].th}: กรุณาเลือกปัญหา และพิมพ์รายละเอียด / สิ่งที่ต้องทำต่อ`, true); }
     } else {
       rec.act_date = $('#a_d').value; rec.status = 'LIVE Completed'; if (!rec.act_date) return toast('กรุณาใส่วันที่', true);
       LIVE_STEPS.forEach(x => rec.checklist[x.k] = (document.querySelector(`[name="ck_${x.k}"]:checked`) || {}).value || null);
