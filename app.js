@@ -1908,6 +1908,15 @@ function goalCard() {
    Items done elsewhere in this form are ticked automatically on save: 10 Website (C), 11 Cloudflare (C · CW), 20 Flyers (B), 13 Queue to LIVE. */
 const PL_IN_LIVE_SKIP = [10, 11, 20, 13];
 const plRecFor = name => { const k = rkey(name || ''); return (S.prelive || []).filter(p => rkey(p.store_name) === k).sort((a, b) => String(b.updated_at || b.created_at || '').localeCompare(String(a.updated_at || a.created_at || '')))[0] || null; };
+/* why the Recorder says "ต้องดู": list the fields it found wrong (NEW value → what it should be) */
+function recWhy(a) {
+  if (!a || a.status === 'PASS') return '';
+  const L = (a.issues || []).filter(z => z && (z.field || z.action));
+  if (!L.length) return a.percent != null ? `<div class="recwhy small">🤖 เมนูตรงกัน ${a.percent}%${a.itemsNeedFixing ? ' · ต้องแก้ ' + a.itemsNeedFixing + ' รายการ (ดูใน Compare Report)' : ''}</div>` : '';
+  const ok = a.n != null && a.fail != null ? ` · ผ่าน ${Math.max(0, a.n - a.fail - (a.review || 0))}/${a.n} จุด` : '';
+  const row = z => `<li><b>${esc(String(z.field || '').replace(/\s*\(.*?\)\s*$/, ''))}</b>${z.area ? ` <span class="muted">(${esc(String(z.area).replace(/^Default ›\s*/, ''))})</span>` : ''}: ตอนนี้ <code>${esc(String(z.new ?? ''))}</code> → ควรเป็น <code>${esc(String(z.old ?? '').replace(/^(Default|DEFAULT|REQUIRED):\s*/, ''))}</code>${z.status === 'REVIEW' ? ' <span class="muted">(ให้คนดู)</span>' : ''}</li>`;
+  return `<details class="recwhy"><summary class="small">🤖 ดูว่า Recorder เจออะไร — ${L.length} จุด${ok}</summary><ul class="small">${L.slice(0, 12).map(row).join('')}${L.length > 12 ? `<li class="muted">… อีก ${L.length - 12} จุด ดูใน Compare Report</li>` : ''}</ul></details>`;
+}
 function livePlSection(name) {
   if (!name) return '';
   const p = plRecFor(name); const ck = (p && p.checks) || {}; const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(name));
@@ -1918,7 +1927,7 @@ function livePlSection(name) {
       ${run ? `<span class="small muted">· 🧪 Recorder ${fmtDT(run.created_at)} · เมนู ${run.menu_percent ?? '–'}% · หลังบ้าน ${run.backend_percent ?? '–'}%</span>` : '<span class="small" style="color:#B91C1C">· ยังไม่มีผล Recorder</span>'}</summary>
     ${rp ? `<div style="margin:6px 0"><button class="btn s" type="button" data-dl="${rp.id}">📄 Compare Report (PDF)</button></div>` : ''}
     <div class="small muted" style="margin:4px 0 6px">ข้อที่ Recorder ตรวจผ่านติ๊กให้แล้ว · ติ๊กที่นี่ที่เดียว บันทึกพร้อม LIVE (เว็บไซต์ · Cloudflare · Flyers · Queue to LIVE ติ๊กจากส่วน B / C ด้านล่างให้เอง)</div>
-    <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>
+    <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>${recWhy(ck.auto && ck.auto['i' + x.n])}
       ${x.link && content(x.link) ? `<div style="margin:2px 0 0 24px"><a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a></div>` : ''}
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
       ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}</div>`).join('')}</div></details>`;

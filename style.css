@@ -801,3 +801,6 @@ table.blk tr.done td div.small{color:#94A3B8!important}
 .emogrp{margin-top:8px}.emorow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 button.emo{font-size:24px;line-height:1;min-width:46px;height:46px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
 button.emo:hover{background:#FEF3C7;border-color:#F59E0B;transform:translateY(-1px)}
+/* Pre-Live box: why the Recorder flagged an item */
+.recwhy{margin:4px 0 2px 24px;color:#7F1D1D}.recwhy>summary{cursor:pointer;color:#B91C1C}
+.recwhy ul{margin:4px 0 4px 18px;padding:0}.recwhy li{margin:2px 0;color:#334155}.recwhy code{background:#F1F5F9;padding:0 4px;border-radius:4px}
