@@ -814,3 +814,5 @@ button.emo:hover{background:#FEF3C7;border-color:#F59E0B;transform:translateY(-1
 .aftools .btn{margin:0}
 .oldst .aftools{margin:0 0 8px 0}
 .ls.afl:has(input[data-af]:checked) .aftools{opacity:.45}
+
+table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px solid #EEF2F7}
