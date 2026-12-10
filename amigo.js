@@ -840,6 +840,172 @@ export const AMIGO_GUIDES = [
 "at": 179.3
 }
 ]
+},
+{
+"id": "first-delivery",
+"title": "Delivery Orders with FIRST (3rd-party Delivery)",
+"sub": "สำหรับส่งร้าน · ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST: รับออเดอร์ · เวลาเตรียม · คนขับ · สถานะ · ถ้า FIRST ยกเลิก",
+"video": "amigo/first-delivery/video.mp4",
+"mins": 3,
+"sections": [
+{
+"t": "ลูกค้าสั่ง",
+"from": 1,
+"to": 3
+},
+{
+"t": "รับออเดอร์ & รอคนขับ",
+"from": 4,
+"to": 8
+},
+{
+"t": "คนขับรับงาน & ส่งของ",
+"from": 9,
+"to": 12
+},
+{
+"t": "ถ้า FIRST ยกเลิก & สรุป",
+"from": 13,
+"to": 15
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "ลูกค้าสั่ง Delivery",
+"d": "ลูกค้าเลือก Delivery ใส่ที่อยู่ เลือก ASAP หรือสั่งล่วงหน้า · เห็นเวลาส่งโดยประมาณ (เช่น 30–40 นาที)",
+"en": "Customer orders delivery",
+"ed": "When a customer orders delivery from your website, they choose Delivery, enter their address and pick ASAP or a later time. The estimated delivery time is shown, here 30 to 40 minutes.",
+"img": "amigo/first-delivery/s01.jpg",
+"at": 0.3
+},
+{
+"n": 2,
+"t": "ค่าส่งตอนชำระเงิน",
+"d": "ค่าส่งบวกในบิลของลูกค้าตอน checkout · ลูกค้าให้ทิปทีมร้านได้",
+"en": "Delivery fee at checkout",
+"ed": "At checkout, the delivery fee is added to the customer's bill, and they can add a tip for your team before paying.",
+"img": "amigo/first-delivery/s02.jpg",
+"at": 13.1
+},
+{
+"n": 3,
+"t": "หน้าติดตามของลูกค้า",
+"d": "หลังจ่ายเงิน ลูกค้าเห็นสถานะ: Received → Confirmed → Preparing → On the way",
+"en": "Customer tracker",
+"ed": "After paying, the customer sees their order tracker: Received, Confirmed, Preparing and On the way.",
+"img": "amigo/first-delivery/s03.jpg",
+"at": 19.8
+},
+{
+"n": 4,
+"t": "ออเดอร์ Delivery ใหม่ (จอสีน้ำเงิน)",
+"d": "มีเวลานับถอยหลังให้รับออเดอร์ · เวลารับของเป็นแค่ค่าประมาณ · ดู Price details แล้วกด CONFIRM ORDER",
+"en": "New delivery order",
+"ed": "On your orders screen, a new delivery order appears in blue with a countdown to accept it. The pickup time is only a rough estimate for now. Open Price details to check the items, then press Confirm order.",
+"img": "amigo/first-delivery/s04.jpg",
+"at": 26.4
+},
+{
+"n": 5,
+"t": "ยืนยันเวลาเตรียมอาหาร",
+"d": "ทันเวลา → Yes, let's go! · ไม่ทัน → No, change time · ระบบแจ้งลูกค้าให้อัตโนมัติ",
+"en": "Preparation time",
+"ed": "Next, confirm your preparation time. If the time works for you, press Yes, let's go. If not, press No, change time. The customer is updated automatically.",
+"img": "amigo/first-delivery/s05.jpg",
+"at": 41.4
+},
+{
+"n": 6,
+"t": "ยังไม่ต้องทำอาหาร",
+"d": "ออเดอร์ไปอยู่ Future: Do not prepare yet · FIRST กำลังหาคนขับ (Finding a courier) · ระบบจะบอกเมื่อถึงเวลาเริ่มทำ",
+"en": "Don't prepare yet",
+"ed": "The order now waits in Future with the message: Do not prepare yet. FIRST is finding a courier, and you'll be told when to start cooking.",
+"img": "amigo/first-delivery/s06.jpg",
+"at": 56.9
+},
+{
+"n": 7,
+"t": "รายละเอียดการส่ง",
+"d": "กดที่ออเดอร์: สถานะคนขับ เวลารับ / ส่งโดยประมาณ เลขอ้างอิง FIRST · ยกเลิกคนขับ (Cancel courier) ได้ก่อนคนขับมารับ",
+"en": "Delivery details",
+"ed": "Tap the order to see the delivery details: the courier status, the estimated pickup and drop-off times, and the FIRST reference number. You can cancel the courier any time before they pick up the food.",
+"img": "amigo/first-delivery/s07.jpg",
+"at": 65.5
+},
+{
+"n": 8,
+"t": "ลูกค้าจ่ายแล้ว",
+"d": "Customer already paid · ไม่ต้องเก็บเงินตอนส่ง · แถบล่างบอกเวลาคนขับมารับโดยประมาณ",
+"en": "Already paid",
+"ed": "The customer has already paid online, so there is nothing to collect at the door. The bottom bar shows the estimated driver pickup time.",
+"img": "amigo/first-delivery/s08.jpg",
+"at": 78.0
+},
+{
+"n": 9,
+"t": "คนขับรับงานแล้ว (จอสีส้ม)",
+"d": "DRIVER ASSIGNED · บอกเวลารับของ + เวลาเตรียม (เช่น 15 นาที) · กด PRINT & START PREPARING NOW = ปริ้นตั๋วและเริ่มทำอาหารตอนนี้",
+"en": "Driver assigned",
+"ed": "When a driver accepts the job, the screen turns orange: Driver assigned. It shows the pickup time and your preparation time, here 15 minutes. Press Print and start preparing now. Your ticket prints, and this is when you start cooking.",
+"img": "amigo/first-delivery/s09.jpg",
+"at": 86.7
+},
+{
+"n": 10,
+"t": "คนขับกำลังมา",
+"d": "สถานะ On the way to the restaurant + แผนที่ · ยังยกเลิกคนขับได้ก่อนรับของ แต่ FIRST อาจเก็บค่าธรรมเนียม",
+"en": "Courier on the way",
+"ed": "The order details now show the courier on the way to your restaurant, with a live map. You can still cancel the courier before pickup, but FIRST may charge a fee.",
+"img": "amigo/first-delivery/s10.jpg",
+"at": 101.5
+},
+{
+"n": 11,
+"t": "อัปเดตอัตโนมัติ",
+"d": "เวลารับของขยับได้ตามคนขับ · ถึงร้านแล้วสถานะเปลี่ยนเป็น At the restaurant",
+"en": "Live updates",
+"ed": "Times and status update automatically. The pickup time can move a few minutes as the courier gets closer, and the status changes to At the restaurant when they arrive.",
+"img": "amigo/first-delivery/s11.jpg",
+"at": 111.4
+},
+{
+"n": 12,
+"t": "ส่งของให้คนขับ",
+"d": "ส่งอาหารให้คนขับแล้วกด Mark as complete",
+"en": "Mark as complete",
+"ed": "Hand the food to the courier, then tap Mark as complete.",
+"img": "amigo/first-delivery/s12.jpg",
+"at": 126.4
+},
+{
+"n": 13,
+"t": "ถ้า FIRST ยกเลิก",
+"d": "ออเดอร์ย้ายไป Completed และขึ้นว่า Cancelled by FIRST",
+"en": "If FIRST cancels",
+"ed": "If FIRST cancels a delivery, the order moves to Completed and is marked Cancelled by FIRST.",
+"img": "amigo/first-delivery/s13.jpg",
+"at": 130.3
+},
+{
+"n": 14,
+"t": "ลูกค้าได้เงินคืน",
+"d": "เปิดดูรายละเอียด: FIRST ยกเลิกการส่ง ออเดอร์ถูกยกเลิก และคืนเงินลูกค้าแล้ว · มีคำถามติดต่อทีม support",
+"en": "Customer refunded",
+"ed": "Open the order to see what happened. Here, FIRST cancelled the delivery, the order was cancelled and the customer was refunded. If you have any questions, contact our support team.",
+"img": "amigo/first-delivery/s14.jpg",
+"at": 136.5
+},
+{
+"n": 15,
+"t": "สรุปสั้น ๆ",
+"d": "เริ่มทำอาหารเมื่อขึ้น DRIVER ASSIGNED เท่านั้น · เปิดหน้าออเดอร์ไว้ตลอดจะได้ไม่พลาดออเดอร์ใหม่",
+"en": "Quick tips",
+"ed": "Remember: only start cooking when you see Driver assigned, and keep your orders screen open so you never miss a new delivery order.",
+"img": "amigo/first-delivery/s15.jpg",
+"at": 147.8
+}
+]
 }
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
