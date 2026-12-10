@@ -1399,6 +1399,13 @@ function viewHome() {
   const G = S.settings.goal || null; if (G && G.dayMin) tgt.live = G.dayMin;
   const appts = (S.acts || []).filter(a => a.kind === 'appointment');
   const lives = (S.acts || []).filter(a => a.kind === 'live');
+  /* one store LIVE more than once (or LIVE + old green appointment): the calendar shows only the latest green entry */
+  const greenOld = (() => { const G = [...appts.filter(a => a.status === 'LIVE Completed'), ...lives.filter(a => a.status === 'LIVE Completed')]
+      .map(a => ({ a, k: (a.kind === 'appointment' ? apptDay(a) : a.act_date || '') + (a.kind === 'appointment' ? '1' + (a.appt_at || '') : '0') }))
+      .sort((x, y) => y.k.localeCompare(x.k));
+    const keep = [], old = new Set();
+    G.forEach(g => { if (keep.some(k => sameStore(k.a, g.a))) old.add(g.a.id); else keep.push(g); });
+    return old; })();
   const cnt = { live: lives.filter(a => a.act_date === td).length, appt: appts.filter(a => a.act_date === td).length };
   const todayAp = appts.filter(a => apptDay(a) === td);
   const big = (l, v, t, cls, sub) => { const r = t ? v / t : 0; return `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}${t ? ` <span class="small muted">/ ${t} ร้าน (${pct(Math.min(r, 9))})</span>` : ''}</div>${t ? `<div class="bar"><i style="width:${Math.min(1, r) * 100}%"></i></div>` : `<div class="s">${sub || ''}</div>`}</div>`; };
@@ -1415,10 +1422,10 @@ function viewHome() {
   let cells = ''; for (let i = 0; i < first.getDay(); i++) cells += '<div class="cd empty"></div>';
   for (let dn = 1; dn <= days; dn++) {
     const ds = C.iso(new Date(cy, cm - 1, dn)); const off = isOff(ds); const hol = (S.settings.holidays || []).find(h => h.date === ds);
-    const dAp = appts.filter(a => apptDay(a) === ds).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
+    const dAp = appts.filter(a => apptDay(a) === ds && !greenOld.has(a.id)).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
     const dLvA = lives.filter(a => a.act_date === ds), dLv = dLvA.length;
     // LIVE records of the day that are not already shown as a green appointment that day
-    const dLvX = dLvA.filter(l => !dAp.some(a => a.status === 'LIVE Completed' && sameStore(a, l)));
+    const dLvX = dLvA.filter(l => !greenOld.has(l.id) && !dAp.some(a => a.status === 'LIVE Completed' && sameStore(a, l)));
     const show = S.calF === 'noshow' ? dAp.some(a => a.status === 'No-show') : S.calF === 'problem' ? dAp.some(a => a.status === 'Problem') : S.calF === 'open' ? dAp.some(a => a.status === 'Scheduled' || a.status === 'Rescheduled') : true;
     cells += `<div class="cd ${off ? 'off' : ''} ${ds === td ? 'today' : ''} ${ds === day ? 'sel' : ''} ${show ? '' : 'dim'}" data-day="${ds}"><div class="dn">${dn}${off ? ` <span class="small muted">☕ ${esc(hol ? (hol.name || 'วันหยุด') : '')}</span>` : ''}</div>
       ${(S.dayoff || []).filter(o => o.d === ds).map(o => `<div class="small dayoff">🏖 ${esc(memberName(o.member_code).split(/[\s(]/)[0])} off</div>`).join('')}
