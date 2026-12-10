@@ -2032,10 +2032,22 @@ function menuUpdateBanner() {
 }
 function storeNotices(name, rid) { const k = rkey(name || ''); return (S.notices || []).filter(n => (rid && n.rid === rid) || (k && n.store_name && rkey(n.store_name) === k)); }
 /* Customer Database export: is the store's file in Drive "Customer Database (Migration)"? (list synced by Aom's Apps Script) */
+const FZ_STOP = new Set(['thai', 'restaurant', 'restaurants', 'cuisine', 'kitchen', 'cafe', 'the', 'and', 'bar', 'takeaway', 'takeaways', 'food', 'house', 'eatery', 'customer', 'costumer', 'data', 'database', 'export', 'migrate', 'migration', 'of', 'at', 'on', 'by', 'shop', 'nz', 'au', 'csv']);
+const fzLev = (a, b) => { if (a === b) return 0; const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+const fzToks = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/* store name vs Drive file name: ignores spaces / _ / capitals / symbols, allows 1 typo per word and words stuck together */
+function nameMatch(store, fileName) {
+  const k = String(store || '').toLowerCase().replace(/[^a-z0-9]/g, ''), fk = String(fileName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (k.length >= 4 && fk.includes(k)) return true;
+  const st = fzToks(store).filter(t => !FZ_STOP.has(t) && t.length >= 3); if (!st.length) return false;
+  const ft = fzToks(fileName);
+  return st.every(t => ft.some(f => f === t || (t.length >= 4 && f.includes(t)) || (t.length >= 5 && fzLev(t, f) <= 1)) || (t.length >= 4 && fk.includes(t)));
+}
 function custDbFind(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name);
-  const keys = [...new Set([rkey(name || ''), r ? rkey(r.name) : ''])].filter(k => k.length >= 5);
-  return (S.custdb || []).filter(f => keys.some(k => (f.k || '').includes(k)));
+  const names = [...new Set([name || '', r ? r.name : ''].map(n => String(n).replace(/^\s*\([^)]*\)\s*/, '').trim()).filter(n => n.length >= 3))];
+  return (S.custdb || []).filter(f => names.some(n => nameMatch(n, f.name)));
 }
 function custDbBox(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name); rid = r ? r.rid : rid;
@@ -2047,7 +2059,7 @@ function custDbBox(name, rid) {
   const fu = rid && S.blockers.find(b => b.rid === rid && b.category === 'Customer Data Export' && b.status !== 'Resolved');
   return `<div class="cdbox bad"><b class="small">⚠️ ยังไม่มีไฟล์ Customer Database ของร้านนี้ในโฟลเดอร์ Customer Database (Migration) — ต้อง export แล้วอัปโหลด</b>${at}
     <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${open}${fu ? `<span class="badge warn">📌 อยู่ใน ปัญหา & Followup แล้ว${fu.fu_due ? ' · ตามภายใน ' + fd(fu.fu_due) : ''}</span>` : `<button type="button" class="btn s" data-cdfu="${esc(name)}">⏰ Follow up later</button>`}</div>
-    <div class="small muted" style="margin-top:4px">ชื่อไฟล์ต้องมีชื่อร้าน "${esc(r ? r.name : name)}" อยู่ด้วย ระบบถึงจะหาเจอ · พอไฟล์ขึ้นใน Drive ระบบปิด follow-up ให้เอง</div></div>`;
+    <div class="small muted" style="margin-top:4px">ชื่อไฟล์ต้องมีชื่อร้าน "${esc(r ? r.name : name)}" อยู่ด้วย (เว้นวรรค / ตัวพิมพ์ใหญ่-เล็ก / _ ต่างกันได้ · สะกดผิดได้คำละ 1 ตัว) · พอไฟล์ขึ้นใน Drive ระบบปิด follow-up ให้เอง</div></div>`;
 }
 function noticeBox(name, rid, scanAt) {
   const L = storeNotices(name, rid); if (!L.length) return S.notices && S.notices.length ? `<div class="small" style="color:#166534">✅ ไม่พบข้อความเรื่องร้านนี้ในกลุ่ม Menu Updates - Notice (150 วันล่าสุด)</div>` : '';
