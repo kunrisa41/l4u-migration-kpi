@@ -1171,7 +1171,7 @@ const RESPOND = () => content('respond_url') || 'https://app.respond.io/';
 const OLDIMG = { d1: 'img/old_services.jpg', d2: 'img/old_partner.jpg', d3: 'img/old_notif.jpg', d4: 'img/old_alert.jpg' };
 function afTools(k, inFlow) {
   const fl = toolA(content('flyers_folder_url'), '📁 Keeping Flyers'), qr = toolA(content('qr_folder_url'), '📁 Keeping QR Code');
-  const old = d => toolA(content('pnet_au_url'), '🇦🇺 หลังบ้านเก่า AU') + toolA(content('pnet_uk_url'), '🇬🇧 หลังบ้านเก่า UK') + toolA(content('pnet_us_url'), '🇺🇸 หลังบ้านเก่า USA') + (inFlow ? '' : toolA(OLDIMG[d], '📷 ดูรูปวิธีทำ'));
+  const old = d => inFlow ? '' : toolA(OLDIMG[d], '📷 ดูรูปวิธีทำ');
   const m = {
     a1: toolA(RESPOND(), '💬 เปิด respond.io') + toolC('howto_msg', '📋 Copy ข้อความ How-to') + toolA(content('howto_url'), '▶️ วิดีโอ How-to'),
     a2: inFlow ? '' : toolA('https://mail.google.com/mail/u/0/#inbox?compose=new', '✉️ เปิด Gmail (Compose)') + toolA('img/gmail_layout.jpg', '📷 วิธีเลือก Layout') + toolA('img/gmail_edit.jpg', '📷 แก้ Username / Password'),
@@ -1183,6 +1183,8 @@ function afTools(k, inFlow) {
     d1: old('d1'), d2: old('d2'), d3: old('d3'), d4: old('d4') };
   const h = m[k] || ''; return h ? `<div class="aftools">${h}</div>` : '';
 }
+/* old backend (PartnerNet) links: once, next to the E heading */
+const oldLinks = () => [['pnet_au_url', '🇦🇺 AU'], ['pnet_uk_url', '🇬🇧 UK'], ['pnet_us_url', '🇺🇸 USA']].map(([k, t]) => content(k) ? ` <a class="small" href="${esc(content(k))}" target="_blank" rel="noopener">${t}</a>` : '').join(' ·');
 document.addEventListener('click', e => {
   const c = e.target.closest && e.target.closest('[data-cpk]');
   if (c) { navigator.clipboard.writeText(content(c.dataset.cpk)).then(() => toast('คัดลอกข้อความแล้ว — ไปวางแล้วกลับมาติ๊ก ✓')); return; }
@@ -1250,7 +1252,7 @@ function activityModal(kind, a, pre) {
       <label class="ci"><input type="checkbox" id="af_q" ${chk.m486 === 'Queue' ? 'checked' : ''}> <span>⏳ ยังมีเรื่องต้องตามต่อ (Back to queue to go live) <span class="small muted">— ติ๊กเฉพาะเมื่อร้านยังใช้ระบบใหม่ไม่ได้ครบ · ถ้าไม่ติ๊ก ตอนกดบันทึก ระบบเปลี่ยน 486 Monday เป็น <b>MIG Complete</b> ให้เอง</span></span></label>
       <div id="af_fu" style="${chk.m486 === 'Queue' ? '' : 'display:none'}"><label>ต้องตามเรื่องอะไรต่อ? * <span class="small muted">(ระบบจะแจ้งเตือนเข้า Google Chat และขึ้นใน Dashboard จนกว่าจะเสร็จ)</span></label>
         <textarea id="af_fut" placeholder="เช่น รอ IT อัปเดตปุ่ม Online order, ร้านยังไม่เชื่อม Stripe, รอเครื่องปริ้นใหม่">${esc(a.followup || '')}</textarea></div>
-      <div class="afh">E · ปิดระบบร้านเก่า (Gloria Food / PartnerNet)</div>
+      <div class="afh">E · ปิดระบบร้านเก่า (Gloria Food / PartnerNet) <span class="small" style="font-weight:400">🔗 หลังบ้านเก่า:${oldLinks()}</span></div>
       ${afc('af_os1', 'os1', 'ปิดทุก service: Pickup · Delivery · Table reservation · On premise · Scheduled orders', 'd1')}${afc('af_os2', 'os2', 'PartnerNet: กด Cancel ที่ Sales Optimized Website และ Online Payments', 'd2')}
       ${afc('af_os3', 'os3', 'Notifications: ปิด toggle ทั้งหมดของอีเมลร้าน', 'd3')}${afc('af_os4', 'os4', 'Alert call: ลบเบอร์โทรออก', 'd4')}
       <div class="small muted" id="af_cnt"></div>
@@ -2517,7 +2519,7 @@ function bindFlyers() {
     $('#cx').onclick = closeModal; $('#sv').onclick = async () => { const v = $('#hm').value; closeModal(); await save(sb.from('content').update({ body: v }).eq('key', k), 'บันทึกข้อความแล้ว'); }; });
 }
 function oldSysBlock() {
-  return `<div class="ac" id="oldsys"><div class="an">E</div><div><b>ปิดระบบร้านเก่า (Gloria Food / PartnerNet)</b> <span class="small muted">ทำหลัง LIVE สำเร็จ ให้ร้านไม่ได้รับออเดอร์จากระบบเก่าซ้ำ</span>
+  return `<div class="ac" id="oldsys"><div class="an">E</div><div><b>ปิดระบบร้านเก่า (Gloria Food / PartnerNet)</b> <span class="small">🔗 หลังบ้านเก่า:${oldLinks()}</span> <span class="small muted">ทำหลัง LIVE สำเร็จ ให้ร้านไม่ได้รับออเดอร์จากระบบเก่าซ้ำ</span>
     <div class="oldgrid">${OLD_SYS.map((x, i) => `<div class="oldst"><div><div class="small muted">D${i + 1}</div><b>${esc(x.t)}</b><p class="small" style="margin:4px 0 8px">${x.d}</p>${afTools(x.k, true)}${tk(x.k, 'ทำแล้ว')}</div>
       <img src="${x.img}" alt="${esc(x.t)}" data-zoom="${x.img}" class="real"></div>`).join('')}</div></div></div>`;
 }
