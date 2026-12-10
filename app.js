@@ -672,7 +672,10 @@ function viewBlockers() {
   const a = asof();
   const rn = b => (S.rests.find(r => r.rid === b.rid) || {}).name || b.store_name || b.rid || '';
   const openN = S.blockers.filter(b => b.status !== 'Resolved').length;
-  const openL = S.blockers.filter(b => b.status !== 'Resolved');
+  const isCdb = b => b.created_by === 'system:custdb';
+  const openL = S.blockers.filter(b => b.status !== 'Resolved' && !isCdb(b));
+  const cdbC = S.blockers.filter(b => b.status !== 'Resolved' && isCdb(b) && b.tag !== 'queue');
+  const cdbQ = S.blockers.filter(b => b.status !== 'Resolved' && isCdb(b) && b.tag === 'queue');
   const doneL = S.bOpen ? [] : S.blockers.filter(b => b.status === 'Resolved').sort((x, y) => String(y.res_date || y.log_date || '').localeCompare(String(x.res_date || x.log_date || '')));
   const brow = b => { const i = C.blockerInfo(b, a); const done = b.status === 'Resolved'; const days = Math.round((C.today() - C.parseD(b.log_date)) / C.DAY);
     const can = true; /* everyone in the team can open and edit a problem */
@@ -688,14 +691,16 @@ function viewBlockers() {
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><button class="btn p" id="addb">+ บันทึกปัญหา & Followup</button><button class="btn" id="expb">Export CSV</button>
     <div style="flex:1"></div><label class="small" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="bopen" style="width:auto" ${S.bOpen ? 'checked' : ''}> แสดงเฉพาะที่ยังไม่เสร็จ (${openN})</label></div>
   <div class="note" style="margin-top:10px">💬 บันทึกแล้วแจ้งเข้า <b>Google Chat</b> ทันที และ<b>เตือนซ้ำทุก 2 วัน</b>จนกว่าจะ<b>ติ๊ก ✓ เสร็จ</b> · วันที่แก้เสร็จ = วันที่ติ๊ก · เปลี่ยนสถานะได้จากตารางนี้เลย</div>
-  ${bTable(openL, '<tr><td colspan="10" class="muted">🎉 ไม่มีปัญหาค้าง</td></tr>')}${doneL.length ? `<details class="blkdone" ${S.bDoneOpen ? 'open' : ''}><summary><b>✅ แก้เสร็จแล้ว</b> <span class="small muted">${doneL.length} รายการ · กดเพื่อดู</span></summary>${bTable(doneL, '')}</details>` : ''}</div>`;
+  ${bTable(openL, '<tr><td colspan="10" class="muted">🎉 ไม่มีปัญหาค้าง</td></tr>')}
+  ${[['cdbq', '⏳ Customer Database ยังไม่ได้ export — MIG QUEUE to LIVE', cdbQ, 'ร้านที่รอ LIVE · ต้อง export ก่อน/ระหว่างวัน LIVE'], ['cdbc', '📂 Customer Database ยังไม่ได้ export — MIG Complete', cdbC, 'ร้านที่ LIVE แล้ว (รวมร้านที่กลับไประบบเก่า)']].filter(x => x[2].length).map(([id, t, L, sub]) =>
+    `<details class="blkdone cdbgrp" data-cdbg="${id}" ${S['bOpen_' + id] ? 'open' : ''}><summary><b>${t}</b> <span class="small muted">${L.length} ร้าน · ${sub} · ระบบเช็ก Drive ทุก 15 นาที พอไฟล์ขึ้นจะปิดให้เอง</span></summary>${bTable(L, '')}</details>`).join('')}${doneL.length ? `<details class="blkdone" ${S.bDoneOpen ? 'open' : ''}><summary><b>✅ แก้เสร็จแล้ว</b> <span class="small muted">${doneL.length} รายการ · กดเพื่อดู</span></summary>${bTable(doneL, '')}</details>` : ''}</div>`;
   { const ps = [...document.querySelectorAll('[data-bimgsrc]')].map(x => x.dataset.bimgsrc); if (ps.length) blkImgUrls(ps).then(u => { document.querySelectorAll('[data-bimgsrc]').forEach(im => { if (u[im.dataset.bimgsrc]) { im.src = u[im.dataset.bimgsrc]; im.parentElement.href = u[im.dataset.bimgsrc]; } }); }); }
   if (S.blkHi) { const row = document.querySelector(`[data-blkrow="${S.blkHi}"]`); if (row) setTimeout(() => row.scrollIntoView({ block: 'center' }), 50); else if (S.blockers.length) toast('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)', true); setTimeout(() => { S.blkHi = null; }, 15000); }
   document.querySelectorAll('[data-resched]').forEach(x => x.onclick = () => { const b = S.blockers.find(y => String(y.id) === x.dataset.resched); if (!b) return;
     annModal({ d: C.iso(C.today()), blk: b.id, t: `📅 Need to reschedule LIVE call — ${rn(b)}`,
       b: `สิ่งที่ทำให้ LIVE ไม่ได้ แก้เรียบร้อยแล้ว (${b.category || ''}${b.description ? ': ' + b.description : ''})\nต้องนัดร้าน LIVE call ใหม่ · ผู้ดูแล: ${memberName(b.employee)}\nนัดแล้วลงใน Dashboard & Calendar` }); });
   $('#bopen').onchange = e => { S.bOpen = e.target.checked; render(); };
-  { const dd = document.querySelector('.blkdone'); if (dd) dd.ontoggle = () => { S.bDoneOpen = dd.open; }; }
+  document.querySelectorAll('.blkdone').forEach(dd => dd.ontoggle = () => { if (dd.dataset.cdbg) S['bOpen_' + dd.dataset.cdbg] = dd.open; else S.bDoneOpen = dd.open; });
   $('#addb').onclick = () => blockerModal(null);
   $('#expb').onclick = () => download('blocker-noshow-log.csv', toCsv([['Date', 'Restaurant ID', 'Restaurant Name', 'Employee', 'Issue Category', 'Issue Description', 'Evidence Link', 'Responsible Party', 'Follow-up Due Date', 'Follow-up Completed Date', 'Resolved Date', 'Status', 'Manager Noted']]
     .concat(S.blockers.map(b => [b.log_date, b.rid, rn(b), b.employee, b.category, b.description, b.evidence, b.party, b.fu_due, b.fu_done, b.res_date, b.status, b.review]))));
@@ -1258,7 +1263,8 @@ function activityModal(kind, a, pre) {
     if (error) return toast(error.message, true);
     closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
   if ($('#a_pl') && $('#a_r')) { const updPl = () => { const nm = $('#a_r').value; const pr = nm ? plRecFor(nm) : null;
-      $('#a_pl').innerHTML = livePlSection(nm) + (nm ? `<label style="margin-top:8px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="a_plnote" style="width:100%;min-height:54px" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc((pr && pr.notes) || '')}</textarea>` : '');
+      const cdbMiss = nm && S.custdbAt && !custDbFind(nm).length;
+      $('#a_pl').innerHTML = (cdbMiss ? `<div class="mubanner">⚠️ <b>ยังไม่มีไฟล์ Customer Database ของร้านนี้</b> ในโฟลเดอร์ Customer Database (Migration) — อย่าลืม export (ดูข้อ 14)</div>` : '') + livePlSection(nm) + (nm ? `<label style="margin-top:8px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="a_plnote" style="width:100%;min-height:54px" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc((pr && pr.notes) || '')}</textarea>` : '');
       bindPlBox($('#a_pl'), () => $('#a_r').value, $('#a_plnote'));
       document.querySelectorAll('#modal-box [data-lvgo]').forEach(b => b.classList.toggle('on', rkey(b.dataset.lvgo) === rkey(nm))); };
     { const md = $('#modal-box'); bindWording(md);
@@ -2040,13 +2046,17 @@ const fzToks = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boo
 function nameMatch(store, fileName) {
   const k = String(store || '').toLowerCase().replace(/[^a-z0-9]/g, ''), fk = String(fileName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   if (k.length >= 4 && fk.includes(k)) return true;
-  const st = fzToks(store).filter(t => !FZ_STOP.has(t) && t.length >= 3); if (!st.length) return false;
+  const st = fzToks(store).filter(t => !FZ_STOP.has(t) && t.length >= 3 && !/^\d+$/.test(t));
   const ft = fzToks(fileName);
-  return st.every(t => ft.some(f => f === t || (t.length >= 4 && f.includes(t)) || (t.length >= 5 && fzLev(t, f) <= 1)) || (t.length >= 4 && fk.includes(t)));
+  if (st.length && st.every(t => ft.some(f => f === t || (t.length >= 4 && f.includes(t)) || (t.length >= 5 && fzLev(t, f) <= 1)) || (t.length >= 4 && fk.includes(t)))) return true;
+  // reverse: the file's own name part ("Bangkok_Bay_Thai customer database") is all inside the store name ("Bangkok Bay Thai in Watsons Bay")
+  const raw = ft.slice(/^\d+$/.test(ft[0] || '') ? 1 : 0); const cut = raw.findIndex(t => /^\d+$/.test(t)); const core = (cut < 0 ? raw : raw.slice(0, cut)).filter(t => !FZ_STOP.has(t) && t.length >= 3);
+  const sk = fzToks(store);
+  return core.length >= 2 && core.every(t => sk.some(s => s === t || (t.length >= 5 && fzLev(t, s) <= 1)));
 }
 function custDbFind(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name);
-  const names = [...new Set([name || '', r ? r.name : ''].map(n => String(n).replace(/^\s*\([^)]*\)\s*/, '').trim()).filter(n => n.length >= 3))];
+  const names = [...new Set([name || '', r ? r.name : ''].map(n => String(n).replace(/\([^)]*\)?/g, ' ').replace(/\s+/g, ' ').trim()).filter(n => n.length >= 3))];
   return (S.custdb || []).filter(f => names.some(n => nameMatch(n, f.name)));
 }
 function custDbBox(name, rid) {
