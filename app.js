@@ -15,7 +15,7 @@ const L = {
   BOOK: ['Not Booked', 'Booked', 'Rescheduled', 'Attended', 'No-show', 'Cancelled by Customer'],
   MIG: ['Not Ready', 'Ready to Live', 'Live Scheduled', 'Live In Progress', 'Live Completed', 'On Hold', 'Cancelled'],
   CHK: ['', 'Yes', 'No', 'N/A'],
-  ISSUE: ['Back to queue to go live', 'Pre-Live Incomplete', 'Website Button (External)', 'No-show', 'Customer Not Responding', 'Customer Requested Reschedule', 'Missing Menu / Info from Customer', 'Marketing Delay', 'Technical / System Issue', 'Printer / Hardware Issue', 'Payment Setup Issue', 'Employee Error / Delay', 'Other'],
+  ISSUE: ['Back to queue to go live', 'Pre-Live Incomplete', 'Website Button (External)', 'No-show', 'Customer Not Responding', 'Customer Requested Reschedule', 'Missing Menu / Info from Customer', 'Marketing Delay', 'Technical / System Issue', 'Printer / Hardware Issue', 'Payment Setup Issue', 'Customer Data Export', 'Employee Error / Delay', 'Other'],
   PARTY: ['Employee', 'Shared', 'Customer', 'Marketing', 'Technical / Development', 'Third Party', 'Manager'],
   BST: ['Open', 'Follow-up Done', 'Resolved', 'Escalated'],
   REVIEW: ['Pending', 'Confirmed External', 'Rejected - Employee Responsible', 'Needs More Info'],
@@ -98,6 +98,7 @@ async function loadAll() {
   const err = [m, s, r, b, d, k, ac, pl, fb, ct, rp, cl].find(x => x.error);
   S.runs = rr.error ? [] : rr.data;
   { const x = await sb.from('menu_notices').select('msg_id,sent_at,sender,body,rid,store_name').gte('sent_at', new Date(Date.now() - 150 * C.DAY).toISOString()).order('sent_at', { ascending: false }).limit(800); S.notices = x.data || []; }
+  { const x = await sb.from('custdb_files').select('id,name,folder,url,modified,k').limit(3000); S.custdb = x.data || []; const st = await sb.rpc('custdb_status'); S.custdbAt = st.data || null; }
   { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 40 * C.DAY))); S.dayoff = x.data || []; }
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
@@ -1046,7 +1047,7 @@ const PRELIVE = [
   { n: 5, t: 'Order Confirmation Mode / Wait Times & Auto Statuses', opts: ['GF Auto confirm', 'GF Manual Confirm'], one: true },
   { n: 6, t: 'All Services Verification', opts: ['Pickup', 'Delivery', 'Uber', 'Table Reservation', 'Dine-in'] },
   { n: 18, t: 'Promotions / Promo codes (ตรงกับ OLD · ไม่มีก็ติ๊ก)' },
-  { n: 7, t: 'Send Dine-in Order to CRM / Customer Data Export', opts: ['Dine-in → CRM: YES', 'Dine-in → CRM: NO', 'Customer export: YES', 'Customer export: NO'] },
+  { n: 7, custDb: true, t: 'Send Dine-in Order to CRM / Customer Data Export', opts: ['Dine-in → CRM: YES', 'Dine-in → CRM: NO', 'Customer export: YES', 'Customer export: NO'] },
   { n: 8, t: 'Payment Method Verification', opts: ['Pay at the Counter', 'Stripe'], optional: true },
   { n: 19, t: 'System Defaults (General · Tipping · Age Verification · Ordering · Checkout)' },
   { n: 9, t: 'Test Orders (3 real orders + print)', opts: ['🛍️ Pickup order', '🛵 Delivery order', '🚗 Uber order'] },
@@ -1930,7 +1931,8 @@ function livePlSection(name) {
     <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>${recWhy(ck.auto && ck.auto['i' + x.n])}
       ${x.link && content(x.link) ? `<div style="margin:2px 0 0 24px"><a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a></div>` : ''}
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
-      ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}</div>`).join('')}</div></details>`;
+      ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}
+      ${x.custDb && name ? `<div style="margin:4px 0 0 24px" data-cdwrap="${esc(name)}">${custDbBox(name)}</div>` : ''}</div>`).join('')}</div></details>`;
 }
 /* LIVE Process Flow: list of stores with Pre-Live progress (was "Saved Pre-Live Audits") */
 function plListRows(attr, selName) {
@@ -1966,8 +1968,20 @@ async function plRecEnsure(name) {
   if (!findRest(name)) { toast('เลือกร้านจากรายการก่อน', true); return null; }
   if (!await ensurePl(name)) return null; return plRecFor(name);
 }
+function bindCustDb(box) {
+  box.querySelectorAll('[data-cdfu]').forEach(b => b.onclick = async () => {
+    const name = b.dataset.cdfu; const r = findRest(name); if (!r) return toast('ไม่พบร้านนี้ใน Tracker', true);
+    b.disabled = true; const d = new Date(); d.setDate(d.getDate() + 2);
+    const rec = { log_date: C.iso(C.today()), rid: r.rid, employee: S.me.code, category: 'Customer Data Export', party: 'Employee',
+      description: 'ยังไม่มีไฟล์ Customer Database export ของร้านใน Drive (Customer Database (Migration)) — export แล้วอัปโหลด ระบบจะปิดให้เองเมื่อไฟล์ขึ้น', fu_due: C.iso(d), status: 'Open', review: 'Pending' };
+    const { data, error } = await sb.from('blockers').insert(rec).select().single();
+    if (error) { b.disabled = false; return toast('บันทึกไม่ได้: ' + error.message, true); }
+    S.blockers.unshift(data); const w = b.closest('[data-cdwrap]'); if (w) { w.innerHTML = custDbBox(name); bindCustDb(w); }
+    toast('📌 ย้ายไปไว้ที่ ปัญหา & Followup แล้ว — ตามภายใน ' + fd(rec.fu_due));
+  });
+}
 function bindPlBox(box, getName, nt) {
-  if (!box) return;
+  if (!box) return; bindCustDb(box);
   box.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
   box.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { } });
   if (nt) nt.onchange = async () => { const p = await plRecEnsure(getName()); if (!p) return; const v = nt.value.trim() || null;
@@ -2017,6 +2031,24 @@ function menuUpdateBanner() {
     ${L.map(x => `<div class="mur"><b>${esc(x.name)}</b> <span class="small">· scan ล่าสุด ${fmtDT(x.run.created_at)}</span>${x.after.slice(0, 3).map(n => `<div class="small">📣 ${fmtDT(n.sent_at)}${n.sender ? ' · ' + esc(n.sender) : ''}: ${esc(String(n.body || '').replace(/\s+/g, ' ').slice(0, 160))}</div>`).join('')}</div>`).join('')}</div>`;
 }
 function storeNotices(name, rid) { const k = rkey(name || ''); return (S.notices || []).filter(n => (rid && n.rid === rid) || (k && n.store_name && rkey(n.store_name) === k)); }
+/* Customer Database export: is the store's file in Drive "Customer Database (Migration)"? (list synced by Aom's Apps Script) */
+function custDbFind(name, rid) {
+  const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name);
+  const keys = [...new Set([rkey(name || ''), r ? rkey(r.name) : ''])].filter(k => k.length >= 5);
+  return (S.custdb || []).filter(f => keys.some(k => (f.k || '').includes(k)));
+}
+function custDbBox(name, rid) {
+  const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name); rid = r ? r.rid : rid;
+  const url = content('custdb_url');
+  const open = `${url ? `<a class="btn s" href="${esc(url)}" target="_blank" rel="noopener">📂 เปิดโฟลเดอร์ Customer Database</a>` : ''}`;
+  if (!S.custdbAt) return `<div class="cdbox"><span class="small muted">⏳ ยังไม่ได้เชื่อม Drive — ตั้งค่า Apps Script ก่อน ระบบถึงจะเช็กไฟล์ให้ได้</span> ${open}</div>`;
+  const L = custDbFind(name, rid); const at = `<span class="small muted"> · เช็ก Drive ล่าสุด ${fmtDT(S.custdbAt)}</span>`;
+  if (L.length) return `<div class="cdbox ok"><span class="small" style="color:#166534">✅ มีไฟล์ Customer Database ใน Drive แล้ว:</span> ${L.slice(0, 3).map(f => `<a class="small" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${esc(f.name)}</a>${f.folder && f.folder !== 'Customer Database (Migration)' ? ` <span class="small muted">(ในโฟลเดอร์ ${esc(f.folder)})</span>` : ''}`).join(' · ')}${at}</div>`;
+  const fu = rid && S.blockers.find(b => b.rid === rid && b.category === 'Customer Data Export' && b.status !== 'Resolved');
+  return `<div class="cdbox bad"><b class="small">⚠️ ยังไม่มีไฟล์ Customer Database ของร้านนี้ในโฟลเดอร์ Customer Database (Migration) — ต้อง export แล้วอัปโหลด</b>${at}
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">${open}${fu ? `<span class="badge warn">📌 อยู่ใน ปัญหา & Followup แล้ว${fu.fu_due ? ' · ตามภายใน ' + fd(fu.fu_due) : ''}</span>` : `<button type="button" class="btn s" data-cdfu="${esc(name)}">⏰ Follow up later</button>`}</div>
+    <div class="small muted" style="margin-top:4px">ชื่อไฟล์ต้องมีชื่อร้าน "${esc(r ? r.name : name)}" อยู่ด้วย ระบบถึงจะหาเจอ · พอไฟล์ขึ้นใน Drive ระบบปิด follow-up ให้เอง</div></div>`;
+}
 function noticeBox(name, rid, scanAt) {
   const L = storeNotices(name, rid); if (!L.length) return S.notices && S.notices.length ? `<div class="small" style="color:#166534">✅ ไม่พบข้อความเรื่องร้านนี้ในกลุ่ม Menu Updates - Notice (150 วันล่าสุด)</div>` : '';
   const after = scanAt ? L.filter(n => n.sent_at > scanAt) : [];
