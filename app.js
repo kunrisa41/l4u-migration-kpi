@@ -1171,7 +1171,7 @@ const RESPOND = () => content('respond_url') || 'https://app.respond.io/';
 const OLDIMG = { d1: 'img/old_services.jpg', d2: 'img/old_partner.jpg', d3: 'img/old_notif.jpg', d4: 'img/old_alert.jpg' };
 function afTools(k, inFlow) {
   const fl = toolA(content('flyers_folder_url'), '📁 Keeping Flyers'), qr = toolA(content('qr_folder_url'), '📁 Keeping QR Code');
-  const old = d => toolA(content(d === 'd2' ? 'partnernet_url' : 'gf_admin_url'), d === 'd2' ? '🔗 เปิด PartnerNet' : '🔗 เปิดหลังบ้านเก่า (Gloria Food)') + (inFlow ? '' : toolA(OLDIMG[d], '📷 ดูรูปวิธีทำ'));
+  const old = d => toolA(content('pnet_au_url'), '🇦🇺 หลังบ้านเก่า AU') + toolA(content('pnet_uk_url'), '🇬🇧 หลังบ้านเก่า UK') + toolA(content('pnet_us_url'), '🇺🇸 หลังบ้านเก่า USA') + (inFlow ? '' : toolA(OLDIMG[d], '📷 ดูรูปวิธีทำ'));
   const m = {
     a1: toolA(RESPOND(), '💬 เปิด respond.io') + toolC('howto_msg', '📋 Copy ข้อความ How-to') + toolA(content('howto_url'), '▶️ วิดีโอ How-to'),
     a2: inFlow ? '' : toolA('https://mail.google.com/mail/u/0/#inbox?compose=new', '✉️ เปิด Gmail (Compose)') + toolA('img/gmail_layout.jpg', '📷 วิธีเลือก Layout') + toolA('img/gmail_edit.jpg', '📷 แก้ Username / Password'),
