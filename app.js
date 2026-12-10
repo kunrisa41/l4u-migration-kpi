@@ -1163,7 +1163,33 @@ async function syncBlocker(a, rid) {
 const AF_KEYS = ['howto', 'mail', 'fl1', 'fl5', 'fl2', 'fl3', 'fl4', 'os1', 'os2', 'os3', 'os4'];
 let AFCHK = {};
 const afc = (id, key, label, fk) => { const F = AFCHK.flow || {}; const on = AFCHK[key] !== undefined ? !!AFCHK[key] : !!F[fk];
-  return `<div class="ls"><label class="ci" style="flex:1"><input type="checkbox" id="${id}" data-af="${key}" ${on ? 'checked' : ''}> <span>${label}</span></label></div>`; };
+  return `<div class="ls afl"><label class="ci" style="flex:1"><input type="checkbox" id="${id}" data-af="${key}" ${on ? 'checked' : ''}> <span>${label}</span></label>${afTools(fk)}</div>`; };
+/* tools next to each after-call item: open the right page / copy the right text, then come back and tick */
+const toolA = (u, t) => u ? `<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
+const toolC = (k, t) => content(k) ? `<button class="btn s" type="button" data-cpk="${k}">${t}</button>` : '';
+const RESPOND = () => content('respond_url') || 'https://app.respond.io/';
+const OLDIMG = { d1: 'img/old_services.jpg', d2: 'img/old_partner.jpg', d3: 'img/old_notif.jpg', d4: 'img/old_alert.jpg' };
+function afTools(k, inFlow) {
+  const fl = toolA(content('flyers_folder_url'), '📁 Keeping Flyers'), qr = toolA(content('qr_folder_url'), '📁 Keeping QR Code');
+  const old = d => toolA(content(d === 'd2' ? 'partnernet_url' : 'gf_admin_url'), d === 'd2' ? '🔗 เปิด PartnerNet' : '🔗 เปิดหลังบ้านเก่า (Gloria Food)') + (inFlow ? '' : toolA(OLDIMG[d], '📷 ดูรูปวิธีทำ'));
+  const m = {
+    a1: toolA(RESPOND(), '💬 เปิด respond.io') + toolC('howto_msg', '📋 Copy ข้อความ How-to') + toolA(content('howto_url'), '▶️ วิดีโอ How-to'),
+    a2: inFlow ? '' : toolA('https://mail.google.com/mail/u/0/#inbox?compose=new', '✉️ เปิด Gmail (Compose)') + toolA('img/gmail_layout.jpg', '📷 วิธีเลือก Layout') + toolA('img/gmail_edit.jpg', '📷 แก้ Username / Password'),
+    e1: inFlow ? '' : toolA(content('flyer_url'), '🎨 Create Flyers') + fl,
+    e5: inFlow ? '' : toolA(content('flyer_url'), '🎨 Create Flyers (Dine-in QR)') + qr,
+    e2: inFlow ? '' : toolA(RESPOND(), '💬 เปิด respond.io') + toolC('flyer_chat', '📋 Copy ข้อความแชต'),
+    e3: inFlow ? '' : `<input data-fd placeholder="โดเมน เช่น www.shop.com.au" value="${esc(S.flyDom || '')}" style="flex:1;min-width:170px;max-width:260px"><input data-fp placeholder="% ส่วนลด" value="${esc(S.flyPct || '')}" style="width:90px"><button class="btn s" type="button" data-flypost>📋 Copy ข้อความโพสต์</button>`,
+    e4: toolA(content('customer_file_url'), '📁 Customer File') + (inFlow ? '' : fl + qr),
+    d1: old('d1'), d2: old('d2'), d3: old('d3'), d4: old('d4') };
+  const h = m[k] || ''; return h ? `<div class="aftools">${h}</div>` : '';
+}
+document.addEventListener('click', e => {
+  const c = e.target.closest && e.target.closest('[data-cpk]');
+  if (c) { navigator.clipboard.writeText(content(c.dataset.cpk)).then(() => toast('คัดลอกข้อความแล้ว — ไปวางแล้วกลับมาติ๊ก ✓')); return; }
+  const f = e.target.closest && e.target.closest('[data-flypost]');
+  if (f) { const w = f.closest('.aftools'); S.flyDom = (w.querySelector('[data-fd]').value || '').trim(); S.flyPct = (w.querySelector('[data-fp]').value || '').trim().replace('%', '');
+    navigator.clipboard.writeText(flyerPost()).then(() => toast('คัดลอกข้อความโพสต์แล้ว')); }
+});
 function activityModal(kind, a, pre) {
   const isNew = !a;
   a = a || Object.assign({ kind, member_code: S.me.code, act_date: C.iso(C.today()), status: kind === 'live' ? 'LIVE Completed' : 'Scheduled', checklist: {} }, pre || {});
@@ -1201,7 +1227,7 @@ function activityModal(kind, a, pre) {
     <div class="cl">
       <div class="afh">A · ส่ง How-to ให้ร้าน</div>
       ${afc('af_howto', 'howto', 'ส่ง How-to จาก respond.io แล้ว', 'a1')}${afc('af_mail', 'mail', 'ส่งอีเมล Grand Opening (Gmail Layout) แก้ Username / Password เป็นของร้านแล้ว', 'a2')}
-      <div class="afh">B · Create & Send Flyers ${content('flyer_url') ? `<a class="small" href="${esc(content('flyer_url'))}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}${content('flyers_folder_url') ? ` · <a class="small" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 โฟลเดอร์เก็บ Flyers</a>` : ''}${content('qr_folder_url') ? ` · <a class="small" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 โฟลเดอร์ Dine-in QR</a>` : ''}</div>
+      <div class="afh">B · Create & Send Flyers ${content('flyer_url') ? `<a class="small" href="${esc(content('flyer_url'))}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}${content('flyers_folder_url') ? ` · <a class="small" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 Keeping Flyers</a>` : ''}${content('qr_folder_url') ? ` · <a class="small" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 Keeping QR Code</a>` : ''}</div>
       ${afc('af_fl1', 'fl1', 'สร้างใบปลิวแล้ว', 'e1')}${afc('af_fl5', 'fl5', 'สร้าง Dine-in QR Code แล้ว', 'e5')}${afc('af_fl2', 'fl2', 'ส่งใบปลิว + ข้อความให้ร้านทาง respond.io แล้ว', 'e2')}${afc('af_fl3', 'fl3', 'เตรียมข้อความโพสต์ (โดเมน + % ส่วนลด) แล้ว', 'e3')}${afc('af_fl4', 'fl4', 'เก็บใบปลิว + QR Code ใน Customer File ของร้านแล้ว', 'e4')}
       <div class="afh">C · เว็บไซต์ร้าน</div>
       <div class="ls"><span>เว็บไซต์ร้านเป็นแบบไหน? *</span><span class="seg"><label><input type="radio" name="af_site" value="CW" ${chk.site === 'CW' ? 'checked' : ''}><b>🌐 CW</b></label><label><input type="radio" name="af_site" value="IT" ${chk.site === 'IT' ? 'checked' : ''}><b>🛠️ Template โดย IT</b></label><label><input type="radio" name="af_site" value="BTN" ${chk.site === 'BTN' ? 'checked' : ''}><b>🔘 Add button to other provider web</b></label><label><input type="radio" name="af_site" value="AREC" ${chk.site === 'AREC' ? 'checked' : ''}><b>📨 Send A record to shop's to update web</b></label></span></div>
@@ -2463,7 +2489,7 @@ function flyerBlock() {
   return `<div class="ac" id="flyers"><div class="an">B</div><div><b>Create & Send Flyers</b> <span class="small muted">ทำใบปลิวใหม่ให้ตรงกับระบบสั่งอาหารใหม่ แล้วส่งให้ร้าน</span>
     <div class="flygrid">
       <div class="flyc"><div class="spt">1️⃣ สร้างใบปลิว + Dine-in QR Code</div><p class="small" style="margin:4px 0 8px">เปิดเครื่องมือสร้าง Flyers ใส่ข้อมูลร้าน / โดเมน / ส่วนลด แล้วดาวน์โหลดรูปใบปลิว</p>
-        ${u ? `<a class="btn p s" href="${esc(u)}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}${content('flyers_folder_url') ? ` <a class="btn s" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 โฟลเดอร์เก็บ Flyers</a>` : ''}${content('qr_folder_url') ? ` <a class="btn s" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 โฟลเดอร์ Dine-in QR</a>` : ''}${tk('e1', 'สร้างใบปลิวของร้านนี้แล้ว')}${tk('e5', 'สร้าง Dine-in QR Code ของร้านแล้ว')}</div>
+        ${u ? `<a class="btn p s" href="${esc(u)}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}${content('flyers_folder_url') ? ` <a class="btn s" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 Keeping Flyers</a>` : ''}${content('qr_folder_url') ? ` <a class="btn s" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 Keeping QR Code</a>` : ''}${tk('e1', 'สร้างใบปลิวของร้านนี้แล้ว')}${tk('e5', 'สร้าง Dine-in QR Code ของร้านแล้ว')}</div>
       <div class="flyc"><div class="spt">2️⃣ ส่งให้ร้านทาง respond.io chat</div><p class="small" style="margin:4px 0 8px">แนบรูปใบปลิว + ส่งข้อความนี้ (ไทย + อังกฤษ)</p>
         <div class="row"><button class="btn p s" data-cpt="flyer_chat">📋 Copy ข้อความแชต</button>${isMgr() ? '<button class="btn s" data-edt="flyer_chat">แก้ไขข้อความ</button>' : ''}</div>
         <details class="small"><summary>ดูข้อความ</summary><pre class="msg">${esc(content('flyer_chat'))}</pre></details>${tk('e2', 'ส่งใบปลิว + ข้อความให้ร้านทาง respond.io แล้ว')}<div class="webex inbox"><div class="small muted">ตัวอย่างข้อความ + ใบปลิวใน respond.io</div><img src="img/ex_respond_chat.jpg" alt="ตัวอย่างข้อความ + ใบปลิวใน respond.io" data-zoom="img/ex_respond_chat.jpg" class="real"></div></div>
@@ -2472,7 +2498,7 @@ function flyerBlock() {
         <div class="row"><button class="btn p s" id="fly_cp">📋 Copy ข้อความโพสต์</button>${isMgr() ? '<button class="btn s" data-edt="flyer_post">แก้ไขข้อความ</button>' : ''}</div>
         <pre class="msg" id="fly_prev">${esc(flyerPost())}</pre>${tk('e3', 'เตรียมข้อความโพสต์ (ใส่โดเมน + % ส่วนลด) แล้ว')}</div>
       <div class="flyc"><div class="spt">4️⃣ เก็บใน Customer File ของร้าน</div><p class="small" style="margin:4px 0 8px">อัปโหลดรูปใบปลิว + Dine-in QR Code (และข้อความโพสต์) เข้า <b>Customer File</b> ของร้านนี้ ให้ทีมหาเจอทีหลัง</p>
-        ${content('customer_file_url') ? `<a class="btn s" href="${esc(content('customer_file_url'))}" target="_blank" rel="noopener">📁 เปิด Customer File</a>` : ''}${isMgr() ? ' <button class="btn s" id="cf_set">⚙️ ตั้งลิงก์ Customer File</button>' : ''}${tk('e4', 'เก็บใบปลิว + Dine-in QR Code ใน Customer File ของร้านแล้ว')}<div class="webex inbox"><div class="small muted">ตัวอย่าง: Customer Files › ชื่อร้าน › Dine-in by MIG</div><img src="img/ex_customer_file.jpg" alt="ตัวอย่าง: Customer Files › ชื่อร้าน › Dine-in by MIG" data-zoom="img/ex_customer_file.jpg" class="real"></div></div>
+        ${content('customer_file_url') ? `<a class="btn s" href="${esc(content('customer_file_url'))}" target="_blank" rel="noopener">📁 เปิด Customer File</a>` : ''}${content('flyers_folder_url') ? ` <a class="btn s" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 Keeping Flyers</a>` : ''}${content('qr_folder_url') ? ` <a class="btn s" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 Keeping QR Code</a>` : ''}${isMgr() ? ' <button class="btn s" id="cf_set">⚙️ ตั้งลิงก์ Customer File</button>' : ''}${tk('e4', 'เก็บใบปลิว + Dine-in QR Code ใน Customer File ของร้านแล้ว')}<div class="webex inbox"><div class="small muted">ตัวอย่าง: Customer Files › ชื่อร้าน › Dine-in by MIG</div><img src="img/ex_customer_file.jpg" alt="ตัวอย่าง: Customer Files › ชื่อร้าน › Dine-in by MIG" data-zoom="img/ex_customer_file.jpg" class="real"></div></div>
     </div><div class="exrow"><div class="exi"><div class="small muted">ตัวอย่างใบปลิว (ข้อ 1)</div><img src="img/ex_flyer.jpg" alt="ตัวอย่างใบปลิว" data-zoom="img/ex_flyer.jpg" class="real"></div>
       <div class="exi"><div class="small muted">ตัวอย่าง Dine-in QR Code ติดโต๊ะ (ข้อ 1)</div><img src="img/ex_dinein_qr.jpg" alt="ตัวอย่าง Dine-in QR Code" data-zoom="img/ex_dinein_qr.jpg" class="real"></div></div></div></div>`;
 }
@@ -2489,7 +2515,7 @@ function bindFlyers() {
 }
 function oldSysBlock() {
   return `<div class="ac" id="oldsys"><div class="an">E</div><div><b>ปิดระบบร้านเก่า (Gloria Food / PartnerNet)</b> <span class="small muted">ทำหลัง LIVE สำเร็จ ให้ร้านไม่ได้รับออเดอร์จากระบบเก่าซ้ำ</span>
-    <div class="oldgrid">${OLD_SYS.map((x, i) => `<div class="oldst"><div><div class="small muted">D${i + 1}</div><b>${esc(x.t)}</b><p class="small" style="margin:4px 0 8px">${x.d}</p>${tk(x.k, 'ทำแล้ว')}</div>
+    <div class="oldgrid">${OLD_SYS.map((x, i) => `<div class="oldst"><div><div class="small muted">D${i + 1}</div><b>${esc(x.t)}</b><p class="small" style="margin:4px 0 8px">${x.d}</p>${afTools(x.k, true)}${tk(x.k, 'ทำแล้ว')}</div>
       <img src="${x.img}" alt="${esc(x.t)}" data-zoom="${x.img}" class="real"></div>`).join('')}</div></div></div>`;
 }
 let tkTimer;
@@ -2529,8 +2555,8 @@ async function viewFlow() {
       <div class="fpics">${pair.map((s, x) => { const { list } = pic(s); return `<div class="fpic"><div class="fpicn">${st + x + 1}</div>${list.length ? list.map((y, j) => `<img src="${esc(y)}" alt="${esc(s.t)}" class="real ${j ? 'extra' : ''}" data-zoom="${esc(y)}">`).join('') : MOCK[s.k]}</div>`; }).join('')}</div></div>`; }).join('')}</div>
   <div class="card" id="after"><h2>📨 หลังวางสาย (MIG ต้องทำทุกร้าน)</h2>
     <div class="after">
-      <div class="ac"><div class="an">A</div><div><b>ส่ง How-to ให้ร้าน</b><div class="tks">${tk('a1', 'ส่ง How-to จาก <b>response.io</b> ที่เกี่ยวข้องกับร้านแล้ว')}</div>
-        <div class="gmailbox"><div><div class="spt">✉️ ส่งอีเมล "New System Grand Opening" ผ่าน Gmail Layout</div><ol>
+      <div class="ac"><div class="an">A</div><div><b>ส่ง How-to ให้ร้าน</b><div class="tks">${tk('a1', 'ส่ง How-to จาก <b>response.io</b> ที่เกี่ยวข้องกับร้านแล้ว')}${afTools('a1', true)}</div>
+        <div class="gmailbox"><div><div class="spt">✉️ ส่งอีเมล "New System Grand Opening" ผ่าน Gmail Layout <a class="btn s" href="https://mail.google.com/mail/u/0/#inbox?compose=new" target="_blank" rel="noopener">✉️ เปิด Gmail (Compose)</a></div><ol>
           <li>เปิด Gmail กด <b>Compose</b> ใส่อีเมลร้านที่ <b>Recipients</b> และใส่ <b>Subject</b></li>
           <li>กดปุ่ม <b>Layouts</b> (ไอคอนกรอบสี่เหลี่ยม แถบล่างข้างปุ่มปฏิทิน) → แท็บ <b>My layouts</b> → เลือก <b>New System Grand Opening</b> → กด <b>Edit layout</b></li>
           <li>แก้ข้อมูลล็อกอินหลังบ้านให้เป็นของร้านนี้: <b>Username</b> = อีเมลร้าน · <b>Password</b> = รหัสของร้าน (ช่องที่ไฮไลต์เหลืองในรูป)</li>
