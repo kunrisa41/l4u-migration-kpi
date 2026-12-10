@@ -1416,13 +1416,17 @@ function viewHome() {
   for (let dn = 1; dn <= days; dn++) {
     const ds = C.iso(new Date(cy, cm - 1, dn)); const off = isOff(ds); const hol = (S.settings.holidays || []).find(h => h.date === ds);
     const dAp = appts.filter(a => apptDay(a) === ds).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
-    const dLv = lives.filter(a => a.act_date === ds).length;
+    const dLvA = lives.filter(a => a.act_date === ds), dLv = dLvA.length;
+    // LIVE records of the day that are not already shown as a green appointment that day
+    const dLvX = dLvA.filter(l => !dAp.some(a => a.status === 'LIVE Completed' && sameStore(a, l)));
     const show = S.calF === 'noshow' ? dAp.some(a => a.status === 'No-show') : S.calF === 'problem' ? dAp.some(a => a.status === 'Problem') : S.calF === 'open' ? dAp.some(a => a.status === 'Scheduled' || a.status === 'Rescheduled') : true;
     cells += `<div class="cd ${off ? 'off' : ''} ${ds === td ? 'today' : ''} ${ds === day ? 'sel' : ''} ${show ? '' : 'dim'}" data-day="${ds}"><div class="dn">${dn}${off ? ` <span class="small muted">☕ ${esc(hol ? (hol.name || 'วันหยุด') : '')}</span>` : ''}</div>
       ${(S.dayoff || []).filter(o => o.d === ds).map(o => `<div class="small dayoff">🏖 ${esc(memberName(o.member_code).split(/[\s(]/)[0])} off</div>`).join('')}
       ${dLv ? `<div class="cl2"><b>🔴 LIVE ${dLv}${!off && tgt.live ? '/' + tgt.live : ''}</b></div>` : (!off && tgt.live ? `<div class="cl2 muted">🔴 0/${tgt.live}</div>` : '')}
       ${dAp.slice(0, 4).map(a => `<button class="ev ev-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}" title="${esc(a.store_name)}">${(ST[a.status] || ST.Scheduled).icon} ${hhmm(a.appt_at)} ${laTag(a)}${esc(a.store_name)}</button>`).join('')}
       ${dAp.length > 4 ? `<div class="small muted cdmore">+${dAp.length - 4} นัด</div>` : ''}
+      ${dLvX.slice(0, 4).map(l => `<button class="ev ev-good" data-act="${l.id}" title="LIVE แล้ว · ${esc(l.store_name)}">✅ LIVE <span class="latag">${esc(memberName(l.member_code).split(/[\s(]/)[0])}</span> ${esc(l.store_name)}</button>`).join('')}
+      ${dLvX.length > 4 ? `<div class="small muted cdmore">+${dLvX.length - 4} LIVE</div>` : ''}
       <div class="cdm">${dAp.length ? `<span class="cdmn">${dAp.length}<small>นัด</small></span>` : ''}${dLv ? `<span class="cdml">🔴${dLv}</span>` : ''}${dAp.some(a => a.status === 'No-show' || a.status === 'Problem') ? '<span class="cdmx">!</span>' : ''}</div></div>`;
   }
   const dayAp = appts.filter(a => apptDay(a) === day).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
