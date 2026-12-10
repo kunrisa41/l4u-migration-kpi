@@ -842,7 +842,7 @@ export const AMIGO_GUIDES = [
 ]
 },
 {
-"id": "first-delivery",
+"id": "first-delivery-howto",
 "title": "Delivery Orders with FIRST (3rd-party Delivery)",
 "sub": "สำหรับส่งร้าน · ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST: รับออเดอร์ · เวลาเตรียม · คนขับ · สถานะ · ถ้า FIRST ยกเลิก",
 "video": "amigo/first-delivery/video.mp4",
@@ -1020,7 +1020,8 @@ export const AMIGO_GUIDES = [
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
   { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
-    added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' } }
+    added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' },
+    video: 'amigo/first-delivery/video.mp4', videoTitle: 'วิดีโอสอนร้าน: ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST (3 นาที · อังกฤษ)', guide: 'first-delivery-howto' }
 ];
 export const AMIGO_SOON = ['Setup Table Reservation', 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone'];
 
@@ -1049,6 +1050,8 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
       return `<div class="card amguide" id="amg-${d.id}"><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
         <div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a></div>
+        ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
+          <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video></div>` : ''}
         <div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div></div>`; };
     const libCard = () => { if (!getLib) return '';
       const D = st.libData; const q = (st.libQ || '').toLowerCase().trim(); const lv = st.libLv || '';
@@ -1076,6 +1079,7 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
     el.querySelectorAll('details[data-vlmod]').forEach(d => d.addEventListener('toggle', () => { if (d.open) st.libOpenMod = d.dataset.vlmod; }));
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
+    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amg-' + a.dataset.amtoGuide); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amjump]').forEach(b => b.onclick = () => { const id = b.dataset.amjump, at = +b.dataset.at; st[id] = 'video'; draw();
       const v = document.getElementById('amv-' + id); if (!v) return; v.scrollIntoView({ behavior: 'smooth', block: 'center' });

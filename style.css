@@ -816,3 +816,4 @@ button.emo:hover{background:#FEF3C7;border-color:#F59E0B;transform:translateY(-1
 .ls.afl:has(input[data-af]:checked) .aftools{opacity:.45}
 
 table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px solid #EEF2F7}
+.amdocvid{margin:10px 0 14px}.amdocvid .amvid{margin-top:0;max-height:70vh}
