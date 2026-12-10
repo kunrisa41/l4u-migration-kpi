@@ -2294,7 +2294,7 @@ function viewPrelive() {
     return `<div class="autobox">${head}${list ? `<details><summary class="small">ดูรายละเอียด</summary><ul class="small">${list}</ul></details>` : ''}</div>`; };
   const runPanel = run ? (() => { const bad = (run.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c));
     const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
-    return `<div class="runpanel"><div class="row" style="align-items:center"><b style="flex:1">🤖 ผลจาก LFY Recorder ${esc(run.version || '')}</b><span class="small muted">${fmtDT(run.created_at)} · ${esc(run.mode || '')}${run.operator ? ' · ' + esc(run.operator) : ''}</span></div>
+    return `<div class="runpanel"><div class="row" style="align-items:center"><b style="flex:1">🤖 ผลจาก LFY Recorder ${esc(run.version || '')}</b><span class="small muted">${fmtDT(run.created_at)} · ${esc(run.mode || '')}${run.operator ? ' · ' + esc(opName(run.operator)) : ''}</span></div>
       <div class="grid g3" style="margin-top:8px">${[['เมนู (OLD vs NEW)', run.menu_percent, run.items_need_fixing !== null && run.items_need_fixing !== undefined ? `ต้องแก้ ${run.items_need_fixing} รายการ` : (run.menu_status || '')],
         ['หลังบ้าน (Backend)', run.backend_percent, `${bad.length} จุดต้องดู`], ['รวม (Overall)', run.overall_percent, '']].map(x => `<div class="kpi"><div class="l">${x[0]}</div><div class="v">${x[1] === null || x[1] === undefined ? '–' : x[1] + '%'}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>
       ${bad.length ? `<details open style="margin-top:8px"><summary><b>รายการที่ Recorder พบว่าไม่ตรง / ต้องแก้ (${bad.length})</b> — OLD มีอะไร / NEW เป็นอะไร</summary>
@@ -3137,7 +3137,7 @@ function viewAudit() {
     <div class="tw" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ตรวจโดย</th><th>ไฟล์</th><th></th></tr></thead><tbody>
     ${list.map(r => { const run = runOf(r); return `<tr><td class="small" style="white-space:nowrap">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td>
       <td class="num">${run ? pc(run.menu_percent) : '–'}</td><td class="num">${run ? pc(run.backend_percent) : '–'}</td><td class="num">${run ? pc(run.overall_percent) : esc(r.score || '–')}</td>
-      <td class="small">${r.run_key ? '🤖 ' : ''}${esc(memberName(r.uploaded_by))}</td><td class="small">${esc(r.file_name)}</td>
+      <td class="small">${r.run_key ? '🤖 ' : ''}${r.run_key ? esc(opName(r.uploaded_by)) : esc(memberName(r.uploaded_by))}</td><td class="small">${esc(r.file_name)}</td>
       <td style="white-space:nowrap"><button class="btn s p" data-dl="${r.id}">📄 เปิด</button> ${isMgr() ? `<button class="btn s r" data-rd="${r.id}">ลบ</button>` : ''}</td></tr>`; }).join('')
       || '<tr><td colspan="8" class="muted">ยังไม่มี PDF — ติดตั้ง LFY Recorder V18.29 แล้วตรวจร้าน ไฟล์จะขึ้นที่นี่เอง</td></tr>'}</tbody></table></div></div>`;
   bindRecorder();
