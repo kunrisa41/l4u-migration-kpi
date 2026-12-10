@@ -665,6 +665,181 @@ export const AMIGO_GUIDES = [
 "at": 34.6
 }
 ]
+},
+{
+"id": "restaurant-backend",
+"title": "How to Use Your Restaurant Admin (Backend)",
+"sub": "สำหรับส่งร้าน · พาดูหลังบ้านทั้งหมด: ยอดขาย · รายงาน · เมนู · โปรโมชัน · เวลาเปิด-ปิด · การจ่ายเงิน · แก้เว็บไซต์",
+"video": "amigo/restaurant-backend/video.mp4",
+"mins": 3,
+"sections": [
+{
+"t": "ยอดขาย & รายงาน",
+"from": 1,
+"to": 5
+},
+{
+"t": "เมนู & โปรโมชัน",
+"from": 6,
+"to": 9
+},
+{
+"t": "เวลาเปิด-ปิด & การตั้งค่า",
+"from": 10,
+"to": 12
+},
+{
+"t": "เว็บไซต์",
+"from": 13,
+"to": 16
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "หน้า Dashboard",
+"d": "ดูยอดขาย เงินที่จะได้รับ ทิป และออเดอร์ได้ในหน้าเดียว · ใช้เมนูซ้ายมือเพื่อไปหน้าต่าง ๆ",
+"en": "Your dashboard",
+"ed": "This is your restaurant dashboard. At a glance you can see your sales, payouts, tips and orders. Use the menu on the left to open each page.",
+"img": "amigo/restaurant-backend/s01.jpg",
+"at": 0.3
+},
+{
+"n": 2,
+"t": "Sales › Orders",
+"d": "ดูทุกออเดอร์: เวลา สถานะ ยอด ลูกค้า สถานะการจ่ายเงิน · กด ⋮ ที่ออเดอร์เพื่อดูรายละเอียด / Track order",
+"en": "Sales › Orders",
+"ed": "Under Sales, open Orders. Every order is listed with its time, status, total, customer and payment status. Click the three dots on an order to see the details or track it.",
+"img": "amigo/restaurant-backend/s02.jpg",
+"at": 9.4
+},
+{
+"n": 3,
+"t": "Sales › Top items",
+"d": "ดูเมนูขายดี เลือกช่วงเวลาได้ เช่น Today, Last 30 days",
+"en": "Sales › Top items",
+"ed": "Top Items shows your best-selling dishes. Choose a period, such as Today or Last 30 days.",
+"img": "amigo/restaurant-backend/s03.jpg",
+"at": 21.1
+},
+{
+"n": 4,
+"t": "Reports › Sales summary",
+"d": "สรุปยอด: จำนวนออเดอร์ Net sales ทิป และยอดรวมที่ร้านจะได้รับ · เลือกช่วงวันที่ได้",
+"en": "Reports › Sales summary",
+"ed": "Under Reports, open Sales Summary. It shows your orders, net sales, tips and the total owed to you. Pick any date range here.",
+"img": "amigo/restaurant-backend/s04.jpg",
+"at": 27.6
+},
+{
+"n": 5,
+"t": "Export CSV",
+"d": "กด Export CSV เพื่อดาวน์โหลดสรุปยอดเก็บไว้",
+"en": "Export your report",
+"ed": "Click Export CSV to download the summary for your records.",
+"img": "amigo/restaurant-backend/s05.jpg",
+"at": 37.0
+},
+{
+"n": 6,
+"t": "Menu › Manage menus",
+"d": "ดูหมวดและเมนูทั้งหมดพร้อมราคา · ใช้สวิตช์ข้างเมนูเพื่อแสดง / ซ่อน / ตั้งเป็นหมด",
+"en": "Menu › Manage menus",
+"ed": "Under Menu, open Manage menus to see all your categories and dishes, with their prices. Use the switches next to a dish to show it, hide it, or mark it as sold out.",
+"img": "amigo/restaurant-backend/s06.jpg",
+"at": 44.0
+},
+{
+"n": 7,
+"t": "แก้ไขเมนู / เพิ่มเมนู",
+"d": "กดที่เมนูเพื่อแก้ชื่อ คำอธิบาย ราคา รูป แล้วกด Save · กด Add product เพื่อเพิ่มเมนูใหม่",
+"en": "Edit a dish",
+"ed": "Click a dish to change its name, description, price or photo, then press Save. Use Add product to create a new dish.",
+"img": "amigo/restaurant-backend/s07.jpg",
+"at": 59.0
+},
+{
+"n": 8,
+"t": "Menu › Smart pricing",
+"d": "ตั้งราคาตามช่องทางสั่ง · กด Add rule เลือก Order method (เช่น Pickup) ใส่ % หรือจำนวนเงิน แล้ว Save",
+"en": "Menu › Smart pricing",
+"ed": "Smart pricing changes prices by order type. Click Add rule, choose the order method, for example pickup, then set a percentage or a fixed amount, and save.",
+"img": "amigo/restaurant-backend/s08.jpg",
+"at": 69.3
+},
+{
+"n": 9,
+"t": "Menu › Offers",
+"d": "สร้างโปรโมชัน: ลด % · ลดเป็นเงิน · ของแถม · ซื้อ 1 แถม 1 · ส่งฟรี · กด Add เลือกเมนูที่ร่วม แล้วกด Next",
+"en": "Menu › Offers",
+"ed": "In Offers you can create deals: percentage off, amount off, a free item, buy one get one, or free delivery. Click Add, choose the qualifying items, then press Next to finish the offer.",
+"img": "amigo/restaurant-backend/s09.jpg",
+"at": 86.3
+},
+{
+"n": 10,
+"t": "Opening hours & Location",
+"d": "ดูเวลาเปิด-ปิด (แยกเวลา Delivery ได้) · ปิดร้านช่วงวันหยุด: Close Availability → เลือกวัน ใส่เหตุผล → Save · ลบได้ใน Schedule exceptions",
+"en": "Opening hours",
+"ed": "Opening hours and Location shows your trading hours, and separate delivery hours if you need them. Closing for a holiday? Click Close Availability, choose the dates, add a reason and save. It appears under Schedule exceptions, and you can delete it at any time.",
+"img": "amigo/restaurant-backend/s10.jpg",
+"at": 106.8
+},
+{
+"n": 11,
+"t": "Order settings",
+"d": "Order methods, Missed orders, Payment methods, Tips, Receipt ฯลฯ",
+"en": "Order settings",
+"ed": "Order settings holds your order methods, missed orders, payment methods, tips, receipts and more.",
+"img": "amigo/restaurant-backend/s11.jpg",
+"at": 135.5
+},
+{
+"n": 12,
+"t": "Order settings › Payment methods",
+"d": "เลือกว่าแต่ละช่องทางรับจ่ายออนไลน์ เงินสด หรือทั้งสองแบบ · บันทึกทันที",
+"en": "Payment methods",
+"ed": "In Payment methods, choose whether each order type takes online payment, cash, or both. Changes are saved straight away.",
+"img": "amigo/restaurant-backend/s12.jpg",
+"at": 141.7
+},
+{
+"n": 13,
+"t": "Website › Storefront",
+"d": "กดไอคอนลูกโลก → Storefront → Open editor",
+"en": "Website › Storefront",
+"ed": "To edit your website, click the globe icon, open Storefront, and press Open editor.",
+"img": "amigo/restaurant-backend/s13.jpg",
+"at": 151.7
+},
+{
+"n": 14,
+"t": "Website editor",
+"d": "ซ้าย = หน้าเว็บ · ขวา = ส่วนต่าง ๆ ของหน้า · ✏️ แก้ไข · สวิตช์ = แสดง / ซ่อน",
+"en": "Website editor",
+"ed": "The editor lists your pages on the left and each page's sections on the right. Use the pencil to edit a section, and the switch to show or hide it.",
+"img": "amigo/restaurant-backend/s14.jpg",
+"at": 158.2
+},
+{
+"n": 15,
+"t": "Theme & Publish",
+"d": "Theme: เปลี่ยน Template สี Style ฟอนต์ ปุ่ม · เสร็จแล้วกด Publish Website changes ให้ขึ้นเว็บจริง",
+"en": "Theme & publish",
+"ed": "Under Theme you can change the template, colours, style, fonts and buttons. When you are happy, click Publish Website changes to make them live.",
+"img": "amigo/restaurant-backend/s15.jpg",
+"at": 170.2
+},
+{
+"n": 16,
+"t": "ดูทุก Section",
+"d": "เลื่อนลงดูทุกส่วน เช่น Gallery / About us · กด Admin Dashboard เพื่อกลับ",
+"en": "Your sections",
+"ed": "Scroll down to see every section, like your gallery and about us text. Click Admin Dashboard at any time to go back. That's it!",
+"img": "amigo/restaurant-backend/s16.jpg",
+"at": 179.3
+}
+]
 }
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
