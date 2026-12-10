@@ -1246,8 +1246,8 @@ function activityModal(kind, a, pre) {
         <label class="ci"><input type="checkbox" id="af_arecs" ${chk.arec_sent ? 'checked' : ''}> <span>ส่ง <b>A record (35.238.2.132)</b> ให้ร้าน / คนดูแลเว็บของร้าน อัปเดตเว็บแล้ว</span></label>
         <label class="ci"><input type="checkbox" id="af_arect" ${chk.arec_told ? 'checked' : ''}> <span>บอกร้านแล้วว่า <b>เว็บใช้ได้หลังร้านอัปเดต A record</b> (DNS อาจใช้เวลาถึง 24 ชม.)</span></label>
         <div class="row"><button class="btn s" type="button" data-cpy="Please update your website's DNS: set the A record of your domain (and www) to 35.238.2.132. After the change, the website may take up to 24 hours to show the new ordering system.">📋 คัดลอกข้อความ A record</button></div></div>
-      <div class="afh">D · 486 Monday</div>
-      <div class="ls"><span>อัปเดต 486 Monday Status * ${content('monday_486') ? `<a href="${esc(content('monday_486'))}" target="_blank" rel="noopener" class="small">🔗 เปิด 486 board</a>` : ''}</span><span class="seg"><label><input type="radio" name="af_486" value="Completed" ${chk.m486 === 'Completed' ? 'checked' : ''}><b>✅ Completed</b></label><label><input type="radio" name="af_486" value="Queue" ${chk.m486 === 'Queue' ? 'checked' : ''}><b>⏳ Back to queue to go live</b></label></span></div>
+      <div class="afh">D · 486 Monday <span class="small muted" style="font-weight:400">อัปเดตอัตโนมัติ</span></div>
+      <label class="ci"><input type="checkbox" id="af_q" ${chk.m486 === 'Queue' ? 'checked' : ''}> <span>⏳ ยังมีเรื่องต้องตามต่อ (Back to queue to go live) <span class="small muted">— ติ๊กเฉพาะเมื่อร้านยังใช้ระบบใหม่ไม่ได้ครบ · ถ้าไม่ติ๊ก ตอนกดบันทึก ระบบเปลี่ยน 486 Monday เป็น <b>MIG Complete</b> ให้เอง</span></span></label>
       <div id="af_fu" style="${chk.m486 === 'Queue' ? '' : 'display:none'}"><label>ต้องตามเรื่องอะไรต่อ? * <span class="small muted">(ระบบจะแจ้งเตือนเข้า Google Chat และขึ้นใน Dashboard จนกว่าจะเสร็จ)</span></label>
         <textarea id="af_fut" placeholder="เช่น รอ IT อัปเดตปุ่ม Online order, ร้านยังไม่เชื่อม Stripe, รอเครื่องปริ้นใหม่">${esc(a.followup || '')}</textarea></div>
       <div class="afh">E · ปิดระบบร้านเก่า (Gloria Food / PartnerNet)</div>
@@ -1276,7 +1276,7 @@ function activityModal(kind, a, pre) {
   if ($('#a_tz')) { const u = () => { const v = $('#a_at').value; $('#a_th').textContent = v ? '🇹🇭 ' + fmtTz(zonedToUtc(v, $('#a_tz').value).toISOString(), 'Asia/Bangkok') + ' น.' : '–'; }; u(); $('#a_at').oninput = u; $('#a_tz').onchange = u; }
   document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { [['af_cw', 'CW'], ['af_it', 'IT'], ['af_btn', 'BTN'], ['af_arec', 'AREC']].forEach(([id, v]) => { if ($('#' + id)) $('#' + id).style.display = x.value === v ? '' : 'none'; }); });
   document.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
-  document.querySelectorAll('[name="af_486"]').forEach(x => x.onchange = () => { $('#af_fu').style.display = x.value === 'Queue' ? '' : 'none'; });
+  if ($('#af_q')) $('#af_q').onchange = () => { $('#af_fu').style.display = $('#af_q').checked ? '' : 'none'; };
   document.querySelectorAll('[name="a_s"]').forEach(x => x.onchange = () => {
     const v = x.value; $('#iss').style.display = v === 'Problem' || v === 'No-show' ? '' : 'none';
     if (v === 'No-show' && !$('#a_ic').value) $('#a_ic').value = 'No-show';
@@ -1330,9 +1330,8 @@ function activityModal(kind, a, pre) {
       const g = id => !!($('#' + id) && $('#' + id).checked);
       AF_KEYS.forEach(k => { const el = document.querySelector(`[data-af="${k}"]`); if (el) rec.checklist[k] = el.checked; });
       Object.assign(rec.checklist, { howto: g('af_howto'), ton: g('af_ton'), told_now: g('af_now'), told_24h: g('af_24'), monday_it: g('af_mit'), btn_done: g('af_btnd'), btn_told: g('af_btnt'), arec_sent: g('af_arecs'), arec_told: g('af_arect'),
-        site: (document.querySelector('[name="af_site"]:checked') || {}).value || null, m486: (document.querySelector('[name="af_486"]:checked') || {}).value || null });
+        site: (document.querySelector('[name="af_site"]:checked') || {}).value || null, m486: $('#af_q') && $('#af_q').checked ? 'Queue' : 'Completed' });
       if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW / Template โดย IT / Add button / A record)', true);
-      if (!rec.checklist.m486) return toast('กรุณาเลือกสถานะ 486 Monday', true);
       rec.followup = rec.checklist.m486 === 'Queue' ? ($('#af_fut').value.trim() || null) : null;
       if (rec.checklist.m486 === 'Queue' && !rec.followup) return toast('กรุณาใส่ว่าต้องตามเรื่องอะไรต่อ', true);
       rec.followup_done_at = rec.checklist.m486 === 'Completed' && a.followup && !a.followup_done_at ? new Date().toISOString() : (rec.followup ? null : (a.followup_done_at || null));
