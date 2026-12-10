@@ -119,14 +119,15 @@ function sameStore(a, b) {
   const x = a.store_name || a.name || '', y = b.store_name || b.name || '';
   return !!x && !!y && (rkey(x) === rkey(y) || nameMatch(x, y) || nameMatch(y, x));
 }
-/* an open appointment whose store was already recorded LIVE (from any button) turns green ✅ */
+/* a LIVE record turns that store's open appointment ON THE SAME DAY green ✅ (older appointments keep their own status) */
 function healAppts() {
-  const lives = (S.acts || []).filter(a => a.kind === 'live' && a.status === 'LIVE Completed');
-  (S.acts || []).filter(a => a.kind === 'appointment' && (a.status === 'Scheduled' || a.status === 'Rescheduled')).forEach(ap => {
-    const day = String(ap.appt_at || ap.act_date || '').slice(0, 10);
-    const from = day ? new Date(Date.parse(day + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10) : '';
-    const lv = lives.find(l => sameStore(l, ap) && String(l.act_date || '') >= from);
-    if (!lv) return;
+  const aDay = a => a.appt_at ? C.iso(new Date(a.appt_at)) : a.act_date;
+  const appts = (S.acts || []).filter(a => a.kind === 'appointment');
+  (S.acts || []).filter(a => a.kind === 'live' && a.status === 'LIVE Completed').forEach(l => {
+    const same = appts.filter(a => aDay(a) === l.act_date && sameStore(a, l));
+    if (!same.length || same.some(a => a.status === 'LIVE Completed')) return;
+    const ap = same.filter(a => a.status === 'Scheduled' || a.status === 'Rescheduled').sort((x, y) => (y.appt_at || '').localeCompare(x.appt_at || ''))[0];
+    if (!ap) return;
     ap.status = 'LIVE Completed';
     sb.from('activities').update({ status: 'LIVE Completed' }).eq('id', ap.id).then(() => {});
   });
@@ -1328,7 +1329,7 @@ function activityModal(kind, a, pre) {
     const hit = recd.find(x => rkey(x.r.name) === rkey(a.store_name)) || recd.find(x => nameMatch(x.r.name, a.store_name) || nameMatch(a.store_name, x.r.name));
     if (!hit) return needRecorder(a.store_name);
     const done = (S.acts || []).find(l => l.kind === 'live' && l.status === 'LIVE Completed' && sameStore(l, { rid: hit.r.rid, store_name: hit.r.name }));
-    if (done && !confirm(`"${hit.r.name}" บันทึก LIVE ไปแล้วเมื่อ ${done.act_date} — ต้องการบันทึก LIVE ซ้ำอีกครั้งไหม?`)) { await sb.from('activities').update({ status: 'LIVE Completed' }).eq('id', a.id); await loadAll(); render(); return toast('นัดนี้เปลี่ยนเป็น ✅ LIVE แล้ว'); }
+    if (done && !confirm(`"${hit.r.name}" บันทึก LIVE ไปแล้วเมื่อ ${done.act_date} — ต้องการบันทึก LIVE ซ้ำอีกครั้งไหม?`)) return toast(`ร้านนี้ LIVE แล้วเมื่อ ${done.act_date} — ดูป้ายเขียวในปฏิทินวันนั้น`);
     if (rkey(hit.r.name) !== rkey(a.store_name)) toast(`ใช้ผลตรวจ Recorder ของ "${hit.r.name}" (ชื่อใกล้เคียงกัน)`);
     activityModal('live', null, { store_name: hit.r.name, rid: hit.r.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
   if ($('#del')) $('#del').onclick = async () => {
@@ -1422,7 +1423,7 @@ function viewHome() {
   let cells = ''; for (let i = 0; i < first.getDay(); i++) cells += '<div class="cd empty"></div>';
   for (let dn = 1; dn <= days; dn++) {
     const ds = C.iso(new Date(cy, cm - 1, dn)); const off = isOff(ds); const hol = (S.settings.holidays || []).find(h => h.date === ds);
-    const dAp = appts.filter(a => apptDay(a) === ds && !greenOld.has(a.id)).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
+    const dAp = appts.filter(a => apptDay(a) === ds).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
     const dLvA = lives.filter(a => a.act_date === ds), dLv = dLvA.length;
     // LIVE records of the day that are not already shown as a green appointment that day
     const dLvX = dLvA.filter(l => !greenOld.has(l.id) && !dAp.some(a => a.status === 'LIVE Completed' && sameStore(a, l)));
@@ -1430,7 +1431,8 @@ function viewHome() {
     cells += `<div class="cd ${off ? 'off' : ''} ${ds === td ? 'today' : ''} ${ds === day ? 'sel' : ''} ${show ? '' : 'dim'}" data-day="${ds}"><div class="dn">${dn}${off ? ` <span class="small muted">☕ ${esc(hol ? (hol.name || 'วันหยุด') : '')}</span>` : ''}</div>
       ${(S.dayoff || []).filter(o => o.d === ds).map(o => `<div class="small dayoff">🏖 ${esc(memberName(o.member_code).split(/[\s(]/)[0])} off</div>`).join('')}
       ${dLv ? `<div class="cl2"><b>🔴 LIVE ${dLv}${!off && tgt.live ? '/' + tgt.live : ''}</b></div>` : (!off && tgt.live ? `<div class="cl2 muted">🔴 0/${tgt.live}</div>` : '')}
-      ${dAp.slice(0, 4).map(a => `<button class="ev ev-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}" title="${esc(a.store_name)}">${(ST[a.status] || ST.Scheduled).icon} ${hhmm(a.appt_at)} ${laTag(a)}${esc(a.store_name)}</button>`).join('')}
+      ${dAp.slice(0, 4).map(a => { const old = greenOld.has(a.id); const st = ST[a.status] || ST.Scheduled;
+        return `<button class="ev ev-${old ? 'blue' : st.cls}" data-act="${a.id}" title="${esc(a.store_name)}${old ? ' · LIVE ครั้งล่าสุดอยู่วันอื่น' : ''}">${old ? '📅' : st.icon} ${hhmm(a.appt_at)} ${laTag(a)}${esc(a.store_name)}</button>`; }).join('')}
       ${dAp.length > 4 ? `<div class="small muted cdmore">+${dAp.length - 4} นัด</div>` : ''}
       ${dLvX.slice(0, 4).map(l => `<button class="ev ev-good" data-act="${l.id}" title="LIVE แล้ว · ${esc(l.store_name)}">✅ LIVE <span class="latag">${esc(memberName(l.member_code).split(/[\s(]/)[0])}</span> ${esc(l.store_name)}</button>`).join('')}
       ${dLvX.length > 4 ? `<div class="small muted cdmore">+${dLvX.length - 4} LIVE</div>` : ''}
