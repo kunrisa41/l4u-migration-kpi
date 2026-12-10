@@ -103,6 +103,7 @@ async function loadAll() {
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
   S.acts = ac.data; S.calls = cl.data; S.prelive = pl.data; S.feedback = fb.data; S.content = ct.data; S.reports = rp.data;
+  healAppts();
   const acct = S.members.find(x => x.user_id === curUid()) || null;
   S.acct = acct; S.me = acct;
   if (acct && acct.is_team && !S.mgrOn) {
@@ -111,6 +112,24 @@ async function loadAll() {
     S.me = who ? Object.assign({}, who, { is_manager: false, via_team: true }) : null; S.needActor = !who;
   } else S.needActor = false;
   if (!S.month) { const ms = C.periods(S.settings).filter(p => p.month); const cur = C.monthKey(asof()); S.month = (ms.find(p => p.month === cur) || ms[0]).month; }
+}
+/* same store? same id, same letters, or a close name ("Kang Thai on Williamson" = "Kang Thai (Williamson Street)") */
+function sameStore(a, b) {
+  if (a.rid && b.rid && a.rid === b.rid) return true;
+  const x = a.store_name || a.name || '', y = b.store_name || b.name || '';
+  return !!x && !!y && (rkey(x) === rkey(y) || nameMatch(x, y) || nameMatch(y, x));
+}
+/* an open appointment whose store was already recorded LIVE (from any button) turns green ✅ */
+function healAppts() {
+  const lives = (S.acts || []).filter(a => a.kind === 'live' && a.status === 'LIVE Completed');
+  (S.acts || []).filter(a => a.kind === 'appointment' && (a.status === 'Scheduled' || a.status === 'Rescheduled')).forEach(ap => {
+    const day = String(ap.appt_at || ap.act_date || '').slice(0, 10);
+    const from = day ? new Date(Date.parse(day + 'T00:00:00Z') - 7 * 86400000).toISOString().slice(0, 10) : '';
+    const lv = lives.find(l => sameStore(l, ap) && String(l.act_date || '') >= from);
+    if (!lv) return;
+    ap.status = 'LIVE Completed';
+    sb.from('activities').update({ status: 'LIVE Completed' }).eq('id', ap.id).then(() => {});
+  });
 }
 let reloadTimer;
 // While the Default Settings page is on screen, background updates do not redraw the page (it stays where you are until you act or refresh)
@@ -1303,11 +1322,13 @@ function activityModal(kind, a, pre) {
   if ($('#a_notice') && $('#a_r')) { const upd = () => { const nm = $('#a_r').value; const run = nm ? (S.runs || []).find(x => rkey(x.store_name) === rkey(nm)) : null;
       const r = nm ? S.rests.find(x => rkey(x.name) === rkey(nm)) : null; $('#a_notice').innerHTML = nm ? noticeBox(nm, r && r.rid, run && run.created_at) : ''; };
     $('#a_r').addEventListener('change', upd); upd(); }
-  if ($('#golive')) $('#golive').onclick = () => { closeModal();
+  if ($('#golive')) $('#golive').onclick = async () => { closeModal();
     const recd = pickRests().filter(x => x.rec);
     // same store under a slightly different name ("Thai Topia" vs "Thai Topia Street Food Kitchen") counts as checked
     const hit = recd.find(x => rkey(x.r.name) === rkey(a.store_name)) || recd.find(x => nameMatch(x.r.name, a.store_name) || nameMatch(a.store_name, x.r.name));
     if (!hit) return needRecorder(a.store_name);
+    const done = (S.acts || []).find(l => l.kind === 'live' && l.status === 'LIVE Completed' && sameStore(l, { rid: hit.r.rid, store_name: hit.r.name }));
+    if (done && !confirm(`"${hit.r.name}" บันทึก LIVE ไปแล้วเมื่อ ${done.act_date} — ต้องการบันทึก LIVE ซ้ำอีกครั้งไหม?`)) { await sb.from('activities').update({ status: 'LIVE Completed' }).eq('id', a.id); await loadAll(); render(); return toast('นัดนี้เปลี่ยนเป็น ✅ LIVE แล้ว'); }
     if (rkey(hit.r.name) !== rkey(a.store_name)) toast(`ใช้ผลตรวจ Recorder ของ "${hit.r.name}" (ชื่อใกล้เคียงกัน)`);
     activityModal('live', null, { store_name: hit.r.name, rid: hit.r.rid, member_code: a.live_agent || S.me.code, checklist: { from_appt: a.id } }); };
   if ($('#del')) $('#del').onclick = async () => {
@@ -1358,7 +1379,7 @@ function activityModal(kind, a, pre) {
     const p = feedPatch(rec, r); if (Object.keys(p).length) await sb.from('restaurants').update(p).eq('rid', r.rid);
     if (plSnap) await livePlSave(r.name, r.rid, rec, plSnap);
     if (kind === 'live') { // close the appointment this LIVE came from (or the latest open one for this store)
-      const ap = (S.acts || []).filter(x => x.kind === 'appointment' && x.rid === r.rid && x.status !== 'LIVE Completed' && x.status !== 'Cancelled')
+      const ap = (S.acts || []).filter(x => x.kind === 'appointment' && sameStore(x, { rid: r.rid, store_name: r.name }) && x.status !== 'LIVE Completed' && x.status !== 'Cancelled')
         .sort((x, y) => (y.appt_at || '').localeCompare(x.appt_at || ''));
       const target = ap.find(x => x.id === chk.from_appt) || ap[0];
       if (target) { await sb.from('activities').update({ status: 'LIVE Completed' }).eq('id', target.id); const bid = (target.checklist || {}).blocker_id; if (bid) await sb.from('blockers').update({ status: 'Resolved', res_date: rec.act_date }).eq('id', bid); }
