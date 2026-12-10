@@ -15,7 +15,7 @@ const L = {
   BOOK: ['Not Booked', 'Booked', 'Rescheduled', 'Attended', 'No-show', 'Cancelled by Customer'],
   MIG: ['Not Ready', 'Ready to Live', 'Live Scheduled', 'Live In Progress', 'Live Completed', 'On Hold', 'Cancelled'],
   CHK: ['', 'Yes', 'No', 'N/A'],
-  ISSUE: ['Back to queue to go live', 'Pre-Live Incomplete', 'Website Button (External)', 'No-show', 'Customer Not Responding', 'Customer Requested Reschedule', 'Missing Menu / Info from Customer', 'Marketing Delay', 'Technical / System Issue', 'Printer / Hardware Issue', 'Payment Setup Issue', 'Customer Data Export', 'Employee Error / Delay', 'Other'],
+  ISSUE: ['Back to queue to go live', 'Pre-Live Incomplete', 'Website Button (External)', 'No-show', 'Customer Not Responding', 'Customer Requested Reschedule', 'Missing Menu / Info from Customer', 'Marketing Delay', 'Technical / System Issue', 'Printer / Hardware Issue', 'Payment Setup Issue', 'Customer Data Export', 'Flyers Missing', 'Dine-in QR Missing', 'Employee Error / Delay', 'Other'],
   PARTY: ['Employee', 'Shared', 'Customer', 'Marketing', 'Technical / Development', 'Third Party', 'Manager'],
   BST: ['Open', 'Follow-up Done', 'Resolved', 'Escalated'],
   REVIEW: ['Pending', 'Confirmed External', 'Rejected - Employee Responsible', 'Needs More Info'],
@@ -98,7 +98,7 @@ async function loadAll() {
   const err = [m, s, r, b, d, k, ac, pl, fb, ct, rp, cl].find(x => x.error);
   S.runs = rr.error ? [] : rr.data;
   { const x = await sb.from('menu_notices').select('msg_id,sent_at,sender,body,rid,store_name').gte('sent_at', new Date(Date.now() - 150 * C.DAY).toISOString()).order('sent_at', { ascending: false }).limit(800); S.notices = x.data || []; }
-  { const x = await sb.from('custdb_files').select('id,name,folder,url,modified,k').limit(3000); S.custdb = x.data || []; const st = await sb.rpc('custdb_status'); S.custdbAt = st.data || null; }
+  { const x = await sb.from('custdb_files').select('id,name,folder,url,modified,k,kind').limit(3000); S.custdb = x.data || []; const st = await sb.rpc('custdb_status'); S.custdbAt = st.data || null; }
   { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 40 * C.DAY))); S.dayoff = x.data || []; }
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
@@ -692,8 +692,8 @@ function viewBlockers() {
     <div style="flex:1"></div><label class="small" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="bopen" style="width:auto" ${S.bOpen ? 'checked' : ''}> แสดงเฉพาะที่ยังไม่เสร็จ (${openN})</label></div>
   <div class="note" style="margin-top:10px">💬 บันทึกแล้วแจ้งเข้า <b>Google Chat</b> ทันที และ<b>เตือนซ้ำทุก 2 วัน</b>จนกว่าจะ<b>ติ๊ก ✓ เสร็จ</b> · วันที่แก้เสร็จ = วันที่ติ๊ก · เปลี่ยนสถานะได้จากตารางนี้เลย</div>
   ${bTable(openL, '<tr><td colspan="10" class="muted">🎉 ไม่มีปัญหาค้าง</td></tr>')}
-  ${[['cdbq', '⏳ Customer Database ยังไม่ได้ export — MIG QUEUE to LIVE', cdbQ, 'ร้านที่รอ LIVE · ต้อง export ก่อน/ระหว่างวัน LIVE'], ['cdbc', '📂 Customer Database ยังไม่ได้ export — MIG Complete', cdbC, 'ร้านที่ LIVE แล้ว (รวมร้านที่กลับไประบบเก่า)']].filter(x => x[2].length).map(([id, t, L, sub]) =>
-    `<details class="blkdone cdbgrp" data-cdbg="${id}" ${S['bOpen_' + id] ? 'open' : ''}><summary><b>${t}</b> <span class="small muted">${L.length} ร้าน · ${sub} · ระบบเช็ก Drive ทุก 15 นาที พอไฟล์ขึ้นจะปิดให้เอง</span></summary>${bTable(L, '')}</details>`).join('')}${doneL.length ? `<details class="blkdone" ${S.bDoneOpen ? 'open' : ''}><summary><b>✅ แก้เสร็จแล้ว</b> <span class="small muted">${doneL.length} รายการ · กดเพื่อดู</span></summary>${bTable(doneL, '')}</details>` : ''}</div>`;
+  ${[['cdbq', '⏳ งานหลัง LIVE ที่ยังขาดไฟล์ — MIG QUEUE to LIVE', cdbQ, 'ร้านที่รอ LIVE'], ['cdbc', '📂 งานหลัง LIVE ที่ยังขาดไฟล์ — MIG Complete', cdbC, 'ร้านที่ LIVE แล้ว (รวมร้านที่กลับไประบบเก่า)']].filter(x => x[2].length).map(([id, t, L, sub]) =>
+    `<details class="blkdone cdbgrp" data-cdbg="${id}" ${S['bOpen_' + id] ? 'open' : ''}><summary><b>${t}</b> <span class="small muted">${new Set(L.map(b => b.rid || b.store_name)).size} ร้าน · ${L.length} รายการ (📂 Customer DB ${L.filter(b => b.category === 'Customer Data Export').length} · 🎨 Flyers ${L.filter(b => b.category === 'Flyers Missing').length} · 🔳 Dine-in QR ${L.filter(b => b.category === 'Dine-in QR Missing').length}) · ${sub} · ระบบเช็ก Drive ทุก 15 นาที พอไฟล์ขึ้นจะปิดให้เอง</span></summary>${bTable(L.slice().sort((a, b) => rn(a).localeCompare(rn(b)) || String(a.category).localeCompare(String(b.category))), '')}</details>`).join('')}${doneL.length ? `<details class="blkdone" ${S.bDoneOpen ? 'open' : ''}><summary><b>✅ แก้เสร็จแล้ว</b> <span class="small muted">${doneL.length} รายการ · กดเพื่อดู</span></summary>${bTable(doneL, '')}</details>` : ''}</div>`;
   { const ps = [...document.querySelectorAll('[data-bimgsrc]')].map(x => x.dataset.bimgsrc); if (ps.length) blkImgUrls(ps).then(u => { document.querySelectorAll('[data-bimgsrc]').forEach(im => { if (u[im.dataset.bimgsrc]) { im.src = u[im.dataset.bimgsrc]; im.parentElement.href = u[im.dataset.bimgsrc]; } }); }); }
   if (S.blkHi) { const row = document.querySelector(`[data-blkrow="${S.blkHi}"]`); if (row) setTimeout(() => row.scrollIntoView({ block: 'center' }), 50); else if (S.blockers.length) toast('ไม่พบรายการนี้ (อาจถูกลบไปแล้ว)', true); setTimeout(() => { S.blkHi = null; }, 15000); }
   document.querySelectorAll('[data-resched]').forEach(x => x.onclick = () => { const b = S.blockers.find(y => String(y.id) === x.dataset.resched); if (!b) return;
@@ -2057,7 +2057,7 @@ function nameMatch(store, fileName) {
 function custDbFind(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name);
   const names = [...new Set([name || '', r ? r.name : ''].map(n => String(n).replace(/\([^)]*\)?/g, ' ').replace(/\s+/g, ' ').trim()).filter(n => n.length >= 3))];
-  return (S.custdb || []).filter(f => names.some(n => nameMatch(n, f.name)));
+  return (S.custdb || []).filter(f => (f.kind || 'custdb') === 'custdb' && names.some(n => nameMatch(n, f.name)));
 }
 function custDbBox(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name); rid = r ? r.rid : rid;
