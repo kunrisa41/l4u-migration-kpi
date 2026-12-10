@@ -877,7 +877,7 @@ export const AMIGO_GUIDES = [
 "en": "Customer orders delivery",
 "ed": "When a customer orders delivery from your website, they choose Delivery, enter their address and pick ASAP or a later time. The estimated delivery time is shown, here 30 to 40 minutes.",
 "img": "amigo/first-delivery/s01.jpg",
-"at": 0.3
+"at": 17.6
 },
 {
 "n": 2,
@@ -886,7 +886,7 @@ export const AMIGO_GUIDES = [
 "en": "Delivery fee at checkout",
 "ed": "At checkout, the delivery fee is added to the customer's bill, and they can add a tip for your team before paying.",
 "img": "amigo/first-delivery/s02.jpg",
-"at": 13.1
+"at": 30.4
 },
 {
 "n": 3,
@@ -895,7 +895,7 @@ export const AMIGO_GUIDES = [
 "en": "Customer tracker",
 "ed": "After paying, the customer sees their order tracker: Received, Confirmed, Preparing and On the way.",
 "img": "amigo/first-delivery/s03.jpg",
-"at": 19.8
+"at": 37.1
 },
 {
 "n": 4,
@@ -904,7 +904,7 @@ export const AMIGO_GUIDES = [
 "en": "New delivery order",
 "ed": "On your orders screen, a new delivery order appears in blue with a countdown to accept it. The pickup time is only a rough estimate for now. Open Price details to check the items, then press Confirm order.",
 "img": "amigo/first-delivery/s04.jpg",
-"at": 26.4
+"at": 43.7
 },
 {
 "n": 5,
@@ -913,7 +913,7 @@ export const AMIGO_GUIDES = [
 "en": "Preparation time",
 "ed": "Next, confirm your preparation time. If the time works for you, press Yes, let's go. If not, press No, change time. The customer is updated automatically.",
 "img": "amigo/first-delivery/s05.jpg",
-"at": 41.4
+"at": 58.7
 },
 {
 "n": 6,
@@ -922,7 +922,7 @@ export const AMIGO_GUIDES = [
 "en": "Don't prepare yet",
 "ed": "The order now waits in Future with the message: Do not prepare yet. FIRST is finding a courier, and you'll be told when to start cooking.",
 "img": "amigo/first-delivery/s06.jpg",
-"at": 56.9
+"at": 74.2
 },
 {
 "n": 7,
@@ -931,7 +931,7 @@ export const AMIGO_GUIDES = [
 "en": "Delivery details",
 "ed": "Tap the order to see the delivery details: the courier status, the estimated pickup and drop-off times, and the FIRST reference number. You can cancel the courier any time before they pick up the food.",
 "img": "amigo/first-delivery/s07.jpg",
-"at": 65.5
+"at": 82.8
 },
 {
 "n": 8,
@@ -940,7 +940,7 @@ export const AMIGO_GUIDES = [
 "en": "Already paid",
 "ed": "The customer has already paid online, so there is nothing to collect at the door. The bottom bar shows the estimated driver pickup time.",
 "img": "amigo/first-delivery/s08.jpg",
-"at": 78.0
+"at": 95.3
 },
 {
 "n": 9,
@@ -949,7 +949,7 @@ export const AMIGO_GUIDES = [
 "en": "Driver assigned",
 "ed": "When a driver accepts the job, the screen turns orange: Driver assigned. It shows the pickup time and your preparation time, here 15 minutes. Press Print and start preparing now. Your ticket prints, and this is when you start cooking.",
 "img": "amigo/first-delivery/s09.jpg",
-"at": 86.7
+"at": 104.0
 },
 {
 "n": 10,
@@ -958,7 +958,7 @@ export const AMIGO_GUIDES = [
 "en": "Courier on the way",
 "ed": "The order details now show the courier on the way to your restaurant, with a live map. You can still cancel the courier before pickup, but FIRST may charge a fee.",
 "img": "amigo/first-delivery/s10.jpg",
-"at": 101.5
+"at": 118.8
 },
 {
 "n": 11,
@@ -967,7 +967,7 @@ export const AMIGO_GUIDES = [
 "en": "Live updates",
 "ed": "Times and status update automatically. The pickup time can move a few minutes as the courier gets closer, and the status changes to At the restaurant when they arrive.",
 "img": "amigo/first-delivery/s11.jpg",
-"at": 111.4
+"at": 128.7
 },
 {
 "n": 12,
@@ -976,7 +976,7 @@ export const AMIGO_GUIDES = [
 "en": "Mark as complete",
 "ed": "Hand the food to the courier, then tap Mark as complete.",
 "img": "amigo/first-delivery/s12.jpg",
-"at": 126.4
+"at": 143.7
 },
 {
 "n": 13,
@@ -985,7 +985,7 @@ export const AMIGO_GUIDES = [
 "en": "If FIRST cancels",
 "ed": "If FIRST cancels a delivery, the order moves to Completed and is marked Cancelled by FIRST.",
 "img": "amigo/first-delivery/s13.jpg",
-"at": 130.3
+"at": 147.6
 },
 {
 "n": 14,
@@ -994,7 +994,7 @@ export const AMIGO_GUIDES = [
 "en": "Customer refunded",
 "ed": "Open the order to see what happened. Here, FIRST cancelled the delivery, the order was cancelled and the customer was refunded. If you have any questions, contact our support team.",
 "img": "amigo/first-delivery/s14.jpg",
-"at": 136.5
+"at": 153.8
 },
 {
 "n": 15,
@@ -1003,7 +1003,7 @@ export const AMIGO_GUIDES = [
 "en": "Quick tips",
 "ed": "Remember: only start cooking when you see Driver assigned, and keep your orders screen open so you never miss a new delivery order.",
 "img": "amigo/first-delivery/s15.jpg",
-"at": 147.8
+"at": 165.1
 }
 ]
 }
