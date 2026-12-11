@@ -840,3 +840,6 @@ table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px
 .hrgoals{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hrg{border:1px solid #E2E8F0;border-left:4px solid #8B5CF6;border-radius:8px;padding:6px 10px;font-size:12px}
 .hrtab{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px}.hrtab th{background:#0F766E;color:#fff;padding:5px;text-align:left}.hrtab td{border-bottom:1px solid #E2E8F0;padding:4px 5px;vertical-align:top}.hrtot td{background:#F1F5F9;font-weight:700}
 .hrnote{font-size:10px;color:#64748B;margin-top:6px;line-height:1.5}
+/* 👀 Visitor = read only */
+.visbar{background:#FEF3C7;color:#92400E;text-align:center;padding:6px 10px;font-size:13px;border-bottom:1px solid #FCD34D}
+body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visitor [data-golive],body.visitor #annnew{display:none!important}

@@ -19,7 +19,7 @@ const L = {
   PARTY: ['Employee', 'Shared', 'Customer', 'Marketing', 'Technical / Development', 'Third Party', 'Manager'],
   BST: ['Open', 'Follow-up Done', 'Resolved', 'Escalated'],
   REVIEW: ['Pending', 'Confirmed External', 'Rejected - Employee Responsible', 'Needs More Info'],
-  ROLE: ['System Setup', 'Menu & Website', 'Live Specialist', 'Manager'],
+  ROLE: ['System Setup', 'Menu & Website', 'Live Specialist', 'Manager', 'Visitor'],
 };
 const REST_FIELDS = ['rid', 'name', 'country', 'case_owner', 'setup_owner', 'menu_owner', 'live_agent', 'setup_status', 'setup_date', 'menu_status', 'menu_date', 'mkt_status',
   'booking', 'booked_on', 'appt_date', 'target_build', 'target_live', 'actual_live', 'mig_status', 'chk_install', 'chk_printer', 'chk_test', 'chk_booking', 'blocker', 'next_fu', 'notes'];
@@ -45,7 +45,7 @@ const memberName = code => (S.members.find(m => m.code === code) || {}).name || 
 /* who opens LIVE for this appointment (auto queue Ton ⇄ Phat) — short name shown before the shop name */
 const laTag = a => a && a.kind === 'appointment' && a.live_agent ? `<span class="latag">${esc(memberName(a.live_agent).split(/[\s(]/)[0])}</span> ` : '';
 const asof = () => C.asOfDate(S.settings);
-function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast hidden', err ? 6000 : 2800); }
+function toast(msg, err) { if (err && S.me && S.me.is_visitor && /row-level security|violates|permission/i.test(String(msg))) msg = '👀 บัญชี Visitor ดูข้อมูลได้อย่างเดียว บันทึกหรือแก้ไขไม่ได้'; const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast hidden', err ? 6000 : 2800); }
 const opts = (list, val, blank) => (blank ? '<option value=""></option>' : '') + list.map(o => `<option ${o === (val ?? '') ? 'selected' : ''}>${esc(o)}</option>`).join('');
 const memberOpts = (val, blank = true) => (blank ? '<option value=""></option>' : '') + S.members.filter(m => m.active).map(m => `<option value="${esc(m.code)}" ${m.code === val ? 'selected' : ''}>${esc(m.name)}</option>`).join('');
 function badge(text, kind) { return `<span class="badge b-${kind}">${esc(text)}</span>`; }
@@ -473,11 +473,13 @@ function render() {
   S.lastAct = Date.now();
   const kpiOn = inKpi && isMgr();
   const override = kpiOn && S.settings.asof ? `<span class="badge b-warn">As-of override: ${fd(S.settings.asof)}</span>` : '';
-  $('#app').innerHTML = `<div class="top"><div><div class="brand">LOCAL FOR YOU</div><h1>Restaurant Migration Tracker</h1></div>${override}<div class="sp"></div>
+  const vis = !!S.me.is_visitor; document.body.classList.toggle('visitor', vis);
+  if (vis && ['hbank', 'health'].includes(S.tab)) S.tab = 'home';
+  $('#app').innerHTML = `${vis ? '<div class="visbar">👀 บัญชี <b>Visitor</b> — เข้ามาดูข้อมูลได้อย่างเดียว ไม่ได้อยู่ในคิว LIVE และบันทึก/แก้ไขอะไรไม่ได้</div>' : ''}<div class="top"><div><div class="brand">LOCAL FOR YOU</div><h1>Restaurant Migration Tracker</h1></div>${override}<div class="sp"></div>
     <div class="who">${S.me.via_team ? `<button class="btn s" id="actor" title="เปลี่ยนคนที่ใช้งาน">👤 ${esc(S.me.name)} ▾</button>` : `${esc(S.me.name)} · ${esc(S.me.role)}`}${isMgr() ? ' ⭐' : ''}</div>
     ${S.mgrOn ? '<button class="btn s r" id="mlock">🔒 ล็อก Manager</button>' : `${S.me.via_team ? '' : '<button class="btn s" id="chpw">🔑 เปลี่ยนรหัส</button>'}<button class="btn s" id="out">Sign out</button>`}</div>
-    <nav class="tabs">${STAFF_TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}
-      ${isMgr() ? `<button data-tab="${kpiOn ? S.tab : 'score'}" class="kpitab ${kpiOn ? 'on' : ''}">🔓 KPI (Manager)</button>` : '<button class="kpitab" id="munlock">🔒 KPI (Manager)</button>'}</nav>
+    <nav class="tabs">${STAFF_TABS.filter(t => !vis || !['hbank', 'health'].includes(t[0])).map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}
+      ${vis ? '' : isMgr() ? `<button data-tab="${kpiOn ? S.tab : 'score'}" class="kpitab ${kpiOn ? 'on' : ''}">🔓 KPI (Manager)</button>` : '<button class="kpitab" id="munlock">🔒 KPI (Manager)</button>'}</nav>
     ${kpiOn ? `<nav class="tabs sub">${KPI_TABS.map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}</nav>` : ''}<main id="main"></main>`;
   if ($('#out')) $('#out').onclick = () => { if (confirm('Sign out จาก Browser นี้? ครั้งหน้าต้องล็อกอินบัญชีทีมใหม่')) sbMain.auth.signOut(); };
   if ($('#mlock')) $('#mlock').onclick = () => lockMgr();
@@ -1021,12 +1023,12 @@ function viewTeam() {
     const role = document.querySelector(`[data-mr="${id}"]`).value;
     if (m.user_id === curUid() && role !== 'Manager') return toast('You cannot remove your own Manager role here', true);
     const daily = {}; document.querySelectorAll(`[data-dt="${id}"]`).forEach(el => daily[el.dataset.k] = +el.value || 0);
-    await save(sb.from('members').update({ name: document.querySelector(`[data-mn="${id}"]`).value.trim(), role, is_manager: role === 'Manager', active: document.querySelector(`[data-ma="${id}"]`).value === 'Yes', targets, daily }).eq('id', id), 'Saved');
+    await save(sb.from('members').update({ name: document.querySelector(`[data-mn="${id}"]`).value.trim(), role, is_manager: role === 'Manager', is_visitor: role === 'Visitor', active: role !== 'Visitor' && document.querySelector(`[data-ma="${id}"]`).value === 'Yes', targets, daily }).eq('id', id), 'Saved');
   });
   $('#nadd').onclick = async () => {
     const code = $('#nc').value.trim().toUpperCase(), name = $('#nn').value.trim(), role = $('#nr').value;
     if (!code || !name) return toast('Code and name are required', true);
-    await save(sb.from('members').insert({ code, name, role, is_manager: role === 'Manager' }), 'Member added');
+    await save(sb.from('members').insert({ code, name, role, is_manager: role === 'Manager', is_visitor: role === 'Visitor', active: role !== 'Visitor' }), 'Member added');
   };
   document.querySelectorAll('[data-login]').forEach(b => b.onclick = async () => {
     const m = S.members.find(x => x.id === b.dataset.login);
