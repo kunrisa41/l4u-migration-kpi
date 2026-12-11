@@ -813,8 +813,8 @@ function blockerModal(b) {
 }
 
 // ---------------- daily call log (บันทึกประจำวัน) ----------------
-const TZS = [['Australia/Sydney', '🇦🇺 Sydney / Melbourne / Canberra'], ['Australia/Brisbane', '🇦🇺 Brisbane (QLD)'], ['Australia/Adelaide', '🇦🇺 Adelaide'],
-  ['Australia/Perth', '🇦🇺 Perth'], ['Australia/Darwin', '🇦🇺 Darwin'], ['Australia/Hobart', '🇦🇺 Hobart'], ['Pacific/Auckland', '🇳🇿 New Zealand'], ['Asia/Bangkok', '🇹🇭 เวลาไทย']];
+const TZS = [['Australia/Sydney', '🇦🇺 Sydney / NSW / Canberra'], ['Australia/Melbourne', '🇦🇺 Melbourne (VIC)'], ['Australia/Brisbane', '🇦🇺 Brisbane (QLD)'], ['Australia/Adelaide', '🇦🇺 Adelaide'],
+  ['Australia/Perth', '🇦🇺 Perth'], ['Australia/Darwin', '🇦🇺 Darwin'], ['Australia/Hobart', '🇦🇺 Hobart'], ['Pacific/Auckland', '🇳🇿 New Zealand'], ['Europe/London', '🇬🇧 UK'], ['Asia/Bangkok', '🇹🇭 เวลาไทย']];
 const tzName = tz => ({ 'Australia/Sydney': 'Sydney', 'Australia/Melbourne': 'Melbourne', 'Australia/Brisbane': 'Brisbane', 'Australia/Adelaide': 'Adelaide', 'Australia/Perth': 'Perth',
   'Australia/Darwin': 'Darwin', 'Australia/Hobart': 'Hobart', 'Pacific/Auckland': 'NZ', 'Asia/Bangkok': 'ไทย' }[tz] || tz);
 const tzFlag = tz => tz === 'Asia/Bangkok' ? '🇹🇭' : tz === 'Pacific/Auckland' ? '🇳🇿' : '🇦🇺';
@@ -828,6 +828,15 @@ function zonedToUtc(local, tz) { // 'YYYY-MM-DDTHH:mm' in tz -> Date
 function utcToZonedInput(iso, tz) { const p = tzParts(new Date(iso), tz); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`; }
 const fmtTz = (iso, tz) => { const p = tzParts(new Date(iso), tz); return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`; };
 const fmtHm = (iso, tz) => { const p = tzParts(new Date(iso), tz); return `${p.hour}:${p.minute}`; };
+/* store time zone confidence (set by the 486-board sync): ❓ unknown zone · ⚠️ booking-page time in a state without daylight saving */
+const tzOff = (iso, tz) => { const d = new Date(iso); const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).reduce((o, x) => (o[x.type] = x.value, o), {});
+  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - d.getTime()) / 60000; };
+function tzFlagOf(a) { const c = a.checklist || {}; if (!a.appt_at) return null;
+  if (c.tz_unsure && !c.tz_manual) return { i: '❓', t: `ไม่แน่ใจเขตเวลาร้าน — ${c.tz_why || 'ไม่มีข้อมูล State'} · ตอนนี้แสดงเป็น ${tzName(c.tz || 'Australia/Sydney')} · โทรยืนยันเวลากับร้าน` };
+  const tz = c.tz || 'Australia/Sydney';
+  if (c.from_gcal && /Brisbane|Perth|Darwin/.test(tz) && tzOff(a.appt_at, 'Australia/Sydney') !== tzOff(a.appt_at, tz) + (tz.includes('Brisbane') ? 0 : tz.includes('Darwin') ? 30 : 120))
+    return { i: '⚠️', t: `ร้านอยู่ ${tzName(tz)} (ไม่มี daylight saving) ช่วงนี้เวลาต่างจาก Sydney ${(tzOff(a.appt_at, 'Australia/Sydney') - tzOff(a.appt_at, tz)) / 60} ชม. · ร้านจองผ่านหน้าจอง อาจเข้าใจเวลาคลาด — ยืนยันเวลากับร้าน (${tzName(tz)} ${fmtHm(a.appt_at, tz)} = ไทย ${fmtHm(a.appt_at, 'Asia/Bangkok')} น.)` };
+  return null; }
 function dualTime(iso, tz) { tz = tz || 'Australia/Sydney'; return tz === 'Asia/Bangkok' ? `🇹🇭 ${fmtTz(iso, tz)}` : `${tzFlag(tz)} ${tzName(tz)} ${fmtTz(iso, tz)} → 🇹🇭 ไทย ${fmtHm(iso, 'Asia/Bangkok')} น.`; }
 const RESULTS = { 'Not pickup': '📵 called - Not pickup', 'Appointment': '📅 Appointment', 'Call back': '🔁 ให้โทรกลับ', 'Left message': '💬 ฝากข้อความ / SMS', 'Declined': '🚫 ร้านปฏิเสธ', 'Other': '📝 อื่นๆ' };
 function viewDaily() {
@@ -1236,6 +1245,7 @@ function activityModal(kind, a, pre) {
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
       <div><label>= เวลาไทย</label><div id="a_th" class="thai">–</div></div>
+      ${!isNew && (tzFlagOf(a) || chk.tz_src) ? `<div class="full tznote ${tzFlagOf(a) ? 'warn' : ''}">${tzFlagOf(a) ? `${tzFlagOf(a).i} ${esc(tzFlagOf(a).t)}` : `📍 เขตเวลาร้านจาก ${esc(chk.tz_src)}`}${chk.tz_manual ? ' · ตั้งเองแล้ว' : ''}</div>` : ''}
       <div><label>ผู้ติดต่อ / เบอร์โทร</label><input id="a_c" value="${esc(a.contact || '')}" placeholder="เช่น Khun Somchai 0412 345 678"></div>`
     : `<div><label>วันที่เปิด LIVE *</label><input id="a_d" type="date" value="${esc(a.act_date)}"></div>`}
   </div>
@@ -1354,6 +1364,7 @@ function activityModal(kind, a, pre) {
       if ($('#a_la')) { const la = $('#a_la').value || null;
         if (la && la !== a.live_agent) { rec.live_agent = la; rec.checklist.la_manual = true; }   // picked by hand -> keeps this slot
         else if (!la) { delete rec.checklist.la_manual; if (!isNew) rec.live_agent = null; } }  // back to the automatic queue
+      if (!isNew && $('#a_tz').value !== (chk.tz || 'Australia/Sydney')) { rec.checklist.tz_manual = true; rec.checklist.tz_unsure = false; }
       rec.checklist.tz = $('#a_tz').value; S.lastTz = rec.checklist.tz; rec.appt_at = zonedToUtc(v, rec.checklist.tz).toISOString(); rec.contact = $('#a_c').value.trim() || null; if ($('#a_wl')) rec.checklist.weblink = $('#a_wl').value.trim() || undefined; rec.act_date = a.act_date;
       const sEl = document.querySelector('[name="a_s"]:checked'); rec.status = sEl ? sEl.value : 'Scheduled';
       if (!isNew && a.appt_at && rec.appt_at !== a.appt_at && rec.status === 'Scheduled') rec.status = 'Rescheduled';
@@ -1445,7 +1456,8 @@ function viewHome() {
       ${(S.dayoff || []).filter(o => o.d === ds).map(o => `<div class="small dayoff">🏖 ${esc(memberName(o.member_code).split(/[\s(]/)[0])} off</div>`).join('')}
       ${dLv ? `<div class="cl2"><b>🔴 LIVE ${dLv}${!off && tgt.live ? '/' + tgt.live : ''}</b></div>` : (!off && tgt.live ? `<div class="cl2 muted">🔴 0/${tgt.live}</div>` : '')}
       ${dAp.slice(0, 4).map(a => { const old = greenOld.has(a.id); const st = ST[a.status] || ST.Scheduled;
-        return `<button class="ev ev-${old ? 'blue' : st.cls}" data-act="${a.id}" title="${esc(a.store_name)}${old ? ' · LIVE ครั้งล่าสุดอยู่วันอื่น' : ''}">${old ? '📅' : st.icon} ${hhmm(a.appt_at)} ${laTag(a)}${esc(a.store_name)}</button>`; }).join('')}
+        const tf = (a.status === 'Scheduled' || a.status === 'Rescheduled') ? tzFlagOf(a) : null;
+        return `<button class="ev ev-${old ? 'blue' : st.cls}" data-act="${a.id}" title="${esc(a.store_name)}${old ? ' · LIVE ครั้งล่าสุดอยู่วันอื่น' : ''}${tf ? ' · ' + esc(tf.t) : ''}">${old ? '📅' : st.icon} ${hhmm(a.appt_at)}${tf ? `<span class="tzq">${tf.i}</span>` : ''} ${laTag(a)}${esc(a.store_name)}</button>`; }).join('')}
       ${dAp.length > 4 ? `<div class="small muted cdmore">+${dAp.length - 4} นัด</div>` : ''}
       ${dLvX.slice(0, 4).map(l => `<button class="ev ev-good" data-act="${l.id}" title="LIVE แล้ว · ${esc(l.store_name)}">✅ LIVE <span class="latag">${esc(memberName(l.member_code).split(/[\s(]/)[0])}</span> ${esc(l.store_name)}</button>`).join('')}
       ${dLvX.length > 4 ? `<div class="small muted cdmore">+${dLvX.length - 4} LIVE</div>` : ''}

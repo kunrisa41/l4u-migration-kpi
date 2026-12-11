@@ -843,3 +843,4 @@ table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px
 /* 👀 Visitor = read only */
 .visbar{background:#FEF3C7;color:#92400E;text-align:center;padding:6px 10px;font-size:13px;border-bottom:1px solid #FCD34D}
 body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visitor [data-golive],body.visitor #annnew{display:none!important}
+.tzq{margin-left:2px}.tznote{grid-column:1/-1;font-size:12px;padding:6px 10px;border-radius:8px;background:#F0FDFA;color:#115E59}.tznote.warn{background:#FEF3C7;color:#92400E}
