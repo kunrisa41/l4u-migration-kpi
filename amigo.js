@@ -1021,7 +1021,10 @@ export const AMIGO_GUIDES = [
 export const AMIGO_DOCS = [
   { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' },
-    video: 'amigo/first-delivery/video.mp4', videoTitle: 'วิดีโอสอนร้าน: ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST (3 นาที · อังกฤษ)', guide: 'first-delivery-howto' }
+    video: 'amigo/first-delivery/video.mp4', videoTitle: 'วิดีโอสอนร้าน: ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST (3 นาที · อังกฤษ)', guide: 'first-delivery-howto',
+    extra: { title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
+      pages: ['amigo/first-delivery/onboarding-p1.png', 'amigo/first-delivery/onboarding-p2.png'],
+      note: 'หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' } }
 ];
 export const AMIGO_SOON = ['Setup Table Reservation', 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone'];
 
@@ -1052,7 +1055,11 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a></div>
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
           <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video></div>` : ''}
-        <div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div></div>`; };
+        <div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div>
+        ${d.extra ? `<div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px"><h3 class="amsec" style="flex:1;margin:0">${esc(d.extra.title)} <small>เพิ่ม ${esc(d.extra.added)}</small></h3>
+          ${d.extra.pages.map((p, i) => `<a class="btn s" data-amopen="${esc(p)}" href="#" target="_blank" rel="noopener">🔍 หน้า ${i + 1} เต็มจอ / ดาวน์โหลด</a>`).join('')}</div>
+          <div class="small muted" style="margin-bottom:6px">${esc(d.extra.note)}</div>
+          ${d.extra.pages.map(p => `<div class="amdoc"><img data-amimg="${esc(p)}" alt="${esc(d.extra.title)}" loading="lazy"></div>`).join('')}</div>` : ''}</div>`; };
     const libCard = () => { if (!getLib) return '';
       const D = st.libData; const q = (st.libQ || '').toLowerCase().trim(); const lv = st.libLv || '';
       if (!D) return `<div class="card amguide" id="amlib"><h2>🎬 Food Amigo Video Library</h2><p class="muted">${st.libErr ? 'โหลดไม่ได้: ' + esc(st.libErr) : 'กำลังโหลดรายการวิดีโอจาก Food Amigo…'}</p></div>`;
