@@ -1022,9 +1022,13 @@ export const AMIGO_DOCS = [
   { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' },
     video: 'amigo/first-delivery/video.mp4', videoTitle: 'วิดีโอสอนร้าน: ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST (3 นาที · อังกฤษ)', guide: 'first-delivery-howto',
-    extra: { title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
+    extras: [{ title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
       pages: ['amigo/first-delivery/onboarding-p1.png', 'amigo/first-delivery/onboarding-p2.png'],
-      note: 'หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' } }
+      note: 'หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
+    { title: '💰 ราคาค่าส่ง FIRST Delivery (Pricing proposal · 16 Nov 2026)', added: '2026-12-15', tabs: true,
+      pages: [['🇦🇺 Australia (AUD · ราคาตาม km)', 'amigo/first-delivery/pricing-au.png'], ['🇬🇧 United Kingdom (GBP · ราคาตาม mile)', 'amigo/first-delivery/pricing-uk.png'],
+        ['🇺🇸 United States (USD · ราคาตาม mile)', 'amigo/first-delivery/pricing-us-1.png'], ['🇺🇸 United States · Catering', 'amigo/first-delivery/pricing-us-2.png']],
+      note: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery (= fleet ที่ถูกที่สุด + ค่า dispatch) · FIRST ไม่เก็บเงินจากร้าน — LFY เก็บค่าส่งจากร้านหรือหักจากยอดที่จ่ายให้ร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน' }] }
 ];
 export const AMIGO_SOON = ['Setup Table Reservation', 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app', 'LIVE process on phone'];
 
@@ -1056,10 +1060,14 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
           <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video></div>` : ''}
         <div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div>
-        ${d.extra ? `<div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px"><h3 class="amsec" style="flex:1;margin:0">${esc(d.extra.title)} <small>เพิ่ม ${esc(d.extra.added)}</small></h3>
-          ${d.extra.pages.map((p, i) => `<a class="btn s" data-amopen="${esc(p)}" href="#" target="_blank" rel="noopener">🔍 หน้า ${i + 1} เต็มจอ / ดาวน์โหลด</a>`).join('')}</div>
-          <div class="small muted" style="margin-bottom:6px">${esc(d.extra.note)}</div>
-          ${d.extra.pages.map(p => `<div class="amdoc"><img data-amimg="${esc(p)}" alt="${esc(d.extra.title)}" loading="lazy"></div>`).join('')}</div>` : ''}</div>`; };
+        ${(d.extras || []).map((x, xi) => { const P = x.pages.map(p => Array.isArray(p) ? p : ['', p]); const k = 'ex-' + d.id + '-' + xi; const cur = Math.min(+(st[k] || 0), P.length - 1);
+          const show = x.tabs ? [P[cur]] : P;
+          return `<div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px"><h3 class="amsec" style="flex:1;margin:0">${esc(x.title)} <small>เพิ่ม ${esc(x.added)}</small></h3>
+            ${x.tabs ? '' : P.map((p, i) => `<a class="btn s" data-amopen="${esc(p[1])}" href="#" target="_blank" rel="noopener">🔍 หน้า ${i + 1} เต็มจอ / ดาวน์โหลด</a>`).join('')}</div>
+            <div class="small muted" style="margin-bottom:6px">${esc(x.note)}</div>
+            ${x.tabs ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${P.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="${k}" data-i="${i}">${esc(p[0])}</button>`).join('')}
+              <a class="btn s" data-amopen="${esc(P[cur][1])}" href="#" target="_blank" rel="noopener">🔍 เต็มจอ / ดาวน์โหลด</a></div>` : ''}
+            ${show.map(p => `<div class="amdoc"><img data-amimg="${esc(p[1])}" alt="${esc(p[0] || x.title)}" loading="lazy"></div>`).join('')}</div>`; }).join('')}</div>`; };
     const libCard = () => { if (!getLib) return '';
       const D = st.libData; const q = (st.libQ || '').toLowerCase().trim(); const lv = st.libLv || '';
       if (!D) return `<div class="card amguide" id="amlib"><h2>🎬 Food Amigo Video Library</h2><p class="muted">${st.libErr ? 'โหลดไม่ได้: ' + esc(st.libErr) : 'กำลังโหลดรายการวิดีโอจาก Food Amigo…'}</p></div>`;
@@ -1085,6 +1093,7 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
     el.querySelectorAll('[data-vlplay]').forEach(b => b.onclick = () => { const id = b.dataset.vlplay; st.libOpen = st.libOpen === id ? null : id; const d = b.closest('details'); if (d) st.libOpenMod = d.dataset.vlmod; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('details[data-vlmod]').forEach(d => d.addEventListener('toggle', () => { if (d.open) st.libOpenMod = d.dataset.vlmod; }));
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
+    el.querySelectorAll('[data-amex]').forEach(b => b.onclick = () => { st[b.dataset.amex] = +b.dataset.i; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amg-' + a.dataset.amtoGuide); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
