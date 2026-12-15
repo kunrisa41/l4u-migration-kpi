@@ -1529,10 +1529,20 @@ function embedSrc(u, mode, jump) {
   return `https://docs.google.com/presentation/d/${id}/${mode === 'view' ? 'embed?' + au.slice(1) : 'edit?rm=minimal' + au}`;
 }
 function gLoginUrl(u) { return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(gAcct()) + '&continue=' + encodeURIComponent(u || 'https://docs.google.com/'); }
+/* 🚀 big direct links on the Dashboard (instead of an embedded sheet) — URLs come from the Tools page links */
+function quickCard() {
+  const L = toolsList(), find = re => (L.find(x => re.test(x.n || '')) || {}).u;
+  const B = [['💳', 'Drop Stripe', 'ใส่ลิงก์ Stripe ของร้าน', find(/stripe link/i), '#635BFF'],
+    ['📋', 'Monday.com · 486 Operation Tracker', 'Migration Master Data', find(/486/), '#FF3D57'],
+    ['🔘', 'Add Button by IT', 'ขอ IT เพิ่มปุ่ม', find(/add button/i), '#00A884']].filter(b => b[3]);
+  if (!B.length) return '';
+  return `<div class="card qlinks">${B.map(([i, t, d, u, c]) => `<a class="qlink" href="${esc(u)}" target="_blank" rel="noopener" style="--qc:${c}"><span class="qi">${i}</span><span><b>${esc(t)}</b><small>${esc(d)} ↗</small></span></a>`).join('')}</div>`;
+}
 function sheetCard() {
   const list = embeds(); if (!list.length && !isMgr()) return '';
   S.emb = S.emb || {};
-  return list.map((e, i) => { const st = S.emb[i] || {}; const mode = st.mode || 'view'; const open = st.open !== false;
+  return quickCard() + list.map((e, i) => { const st = S.emb[i] || {}; const mode = st.mode || 'view'; const open = st.open !== false;
+    if (!isDefaultsEmbed(e) && /spreadsheets\/d\//.test(e.u || '')) return ''; // sheets → big direct-link buttons (quickCard)
     if (isDefaultsEmbed(e)) { const ds = embedSrc(e.u, 'view'); return defaultsCard(dctx(), e, Object.assign({}, st, { i, iframe: ds ? `<div class="sheetwrap"><div class="docfit"><iframe class="sheetframe" src="${esc(ds)}" loading="eager"></iframe></div><div class="sheetgut">⇕</div></div>` : '<p class="muted">ไม่มีลิงก์ Google Doc</p>' })); }
     const src = embedSrc(e.u, mode, mode === 'edit' ? st.jump : null); const isSh = /spreadsheets\/d\//.test(e.u || '');
     return `<div class="card sheetcard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${esc(e.t)} <small>แก้ไขตรงนี้ได้เลย · อัปเดต real-time กับ Google${isSh ? ' · 🔍 หาร้าน: โหมด 👁️ ดูอย่างเดียว → คลิกที่ว่างนอกชีต → กด ⌘ Cmd + F' : ''}</small></h2>

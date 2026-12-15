@@ -844,3 +844,8 @@ table.blk.merged td[rowspan]{vertical-align:top;background:#fff;border-right:1px
 .visbar{background:#FEF3C7;color:#92400E;text-align:center;padding:6px 10px;font-size:13px;border-bottom:1px solid #FCD34D}
 body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visitor [data-golive],body.visitor #annnew{display:none!important}
 .tzq{margin-left:2px}.tznote{grid-column:1/-1;font-size:12px;padding:6px 10px;border-radius:8px;background:#F0FDFA;color:#115E59}.tznote.warn{background:#FEF3C7;color:#92400E}
+/* Dashboard big direct links */
+.qlinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.qlink{display:flex;align-items:center;gap:14px;padding:22px 20px;border-radius:14px;background:var(--qc);color:#fff;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s}
+.qlink:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.qlink .qi{font-size:34px;line-height:1}.qlink b{display:block;font-size:19px}.qlink small{display:block;font-size:13px;opacity:.9;margin-top:2px}
