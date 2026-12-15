@@ -238,7 +238,12 @@ export function bindDefaults(ctx, setMode) {
   if (!document.querySelector('.dcard')) return;
   { const b = document.getElementById('dfs'); if (b) b.onclick = () => { D.fs = !D.fs; document.body.classList.toggle('noscroll', !!D.fs); ctx.render(); }; }
   if (!window.__dfsEsc) { window.__dfsEsc = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && D.fs) { D.fs = false; document.body.classList.remove('noscroll'); ctx.render(); } }); }
-  $$('[data-djump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.djump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  // headings are sticky: a stuck heading looks "already at the top", so scrollIntoView never moved UP — measure it un-stuck and scroll the box ourselves
+  $$('[data-djump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.djump); if (!t) return;
+    const sc = t.closest('.cxpage'); const box = sc && /auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight ? sc : null;
+    const ps = t.style.position; t.style.position = 'static'; const top = t.getBoundingClientRect().top; t.style.position = ps;
+    if (box) box.scrollTo({ top: Math.max(0, box.scrollTop + top - box.getBoundingClientRect().top - 6), behavior: 'smooth' });
+    else window.scrollTo({ top: Math.max(0, window.scrollY + top - 80), behavior: 'smooth' }); });
   // highlight the side tab of the part being read
   { const mark = () => { const hs = [...document.querySelectorAll('.cxall .cxallh')]; if (!hs.length) return; let cur = hs[0].id;
       for (const h of hs) { if (h.getBoundingClientRect().top <= 140) cur = h.id; else break; }
