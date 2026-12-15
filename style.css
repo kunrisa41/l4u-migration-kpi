@@ -849,3 +849,5 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .qlink{display:flex;align-items:center;gap:14px;padding:22px 20px;border-radius:14px;background:var(--qc);color:#fff;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform .12s,box-shadow .12s}
 .qlink:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.18)}
 .qlink .qi{font-size:34px;line-height:1}.qlink b{display:block;font-size:19px}.qlink small{display:block;font-size:13px;opacity:.9;margin-top:2px}
+.qlinks.sm{gap:8px;margin:12px 0 4px}.qlinks.sm .qlink{padding:9px 12px;gap:8px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.1)}.qlinks.sm .qi{font-size:20px}.qlinks.sm b{font-size:14px}.qlinks.sm small{font-size:11.5px}
+.qlinks.sm{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}

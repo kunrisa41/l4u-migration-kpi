@@ -1258,7 +1258,7 @@ function activityModal(kind, a, pre) {
     <div id="nschk" class="subbox" style="${a.status === 'No-show' ? '' : 'display:none'}"><div class="small"><b>❌ No-show: ติ๊กให้ครบก่อนบันทึก</b> <span class="req">*</span></div>
       ${NS_CALLS.map(([k, t]) => `<label class="ci"><input type="checkbox" data-ns="${k}" ${((a.checklist || {}).ns || {})[k] ? 'checked' : ''}> <span>${t}</span></label>`).join('')}</div>
     <p class="small muted">No-show / ติดปัญหา จะถูกบันทึกลง "ปัญหา & Followup" ให้อัตโนมัติ (ใช้ปรับเป้า KPI ให้ยุติธรรม) · ถ้าเลื่อนนัด ให้เปลี่ยนวันเวลานัดด้านบนแล้วเลือก "เลื่อนนัด"</p>` : ''}
-  ${!isAp ? '<div id="a_pl"></div>' : ''}${!isAp ? `<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
+  ${!isAp ? '<div id="a_pl"></div>' : ''}${!isAp ? `${quickCard(true)}<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
     <div class="cl">${LIVE_STEPS.map(x => `<div class="ls"><span>${esc(x.t)}${x.opt ? ' <span class="small muted">(ไม่บังคับ)</span>' : ' <span class="req">*</span>'}</span>
       <span class="seg">${(x.opt ? ['Yes', 'No'] : x.na ? ['Yes', 'N/A', 'No'] : ['Yes', 'No']).map(v => `<label><input type="radio" name="ck_${x.k}" data-ck="${x.k}" value="${v}" ${chk[x.k] === v ? 'checked' : ''}><b>${v === 'Yes' ? '✓' : v === 'No' ? '✗' : 'N/A'}</b></label>`).join('')}</span></div>`).join('')}</div>
     <div class="sec">หลังวางสาย</div>
@@ -1530,13 +1530,13 @@ function embedSrc(u, mode, jump) {
 }
 function gLoginUrl(u) { return 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(gAcct()) + '&continue=' + encodeURIComponent(u || 'https://docs.google.com/'); }
 /* 🚀 big direct links on the Dashboard (instead of an embedded sheet) — URLs come from the Tools page links */
-function quickCard() {
+function quickCard(small) {
   const L = toolsList(), find = re => (L.find(x => re.test(x.n || '')) || {}).u;
   const B = [['💳', 'Drop Stripe', 'ใส่ลิงก์ Stripe ของร้าน', find(/stripe link/i), '#635BFF'],
     ['📋', 'Monday.com · 486 Operation Tracker', 'Migration Master Data', find(/486/), '#FF3D57'],
     ['🔘', 'Add Button by IT', 'ขอ IT เพิ่มปุ่ม', find(/add button/i), '#00A884']].filter(b => b[3]);
   if (!B.length) return '';
-  return `<div class="card qlinks">${B.map(([i, t, d, u, c]) => `<a class="qlink" href="${esc(u)}" target="_blank" rel="noopener" style="--qc:${c}"><span class="qi">${i}</span><span><b>${esc(t)}</b><small>${esc(d)} ↗</small></span></a>`).join('')}</div>`;
+  return `<div class="${small ? 'qlinks sm' : 'card qlinks'}">${B.map(([i, t, d, u, c]) => `<a class="qlink" href="${esc(u)}" target="_blank" rel="noopener" style="--qc:${c}"><span class="qi">${i}</span><span><b>${esc(t)}</b><small>${esc(d)} ↗</small></span></a>`).join('')}</div>`;
 }
 function sheetCard() {
   const list = embeds(); if (!list.length && !isMgr()) return '';
@@ -2626,6 +2626,7 @@ async function viewFlow() {
       <button class="btn r" data-new="live">🔴 Record LIVE</button></div>
     <div class="fsteps"><a href="#flpl" class="fchip a">✅ Pre-Live Check</a>${FLOW.map((s, i) => `<a href="#st${i}" class="fchip">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#after" class="fchip a">A. How-to</a><a href="#flyers" class="fchip a">B. Flyers</a><a href="#after" class="fchip a">C–D เว็บ / 486</a><a href="#oldsys" class="fchip a">E. ปิดระบบร้านเก่า</a><a href="#fpick" class="fchip a">F. บันทึก LIVE</a><a href="#feedback" class="fchip a">G. Feedback & Tools</a></div>
     ${flowTop()}</div>
+  ${quickCard()}
   ${flowSaved()}
   ${flowRec() ? `<div class="card" id="flpl">${livePlSection(flowRec().store_name)}
     <label style="margin-top:10px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="flnote" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc(flowRec().notes || '')}</textarea></div>` : ''}
