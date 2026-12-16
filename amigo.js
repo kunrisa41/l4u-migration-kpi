@@ -2,6 +2,7 @@
 export const AMIGO_GUIDES = [
 {
 "id": "create-store",
+"aud": "internal",
 "title": "How to Create Account",
 "sub": "สร้างร้านใหม่ใน Restaurant Portal (ตัวอย่าง: Charng Thai Restaurant, Hackensack)",
 "video": "amigo/create-store/video.mp4",
@@ -402,6 +403,7 @@ export const AMIGO_GUIDES = [
 },
 {
 "id": "connect-domain",
+"aud": "internal",
 "title": "How to Connect Domain",
 "sub": "เชื่อมโดเมนของร้านกับเว็บไซต์ Food Amigo ผ่าน Cloudflare DNS (ตัวอย่าง: bowlandbasil.com.au)",
 "video": "amigo/connect-domain/video.mp4",
@@ -509,6 +511,7 @@ export const AMIGO_GUIDES = [
 },
 {
 "id": "own-delivery",
+"aud": "internal",
 "title": "How to Setup Own Delivery",
 "sub": "เปิด Delivery ของร้านเอง และตั้งเขตส่ง ค่าส่ง ยอดขั้นต่ำ (ตัวอย่าง: Thai Kasinee)",
 "video": "amigo/own-delivery/video.mp4",
@@ -611,6 +614,7 @@ export const AMIGO_GUIDES = [
 },
 {
 "id": "busy-mode",
+"aud": "customer",
 "title": "How to Set Busy Mode",
 "sub": "ร้านยุ่ง ออเดอร์เยอะ → เพิ่มเวลาเตรียมอาหารชั่วคราว ลูกค้าเห็นเวลารับ/ส่งที่นานขึ้น · มีเสียงบรรยาย (ตัวอย่าง: Siam Orchid)",
 "video": "amigo/busy-mode/video.mp4",
@@ -668,6 +672,7 @@ export const AMIGO_GUIDES = [
 },
 {
 "id": "restaurant-backend",
+"aud": "customer",
 "title": "How to Use Your Restaurant Admin (Backend)",
 "sub": "สำหรับส่งร้าน · พาดูหลังบ้านทั้งหมด: ยอดขาย · รายงาน · เมนู · โปรโมชัน · เวลาเปิด-ปิด · การจ่ายเงิน · แก้เว็บไซต์",
 "video": "amigo/restaurant-backend/video.mp4",
@@ -843,6 +848,7 @@ export const AMIGO_GUIDES = [
 },
 {
 "id": "printer-connect",
+"aud": "customer",
 "title": "Connect a Receipt Printer (Order Inbox)",
 "sub": "สำหรับส่งร้าน · เชื่อมเครื่องปริ้นใบเสร็จกับแอป Order Inbox: Printer settings → Allow → เลือกเครื่องปริ้น → ขนาดกระดาษ → Test print → ปริ้นออเดอร์",
 "video": "amigo/printer-connect/video.mp4",
@@ -950,6 +956,7 @@ export const AMIGO_GUIDES = [
 },
 {
 "id": "first-delivery-howto",
+"aud": "customer",
 "title": "Delivery Orders with FIRST (3rd-party Delivery)",
 "sub": "สำหรับส่งร้าน · ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST: รับออเดอร์ · เวลาเตรียม · คนขับ · สถานะ · ถ้า FIRST ยกเลิก",
 "video": "amigo/first-delivery/video.mp4",
@@ -1126,7 +1133,7 @@ export const AMIGO_GUIDES = [
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
-  { id: 'first-delivery', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
+  { id: 'first-delivery', aud: 'internal', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th.png', en: 'amigo/first-delivery/flow-en.png' },
     video: 'amigo/first-delivery/video.mp4', videoTitle: 'วิดีโอสอนร้าน: ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST (3 นาที · อังกฤษ)', guide: 'first-delivery-howto',
     extras: [{ title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
@@ -1145,23 +1152,27 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know', 'gtk'], 'Deep dive': ['🔬 Deep dive', 'deep'] };
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
-export function mountGuides(el, getUrls, st = {}, getLib) {
+export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
     try { await navigator.clipboard.writeText(b.dataset.amsh); b.textContent = '✓ คัดลอกแล้ว'; } catch (err) { prompt('คัดลอกลิงก์นี้', b.dataset.amsh); } }); }
   const draw = () => {
+    const audBar = g => { if (st.pub) return ''; const cust = g.aud === 'customer'; const u = share && share.get(g.id);
+      return `<div class="audbar ${cust ? 'cust' : 'int'}"><span class="audtag">${cust ? '🤝 FOR CUSTOMER · ส่งให้ร้านได้' : '🔒 INTERNAL · ทีมใช้ตั้งค่า ห้ามส่งให้ร้าน'}</span>
+        ${cust ? (u ? `<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">▶ เปิดวิดีโอใน Drive</a><button class="btn s p" data-amsh="${esc(u)}">🔗 Copy ลิงก์ส่งร้าน</button>` : `<span class="small">ยังไม่มีลิงก์ Drive สำหรับส่งร้าน</span>`)
+          + (share && share.mgr ? `<button class="btn s" data-amshset="${esc(g.id)}">✏️ ${u ? 'แก้' : 'ใส่'}ลิงก์ Drive</button>` : '') : ''}</div>`; };
     const guide = g => { const mode = st[g.id] || 'video';
       const step = s => `<div class="amstep" id="amst-${g.id}-${s.n}"><div class="amnum">${s.n}</div><div class="ambody"><div class="amt">${esc(s.t)}</div><div class="amd">${esc(s.d)}</div>
         <div class="amen">${esc(s.en)} — ${esc(s.ed)}</div>
         <div class="amimgw"><img class="amimg" data-amimg="${esc(s.img)}" alt="" loading="lazy"><button class="btn s amjump" data-amjump="${g.id}" data-at="${s.at}">▶ ดูตรงนี้ในวิดีโอ (${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')})</button></div></div></div>`;
       const doc = g.sections.map(sec => `<h3 class="amsec">${esc(sec.t)} <small>ขั้นที่ ${sec.from}–${sec.to}</small></h3>${g.steps.filter(x => x.n >= sec.from && x.n <= sec.to).map(step).join('')}`).join('');
-      return `<div class="card amguide" id="amg-${g.id}"><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">📘 ${esc(g.title)} <small>${esc(g.sub)} · ${g.steps.length} ขั้นตอน · วิดีโอ ${g.mins} นาที</small></h2>
+      return `<div class="card amguide aud-${g.aud || 'internal'}" id="amg-${g.id}">${audBar(g)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">📘 ${esc(g.title)} <small>${esc(g.sub)} · ${g.steps.length} ขั้นตอน · วิดีโอ ${g.mins} นาที</small></h2>
         <div class="seg"><button class="${mode === 'video' ? 'on' : ''}" data-amode="${g.id}" data-v="video">🎬 วิดีโอ</button><button class="${mode === 'doc' ? 'on' : ''}" data-amode="${g.id}" data-v="doc">📄 เอกสาร</button></div>
         ${mode === 'doc' ? `<button class="btn s" data-amprint="${g.id}">🖨️ พิมพ์ / PDF</button>` : ''}</div>
         ${mode === 'video' ? `<video class="amvid" id="amv-${g.id}" data-amvid="${esc(g.video)}" controls preload="metadata" playsinline></video>
           <div class="small muted" style="margin-top:6px">ในวิดีโอมีคำอธิบายภาษาอังกฤษทุกขั้น · ถ้าอยากอ่านทีละขั้นเป็นภาษาไทยพร้อมรูป กด 📄 เอกสาร</div>`
           : `<div class="amtoc">${g.sections.map(sec => `<a href="#" data-amto="${g.id}-${sec.from}">${esc(sec.t)}</a>`).join('')}</div>${doc}`}</div>`; };
     const docCard = d => { const lang = st['doc-' + d.id] || 'th';
-      return `<div class="card amguide" id="amg-${d.id}"><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
+      return `<div class="card amguide aud-${d.aud || 'internal'}" id="amg-${d.id}">${audBar(d)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
         <div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a></div>
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
@@ -1190,8 +1201,13 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
           <span class="small muted">มือใหม่: ดู M1-01 ก่อน แล้วดู M2 ทั้งหมด · บอก Food Amigo ด้วยรหัส เช่น M3-04</span></div>
         ${mods.length ? mods.map(m => `<details class="vlmod" ${q || lv || st.libOpenMod === m ? 'open' : ''} data-vlmod="${esc(m)}"><summary><b>${esc(m)}</b> <span class="small muted">${rows.filter(r => (r.module || 'อื่นๆ') === m).length} วิดีโอ</span></summary>${rows.filter(r => (r.module || 'อื่นๆ') === m).map(row).join('')}</details>`).join('')
           : '<p class="muted">ไม่พบวิดีโอที่ค้นหา</p>'}</div>`; };
-    el.innerHTML = libCard() + `<h3 class="amsec">📑 เอกสาร Food Amigo</h3>` + AMIGO_DOCS.map(docCard).join('') + `<h3 class="amsec">🎓 คู่มือทีละขั้น</h3>` + AMIGO_GUIDES.map(guide).join('') +
-      `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`;
+    const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a;
+    const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
+    el.innerHTML = (st.pub ? '' : `<div class="card audnav"><b>แสดง:</b> ${[['', 'ทั้งหมด'], ['customer', '🤝 For customer (ส่งให้ร้านได้)'], ['internal', '🔒 Internal (ทีมใช้ตั้งค่า)']].map(([k, t]) => `<button class="btn s ${af === k ? 'p' : ''}" data-amaud="${k}">${t}</button>`).join('')}
+        <span class="small muted">ส่งร้านได้เฉพาะ 🤝 · คลิปทั้งหมดในหน้านี้ต้องล็อกอินถึงจะดูได้ ถ้าจะส่งคนข้างนอกให้ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive) หรือ 🔗 ลิงก์แชร์ด้านบน (เห็นเฉพาะ 🤝)</span></div>`)
+      + (st.pub ? AMIGO_GUIDES.filter(pick('customer')).map(guide).join('') : grp('customer', '🤝 For customer', 'วิดีโอ / คู่มือที่ส่งให้ร้านดูได้') + grp('internal', '🔒 Internal setup', 'ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน')
+      + (!af || af === 'internal' ? libCard() : '')) + (st.pub ? '' :
+      `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`);
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
@@ -1199,6 +1215,9 @@ export function mountGuides(el, getUrls, st = {}, getLib) {
     el.querySelectorAll('[data-vllv]').forEach(b => b.onclick = () => { st.libLv = b.dataset.vllv; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-vlplay]').forEach(b => b.onclick = () => { const id = b.dataset.vlplay; st.libOpen = st.libOpen === id ? null : id; const d = b.closest('details'); if (d) st.libOpenMod = d.dataset.vlmod; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('details[data-vlmod]').forEach(d => d.addEventListener('toggle', () => { if (d.open) st.libOpenMod = d.dataset.vlmod; }));
+    el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
+    el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;
+      if (v.trim() && !/^https:\/\/(drive|docs)\.google\.com\//.test(v.trim())) return alert('ต้องเป็นลิงก์ Google Drive'); await share.set(id, v.trim()); const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amex]').forEach(b => b.onclick = () => { st[b.dataset.amex] = +b.dataset.i; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });

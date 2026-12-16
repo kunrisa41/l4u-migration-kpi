@@ -851,3 +851,11 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .qlink .qi{font-size:34px;line-height:1}.qlink b{display:block;font-size:19px}.qlink small{display:block;font-size:13px;opacity:.9;margin-top:2px}
 .qlinks.sm{gap:8px;margin:12px 0 4px}.qlinks.sm .qlink{padding:9px 12px;gap:8px;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.1)}.qlinks.sm .qi{font-size:20px}.qlinks.sm b{font-size:14px}.qlinks.sm small{font-size:11.5px}
 .qlinks.sm{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+/* Food Amigo: internal vs customer */
+.audnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.audh{margin:22px 0 8px;padding:10px 14px;border-radius:10px;font-size:20px}.audh small{font-weight:400;font-size:13px;margin-left:6px}
+.audh.customer{background:#ECFDF5;color:#065F46;border-left:6px solid #10B981}.audh.internal{background:#F1F5F9;color:#334155;border-left:6px solid #64748B}
+.amguide.aud-customer{border-top:5px solid #10B981}.amguide.aud-internal{border-top:5px solid #94A3B8}
+.audbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 10px;padding:8px 10px;border-radius:8px}
+.audbar.cust{background:#ECFDF5}.audbar.int{background:#F1F5F9}
+.audtag{font-size:12px;font-weight:700;letter-spacing:.04em;margin-right:auto}.audbar.cust .audtag{color:#047857}.audbar.int .audtag{color:#475569}
