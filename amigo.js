@@ -1158,8 +1158,9 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
   const draw = () => {
     const audBar = g => { if (st.pub) return ''; const cust = g.aud === 'customer'; const u = share && share.get(g.id);
       return `<div class="audbar ${cust ? 'cust' : 'int'}"><span class="audtag">${cust ? '🤝 FOR CUSTOMER · ส่งให้ร้านได้' : '🔒 INTERNAL · ทีมใช้ตั้งค่า ห้ามส่งให้ร้าน'}</span>
-        ${cust ? (u ? `<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">▶ เปิดวิดีโอใน Drive</a><button class="btn s p" data-amsh="${esc(u)}">🔗 Copy ลิงก์ส่งร้าน</button>` : `<span class="small">ยังไม่มีลิงก์ Drive สำหรับส่งร้าน</span>`)
-          + (share && share.mgr ? `<button class="btn s" data-amshset="${esc(g.id)}">✏️ ${u ? 'แก้' : 'ใส่'}ลิงก์ Drive</button>` : '') : ''}</div>`; };
+        ${u ? `<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">▶ เปิดวิดีโอใน Drive${cust ? '' : ' (เฉพาะทีม)'}</a><button class="btn s ${cust ? 'p' : ''}" data-amsh="${esc(u)}">🔗 Copy ลิงก์${cust ? 'ส่งร้าน' : ' (ภายใน)'}</button>`
+          : `<span class="small">ยังไม่มีลิงก์ Drive</span>`}
+        ${share && share.mgr ? `<button class="btn s" data-amshset="${esc(g.id)}">✏️ ${u ? 'แก้' : 'ใส่'}ลิงก์ Drive</button>` : ''}</div>`; };
     const guide = g => { const mode = st[g.id] || 'video';
       const step = s => `<div class="amstep" id="amst-${g.id}-${s.n}"><div class="amnum">${s.n}</div><div class="ambody"><div class="amt">${esc(s.t)}</div><div class="amd">${esc(s.d)}</div>
         <div class="amen">${esc(s.en)} — ${esc(s.ed)}</div>
