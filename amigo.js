@@ -842,6 +842,113 @@ export const AMIGO_GUIDES = [
 ]
 },
 {
+"id": "printer-connect",
+"title": "Connect a Receipt Printer (Order Inbox)",
+"sub": "สำหรับส่งร้าน · เชื่อมเครื่องปริ้นใบเสร็จกับแอป Order Inbox: Printer settings → Allow → เลือกเครื่องปริ้น → ขนาดกระดาษ → Test print → ปริ้นออเดอร์",
+"video": "amigo/printer-connect/video.mp4",
+"mins": 2,
+"sections": [
+{
+"t": "เชื่อมเครื่องปริ้น",
+"from": 1,
+"to": 5
+},
+{
+"t": "เช็คและตั้งค่าการปริ้น",
+"from": 6,
+"to": 7
+},
+{
+"t": "ปริ้นออเดอร์",
+"from": 8,
+"to": 9
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "เปิด Printer settings",
+"d": "เปิดเมนูด้านซ้าย กด Printer settings · ใต้ Receipts print to ตอนนี้ใช้เครื่องปริ้นในแท็บเล็ต (Built-in) → ใต้ External printer กด Connect a printer",
+"en": "Open Printer settings",
+"ed": "On your Order Inbox tablet, open Printer settings from the menu on the left. Under Receipts print to, the tablet's built-in printer is selected. To use a receipt printer, tap Connect a printer.",
+"img": "amigo/printer-connect/s01.jpg",
+"at": 7.9
+},
+{
+"n": 2,
+"t": "กด Allow ค้นหาอุปกรณ์ใกล้เคียง",
+"d": "ครั้งแรกแท็บเล็ตจะถามสิทธิ์ค้นหาอุปกรณ์ใกล้เคียง → กด Allow เพื่อให้ Order Inbox หาเครื่องปริ้นเจอ",
+"en": "Allow nearby devices",
+"ed": "The first time, the tablet asks for permission to find nearby devices. Tap Allow, so Order Inbox can find your printer.",
+"img": "amigo/printer-connect/s02.jpg",
+"at": 20.6
+},
+{
+"n": 3,
+"t": "หาเครื่องปริ้นในแท็บ Available",
+"d": "เปิดเครื่องปริ้น ต่อ Wi-Fi เดียวกัน หรือจับคู่ Bluetooth · ไม่เจอให้กด Search → กด Connect ที่เครื่องปริ้นของร้าน",
+"en": "Find your printer",
+"ed": "Open the Available tab. Make sure the printer is switched on and on the same Wi-Fi, or paired by Bluetooth. If you don't see it, tap Search. Then tap Connect next to your printer.",
+"img": "amigo/printer-connect/s03.jpg",
+"at": 29.4
+},
+{
+"n": 4,
+"t": "เลือกขนาดกระดาษแล้ว Save",
+"d": "ขึ้น Connected แล้วเลือก Paper width (ส่วนใหญ่ 80 mm) → กด Save",
+"en": "Choose paper width and save",
+"ed": "When it shows Connected, choose the paper width. Most receipt printers use 80 millimetres. Then tap Save.",
+"img": "amigo/printer-connect/s04.jpg",
+"at": 41.2
+},
+{
+"n": 5,
+"t": "บันทึกเครื่องปริ้นแล้ว",
+"d": "ขึ้น Printer saved · เครื่องปริ้นอยู่ในแท็บ Saved สถานะ Connected",
+"en": "Printer saved",
+"ed": "You'll see Printer saved, and your printer now appears in the Saved tab, marked Connected.",
+"img": "amigo/printer-connect/s05.jpg",
+"at": 48.5
+},
+{
+"n": 6,
+"t": "พร้อมปริ้น + Test print",
+"d": "ปิดหน้านี้ · Printer settings ขึ้น Ready to print และเลือก External printer แล้ว → กด Test print เช็คว่าปริ้นออก",
+"en": "Ready to print",
+"ed": "Close this screen. Printer settings now shows Ready to print, with your printer selected under External printer. Tap Test print to check that it prints.",
+"img": "amigo/printer-connect/s06.jpg",
+"at": 54.6
+},
+{
+"n": 7,
+"t": "ปริ้นออเดอร์ใหม่อัตโนมัติ",
+"d": "เปิด Print new orders automatically ไว้ ออเดอร์ใหม่จะปริ้นเอง · ตั้งจำนวนสำเนาต่อออเดอร์ได้ (Copies per order)",
+"en": "Automatic printing",
+"ed": "Keep Print new orders automatically switched on, so every new order prints by itself. You can also choose how many copies print for each order.",
+"img": "amigo/printer-connect/s07.jpg",
+"at": 64.4
+},
+{
+"n": 8,
+"t": "ปริ้นออเดอร์ซ้ำ",
+"d": "Order History → กดออเดอร์ → กด Print",
+"en": "Print an order again",
+"ed": "To print an order again, open Order History, tap the order, then tap Print.",
+"img": "amigo/printer-connect/s08.jpg",
+"at": 73.7
+},
+{
+"n": 9,
+"t": "ใบเสร็จออกจากเครื่องปริ้น",
+"d": "ใบเสร็จออกทันที · เครื่องปริ้นพร้อมรับออเดอร์ใหม่แล้ว",
+"en": "Your receipt prints",
+"ed": "The receipt prints straight away. That's it: your printer is connected and ready for new orders.",
+"img": "amigo/printer-connect/s09.jpg",
+"at": 79.1
+}
+]
+},
+{
 "id": "first-delivery-howto",
 "title": "Delivery Orders with FIRST (3rd-party Delivery)",
 "sub": "สำหรับส่งร้าน · ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST: รับออเดอร์ · เวลาเตรียม · คนขับ · สถานะ · ถ้า FIRST ยกเลิก",
