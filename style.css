@@ -859,3 +859,7 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .audbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-4px 0 10px;padding:8px 10px;border-radius:8px}
 .audbar.cust{background:#ECFDF5}.audbar.int{background:#F1F5F9}
 .audtag{font-size:12px;font-weight:700;letter-spacing:.04em;margin-right:auto}.audbar.cust .audtag{color:#047857}.audbar.int .audtag{color:#475569}
+.amsearch{padding:12px 14px}.amsearch input{width:100%;font-size:17px;padding:12px 16px;border-radius:12px;border:1.5px solid #CBD5E1}
+.amres .amrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid #F1F5F9}.amres .amrow:first-of-type{margin-top:8px}
+.audmini{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px}.audmini.c{background:#D1FAE5;color:#047857}.audmini.i{background:#E2E8F0;color:#475569}
+.amstep.amflash{background:#FEF9C3;transition:background .3s;border-radius:10px}

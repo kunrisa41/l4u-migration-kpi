@@ -1202,12 +1202,20 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           <span class="small muted">มือใหม่: ดู M1-01 ก่อน แล้วดู M2 ทั้งหมด · บอก Food Amigo ด้วยรหัส เช่น M3-04</span></div>
         ${mods.length ? mods.map(m => `<details class="vlmod" ${q || lv || st.libOpenMod === m ? 'open' : ''} data-vlmod="${esc(m)}"><summary><b>${esc(m)}</b> <span class="small muted">${rows.filter(r => (r.module || 'อื่นๆ') === m).length} วิดีโอ</span></summary>${rows.filter(r => (r.module || 'อื่นๆ') === m).map(row).join('')}</details>`).join('')
           : '<p class="muted">ไม่พบวิดีโอที่ค้นหา</p>'}</div>`; };
-    const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a;
+    const qn = x => String(x || '').toLowerCase().normalize('NFC'); const qw = qn(st.q).split(/\s+/).filter(Boolean);
+    const hay = x => qn([x.title, x.sub, x.note, x.videoTitle, ...(x.extras || []).map(e => e.title + ' ' + e.note), ...(x.steps || []).map(z => [z.t, z.d, z.en, z.ed].join(' '))].join(' '));
+    const hit = x => !qw.length || qw.every(w => hay(x).includes(w));
+    const stepHits = x => !qw.length ? [] : (x.steps || []).filter(z => qw.every(w => qn([z.t, z.d, z.en, z.ed].join(' ')).includes(w)));
+    const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a && hit(x);
     const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
-    el.innerHTML = (st.pub ? '' : `<div class="card audnav"><b>แสดง:</b> ${[['', 'ทั้งหมด'], ['customer', '🤝 For customer (ส่งให้ร้านได้)'], ['internal', '🔒 Internal (ทีมใช้ตั้งค่า)']].map(([k, t]) => `<button class="btn s ${af === k ? 'p' : ''}" data-amaud="${k}">${t}</button>`).join('')}
+    const allHits = [...AMIGO_DOCS, ...AMIGO_GUIDES].filter(x => (!st.pub || x.aud === 'customer') && hit(x));
+    const results = qw.length ? `<div class="card amres"><b>🔎 พบ ${allHits.length} หัวข้อ</b> สำหรับ “${esc(st.q)}”${allHits.length ? '' : ' — ลองคำอื่น เช่น printer, busy, domain, delivery, Stripe, เมนู'}
+        ${allHits.map(x => { const sh = stepHits(x).slice(0, 6); return `<div class="amrow"><a href="#" data-amto-guide="${esc(x.id)}">${x.steps ? '📘' : x.icon || '📑'} <b>${esc(x.title)}</b></a> <span class="audmini ${x.aud === 'customer' ? 'c' : 'i'}">${x.aud === 'customer' ? '🤝 customer' : '🔒 internal'}</span>
+          ${sh.map(z => `<button class="btn s" data-amhit="${esc(x.id)}" data-n="${z.n}">ขั้นที่ ${z.n}: ${esc(z.t)}</button>`).join('')}</div>`; }).join('')}</div>` : '';
+    el.innerHTML = `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>` + results + (st.pub ? '' : `<div class="card audnav"><b>แสดง:</b> ${[['', 'ทั้งหมด'], ['customer', '🤝 For customer (ส่งให้ร้านได้)'], ['internal', '🔒 Internal (ทีมใช้ตั้งค่า)']].map(([k, t]) => `<button class="btn s ${af === k ? 'p' : ''}" data-amaud="${k}">${t}</button>`).join('')}
         <span class="small muted">ส่งร้านได้เฉพาะ 🤝 · คลิปทั้งหมดในหน้านี้ต้องล็อกอินถึงจะดูได้ ถ้าจะส่งคนข้างนอกให้ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive) หรือ 🔗 ลิงก์แชร์ด้านบน (เห็นเฉพาะ 🤝)</span></div>`)
       + (st.pub ? AMIGO_GUIDES.filter(pick('customer')).map(guide).join('') : grp('customer', '🤝 For customer', 'วิดีโอ / คู่มือที่ส่งให้ร้านดูได้') + grp('internal', '🔒 Internal setup', 'ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน')
-      + (!af || af === 'internal' ? libCard() : '')) + (st.pub ? '' :
+      + ((!af || af === 'internal') && !qw.length ? libCard() : '')) + (st.pub || qw.length ? '' :
       `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`);
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
@@ -1216,6 +1224,11 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-vllv]').forEach(b => b.onclick = () => { st.libLv = b.dataset.vllv; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-vlplay]').forEach(b => b.onclick = () => { const id = b.dataset.vlplay; st.libOpen = st.libOpen === id ? null : id; const d = b.closest('details'); if (d) st.libOpenMod = d.dataset.vlmod; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('details[data-vlmod]').forEach(d => d.addEventListener('toggle', () => { if (d.open) st.libOpenMod = d.dataset.vlmod; }));
+    const q = el.querySelector('#amq'); let qt;
+    if (q) { if (st.qf) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); st.qf = false; }
+      q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { st.q = q.value; st.qf = true; draw(); }, 250); }; }
+    el.querySelectorAll('[data-amhit]').forEach(b => b.onclick = () => { const id = b.dataset.amhit, n = b.dataset.n; st[id] = 'doc'; draw();
+      const t = document.getElementById(`amst-${id}-${n}`); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('amflash'); setTimeout(() => t.classList.remove('amflash'), 2200); } });
     el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
     el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;
       if (v.trim() && !/^https:\/\/(drive|docs)\.google\.com\//.test(v.trim())) return alert('ต้องเป็นลิงก์ Google Drive'); await share.set(id, v.trim()); const y = window.scrollY; draw(); window.scrollTo(0, y); });
