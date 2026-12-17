@@ -847,6 +847,73 @@ export const AMIGO_GUIDES = [
 ]
 },
 {
+"id": "sold-out",
+"aud": "customer",
+"title": "How to Mark a Dish Sold Out (Order Inbox)",
+"sub": "สำหรับส่งร้าน · ตั้งเมนูหมด / เปิดขายอีกครั้งจากแท็บเล็ต: Menu → Show items → กดสวิตช์ In Stock / Out of Stock",
+"video": "amigo/sold-out/video.mp4",
+"mins": 1,
+"sections": [
+{
+"t": "ตั้งเมนูหมด",
+"from": 1,
+"to": 4
+},
+{
+"t": "เปิดขายอีกครั้ง",
+"from": 5,
+"to": 5
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "เปิดเมนู",
+"d": "กด Menu ที่แถบด้านซ้าย จะเห็นหมวดเมนูทั้งหมดของร้าน",
+"en": "Open Menu",
+"ed": "On your Order Inbox tablet, tap Menu on the left. You'll see all of your menu categories.",
+"img": "amigo/sold-out/s01.jpg",
+"at": 7.7
+},
+{
+"n": 2,
+"t": "เปิดหมวดอาหาร",
+"d": "กด Show items ที่หมวดที่ต้องการ จะเห็นรายการอาหาร แต่ละรายการมีสวิตช์ In Stock",
+"en": "Open a category",
+"ed": "Tap Show items next to a category to see its dishes. Each dish has an In Stock switch.",
+"img": "amigo/sold-out/s02.jpg",
+"at": 13.9
+},
+{
+"n": 3,
+"t": "ตั้งเมนูหมด (Sold out)",
+"d": "กดสวิตช์ของเมนูที่หมด → สวิตช์เป็นสีเทา ขึ้น Out of Stock ลูกค้าสั่งออนไลน์ไม่ได้ · ตั้งหมดได้หลายเมนู",
+"en": "Mark a dish sold out",
+"ed": "To mark a dish as sold out, tap its switch. It turns grey and shows Out of Stock, so customers can't order it online. You can mark as many dishes as you need.",
+"img": "amigo/sold-out/s03.jpg",
+"at": 20.1
+},
+{
+"n": 4,
+"t": "หมดทุกหมวด",
+"d": "เมนูเดียวกันที่อยู่หลายหมวด จะขึ้น Out of Stock ทุกหมวดเอง เช่น Spring Roll ในหมวด Entree",
+"en": "Sold out everywhere",
+"ed": "If the same dish is in more than one category, it is sold out everywhere. Here, Spring Roll also shows Out of Stock under Entree.",
+"img": "amigo/sold-out/s04.jpg",
+"at": 30.7
+},
+{
+"n": 5,
+"t": "เปิดขายอีกครั้ง",
+"d": "ของกลับมามีแล้ว กดสวิตช์อีกครั้ง → ขึ้น In Stock ลูกค้าสั่งได้ตามปกติ",
+"en": "Back in stock",
+"ed": "When the dish is available again, tap the switch to turn it back on. It shows In Stock, and customers can order it again.",
+"img": "amigo/sold-out/s05.jpg",
+"at": 39.7
+}
+]
+},
+{
 "id": "printer-connect",
 "aud": "customer",
 "title": "Connect a Receipt Printer (Order Inbox)",
