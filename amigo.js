@@ -1220,9 +1220,12 @@ const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
+const AMPAGES = [['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
+  ['billing', '💳', 'Billing Flow', 'FIRST Delivery × Food Amigos', '#9A3412'], ['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91']];
+const pageOf = id => { if (id === 'first-delivery') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
 export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
-    try { await navigator.clipboard.writeText(b.dataset.amsh); b.textContent = '✓ คัดลอกแล้ว'; } catch (err) { prompt('คัดลอกลิงก์นี้', b.dataset.amsh); } }); }
+    try { await navigator.clipboard.writeText(b.dataset.amsh); const o = b.dataset.lbl || (b.dataset.lbl = b.innerHTML); b.innerHTML = '✓ คัดลอกแล้ว'; b.classList.add('amcopied'); setTimeout(() => { b.innerHTML = o; b.classList.remove('amcopied'); }, 1500); } catch (err) { prompt('คัดลอก', b.dataset.amsh); } }); }
   const draw = () => {
     const audBar = g => { if (st.pub) return ''; const cust = g.aud === 'customer'; const u = share && share.get(g.id);
       return `<div class="audbar ${cust ? 'cust' : 'int'}"><span class="audtag">${cust ? '🤝 FOR CUSTOMER · ส่งให้ร้านได้' : '🔒 INTERNAL · ทีมใช้ตั้งค่า ห้ามส่งให้ร้าน'}</span>
@@ -1278,24 +1281,41 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a && hit(x);
     const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(x => x.id !== 'first-delivery').filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
     const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const k = 'bill-tab'; const cur = Math.min(+(st[k] || 0), BILL_PAGES.length - 1);
-      const open = st.billOpen || (qw.length && fd && hit(fd));
-      return `<details class="card amguide aud-internal ambill" id="amg-billing" ${open ? 'open' : ''}><summary><h2 style="margin:0;display:inline">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Flow ทั้งหมด · Onboarding · ราคาค่าส่ง · วิดีโอ — กดเพื่อเปิด/ปิด</small></h2></summary>
+      return `<div class="card amguide aud-internal" id="amg-billing"><h2 style="margin:0 0 8px">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Flow ทั้งหมด · Onboarding · ราคาค่าส่ง · วิดีโอ </small></h2>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span></div>
         <div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px"><h3 class="amsec" style="flex:1;margin:0">💳 Billing flow process · Food Amigos × FIRST Delivery <small>เพิ่ม 2026-12-21</small></h3></div>
           <div class="small muted" style="margin-bottom:6px">ใครจ่ายเงินใคร (รับเงิน + คืนค่าส่ง) · เอกสาร FIRST: เทียบแบบเดิม (A) กับ FIRST ใน Food Amigos (B) · ตัวอย่างออเดอร์ $40</div>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="${k}" data-i="${i}">${esc(p[0])}</button>`).join('')}
             <a class="btn s" data-amopen="${esc(BILL_PAGES[cur][1])}" href="#" target="_blank" rel="noopener">🔍 เต็มจอ / ดาวน์โหลด</a></div>
           <div class="amdoc"><img data-amimg="${esc(BILL_PAGES[cur][1])}" alt="${esc(BILL_PAGES[cur][0])}" loading="lazy"></div></div>
-        ${fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest') : ''}</details>`; };
+        ${fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest').replace('id="amg-first-delivery"', 'id="amg-first-delivery" ') : ''}</div>`; };
+    const credsCard = () => { const C = st.creds; const line = c => `${c.flag || ''} ${c.country}\nURL: ${c.url}\nEmail: ${c.email}\nPassword: ${c.password}`;
+      if (!C) { if (!st.credLoading && share && share.creds) { st.credLoading = true; share.creds().then(r => { st.creds = r || []; }).catch(e => { st.credErr = String(e.message || e); }).finally(() => { st.credLoading = false; if (st.page === 'creds') draw(); }); }
+        return `<div class="card amguide" id="amcreds"><h2>🔑 All Credentials</h2><p class="muted">${st.credErr ? 'โหลดไม่ได้: ' + esc(st.credErr) : 'กำลังโหลด…'}</p></div>`; }
+      const sh = !!st.credShow; const mask = v => sh ? esc(v) : '•'.repeat(10);
+      return `<div class="card amguide aud-internal" id="amcreds"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🔑 All Credentials <small>Food Amigos restaurant backend · admin login แยกตามประเทศ</small></h2>
+          <button class="btn s" data-amcshow="1">${sh ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>${C.length ? `<button class="btn s p" data-amsh="${esc(C.map(line).join('\n\n'))}">📋 Copy ทุกประเทศ (${C.length})</button>` : ''}</div>
+        <div class="audbar int"><span class="audtag">🔒 INTERNAL · ห้ามส่งให้ร้าน / ห้ามโพสต์ใน channel ที่มีคนนอก</span></div>
+        ${C.length ? '' : '<p class="muted">ยังไม่มีข้อมูล หรือบัญชีนี้ไม่มีสิทธิ์ดู</p>'}
+        <div class="credgrid">${C.map(c => `<div class="credc"><div class="row" style="align-items:center;gap:8px"><h3 style="flex:1;margin:0">${c.flag || ''} ${esc(c.country)}</h3><button class="btn s p" data-amsh="${esc(line(c))}">📋 Copy ทั้งประเทศ</button></div>
+            <div class="credr"><span class="credl">URL</span><a class="credv" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url.replace(/^https:\/\//, ''))}</a><button class="btn s" data-amsh="${esc(c.url)}">📋</button></div>
+            <div class="credr"><span class="credl">Email</span><code class="credv">${esc(c.email)}</code><button class="btn s" data-amsh="${esc(c.email)}">📋 Email</button></div>
+            <div class="credr"><span class="credl">Password</span><code class="credv">${mask(c.password)}</code><button class="btn s" data-amsh="${esc(c.password)}">📋 Password</button></div></div>`).join('')}</div>
+        <div class="small muted" style="margin-top:8px">ข้อมูลเก็บในฐานข้อมูลส่วนตัว (ไม่อยู่ในโค้ด) · บัญชี Visitor มองไม่เห็นหน้านี้</div></div>`; };
     const allHits = [...AMIGO_DOCS, ...AMIGO_GUIDES].filter(x => (!st.pub || x.aud === 'customer') && hit(x));
     const results = qw.length ? `<div class="card amres"><b>🔎 พบ ${allHits.length} หัวข้อ</b> สำหรับ “${esc(st.q)}”${allHits.length ? '' : ' — ลองคำอื่น เช่น printer, busy, domain, delivery, Stripe, เมนู'}
         ${allHits.map(x => { const sh = stepHits(x).slice(0, 6); return `<div class="amrow"><a href="#" data-amto-guide="${esc(x.id)}">${x.steps ? '📘' : x.icon || '📑'} <b>${esc(x.title)}</b></a> <span class="audmini ${x.aud === 'customer' ? 'c' : 'i'}">${x.aud === 'customer' ? '🤝 customer' : '🔒 internal'}</span>
           ${sh.map(z => `<button class="btn s" data-amhit="${esc(x.id)}" data-n="${z.n}">ขั้นที่ ${z.n}: ${esc(z.t)}</button>`).join('')}</div>`; }).join('')}</div>` : '';
-    el.innerHTML = (st.pub ? '' : firstGroup()) + `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>` + results + (st.pub ? '' : `<div class="card audnav"><b>แสดง:</b> ${[['', 'ทั้งหมด'], ['customer', '🤝 For customer (ส่งให้ร้านได้)'], ['internal', '🔒 Internal (ทีมใช้ตั้งค่า)']].map(([k, t]) => `<button class="btn s ${af === k ? 'p' : ''}" data-amaud="${k}">${t}</button>`).join('')}
-        <span class="small muted">ส่งร้านได้เฉพาะ 🤝 · คลิปทั้งหมดในหน้านี้ต้องล็อกอินถึงจะดูได้ ถ้าจะส่งคนข้างนอกให้ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive) หรือ 🔗 ลิงก์แชร์ด้านบน (เห็นเฉพาะ 🤝)</span></div>`)
-      + (st.pub ? AMIGO_GUIDES.filter(pick('customer')).map(guide).join('') : grp('customer', '🤝 For customer', 'วิดีโอ / คู่มือที่ส่งให้ร้านดูได้') + grp('internal', '🔒 Internal setup', 'ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน')
-      + ((!af || af === 'internal') && !qw.length ? libCard() : '')) + (st.pub || qw.length ? '' :
-      `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`);
+    const SEARCH = `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>`;
+    if (st.pub) { el.innerHTML = SEARCH + results + AMIGO_GUIDES.filter(pick('customer')).map(guide).join(''); }
+    else { const pg = st.page || 'customer'; const notF = x => x.id !== 'first-delivery';
+      const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
+      const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
+        : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`)
+        : pg === 'billing' ? firstGroup() : credsCard();
+      const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
+      const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
+      el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
@@ -1303,19 +1323,20 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-vllv]').forEach(b => b.onclick = () => { st.libLv = b.dataset.vllv; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-vlplay]').forEach(b => b.onclick = () => { const id = b.dataset.vlplay; st.libOpen = st.libOpen === id ? null : id; const d = b.closest('details'); if (d) st.libOpenMod = d.dataset.vlmod; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('details[data-vlmod]').forEach(d => d.addEventListener('toggle', () => { if (d.open) st.libOpenMod = d.dataset.vlmod; }));
-    const bd = el.querySelector('#amg-billing'); if (bd) bd.addEventListener('toggle', () => { st.billOpen = bd.open; });
     const q = el.querySelector('#amq'); let qt;
     if (q) { if (st.qf) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); st.qf = false; }
       q.oninput = () => { clearTimeout(qt); qt = setTimeout(() => { st.q = q.value; st.qf = true; draw(); }, 250); }; }
-    el.querySelectorAll('[data-amhit]').forEach(b => b.onclick = () => { const id = b.dataset.amhit, n = b.dataset.n; st[id] = 'doc'; draw();
+    el.querySelectorAll('[data-amhit]').forEach(b => b.onclick = () => { const id = b.dataset.amhit, n = b.dataset.n; st[id] = 'doc'; if (!st.pub) st.page = pageOf(id); draw();
       const t = document.getElementById(`amst-${id}-${n}`); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('amflash'); setTimeout(() => t.classList.remove('amflash'), 2200); } });
+    el.querySelectorAll('[data-ampage]').forEach(a => a.onclick = e => { e.preventDefault(); st.page = a.dataset.ampage; draw(); const g = el.querySelector('.amgrid'); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ block: 'start' }); });
+    el.querySelectorAll('[data-amcshow]').forEach(b => b.onclick = () => { st.credShow = !st.credShow; draw(); });
     el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
     el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;
       if (v.trim() && !/^https:\/\/(drive|docs)\.google\.com\//.test(v.trim())) return alert('ต้องเป็นลิงก์ Google Drive'); await share.set(id, v.trim()); const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amex]').forEach(b => b.onclick = () => { st[b.dataset.amex] = +b.dataset.i; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
-    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amg-' + a.dataset.amtoGuide); if (t) { const dd = t.closest('details'); if (dd && !dd.open) { dd.open = true; st.billOpen = true; } } if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const id = a.dataset.amtoGuide; if (!st.pub && st.page !== pageOf(id)) { st.page = pageOf(id); draw(); } const t = document.getElementById('amg-' + id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amjump]').forEach(b => b.onclick = () => { const id = b.dataset.amjump, at = +b.dataset.at; st[id] = 'video'; draw();
       const v = document.getElementById('amv-' + id); if (!v) return; v.scrollIntoView({ behavior: 'smooth', block: 'center' });

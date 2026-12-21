@@ -3370,7 +3370,7 @@ function viewAmigo() {
       </ol></div></div><div id="amguides"></div>`;
   const shareMap = () => { try { return JSON.parse(content('amigo_share') || '{}'); } catch { return {}; } };
   mountGuides($('#amguides'), amigoUrls, S.amg, async () => { const { data, error } = await sb.functions.invoke('amigo-videos', { body: {} }); if (error) throw error; return data; },
-    { mgr: !!(S.me && S.me.is_manager), get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
+    { mgr: !!(S.me && S.me.is_manager), creds: async () => { const { data, error } = await sb.rpc('amigo_creds'); if (error) throw error; return data; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
       const { error } = await sb.from('content').upsert({ key: 'amigo_share', body: JSON.stringify(m), updated_at: new Date().toISOString() }, { onConflict: 'key' });
       if (error) return toast(error.message, true); const c = (S.content || []).find(x => x.key === 'amigo_share'); if (c) c.body = JSON.stringify(m); else if (S.content) S.content.push({ key: 'amigo_share', body: JSON.stringify(m) }); toast('บันทึกลิงก์แล้ว'); } });
   if ($('#amshare')) $('#amshare').onclick = () => amShareBox(false);

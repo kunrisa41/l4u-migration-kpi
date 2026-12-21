@@ -867,3 +867,16 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .ambill>summary{cursor:pointer;list-style:none;padding:4px 0}.ambill>summary::-webkit-details-marker{display:none}
 .ambill>summary::before{content:'\25B6';display:inline-block;margin-right:8px;transition:transform .15s;color:#64748B}.ambill[open]>summary::before{transform:rotate(90deg)}
 .ambill .amnest{margin-top:18px;padding-top:14px;border-top:2px solid #E2E8F0}
+/* Food Amigo: side tabs (like Default Settings) */
+.amgrid{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:start}
+.amcol{min-width:0}
+.amside{position:sticky;top:14px;display:flex;flex-direction:column;gap:8px;padding-top:6px;z-index:4}
+.amside a{display:block;text-decoration:none;color:#fff;background:var(--tc);opacity:.55;padding:11px 14px 11px 16px;border-radius:12px 0 0 12px;line-height:1.25;width:218px;box-sizing:border-box;box-shadow:-2px 2px 4px rgba(0,0,0,.12);transition:.15s;margin-left:auto}
+.amside a b{display:block;font-size:15px;font-weight:700}.amside a span{display:block;font-size:12.5px;opacity:.9;margin-top:2px}
+.amside a:hover{opacity:.85}.amside a.on{opacity:1;transform:translateX(0);width:230px;box-shadow:-3px 3px 8px rgba(0,0,0,.22)}
+@media (max-width:900px){.amgrid{grid-template-columns:1fr}.amside{position:static;flex-direction:row;flex-wrap:wrap;margin-bottom:10px}.amside a{width:auto!important;transform:none!important;border-radius:10px;margin:0}}
+.credgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
+.credc{border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;background:#F8FAFC;display:flex;flex-direction:column;gap:8px}
+.credr{display:flex;align-items:center;gap:8px}.credl{width:70px;flex:none;font-size:12px;font-weight:700;color:#64748B}
+.credv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:4px 8px}
+.amcopied{background:#DCFCE7!important;border-color:#86EFAC!important;color:#166534!important}
