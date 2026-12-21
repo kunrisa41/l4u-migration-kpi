@@ -892,3 +892,13 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .falpics{display:flex;gap:8px}.falimg{height:230px;width:auto;max-width:360px;object-fit:contain;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;cursor:zoom-in}
 @media(max-width:900px){.falstep{grid-template-columns:1fr}.falpics{overflow-x:auto}}
 .falcust{display:inline-flex;align-items:center;gap:6px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:3px 8px;font-size:13px}
+/* Food Amigo LIVE: after-call blocks fit the narrower column */
+#falafter .ac>*,#falafter .gmailbox>*,#falafter .split>*,#falafter .flygrid>*,#falafter .oldgrid>*{min-width:0}
+#falafter img{max-width:100%}
+#falafter .gmailbox{grid-template-columns:minmax(0,1fr) minmax(0,520px)}
+#falafter .flygrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#falafter .split{grid-template-columns:repeat(2,minmax(0,1fr))}
+#falafter .oldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#falafter .falweb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#falafter .falweb .falimg{width:100%;height:auto;max-width:none;aspect-ratio:16/9;object-fit:cover;object-position:top}
+@media(max-width:900px){#falafter .gmailbox,#falafter .flygrid,#falafter .split,#falafter .oldgrid{grid-template-columns:1fr}}

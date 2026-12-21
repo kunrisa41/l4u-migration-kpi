@@ -2581,6 +2581,12 @@ function afterA() {
         <div class="row" style="margin-top:6px"><button class="btn p s" id="cpmsg">📋 Copy ข้อความแจ้งร้าน</button>${isMgr() ? '<button class="btn s" id="edmsg">แก้ไขข้อความ</button>' : ''}</div>
         <pre class="msg">${esc(content('howto_msg'))}</pre></details></div></div>`;
 }
+function afterD() {
+  return `      <div class="ac"><div class="an">D</div><div><b>อัปเดต 486 Monday</b> ${content('monday_486') ? `<a class="btn s" href="${esc(content('monday_486'))}" target="_blank" rel="noopener">🔗 เปิด 486 board</a>` : ''}
+        <div class="split"><div class="sp ok"><div class="spt">✅ เรียบร้อยทุกอย่าง</div><ul><li>เปลี่ยน Status เป็น <b>Completed</b></li></ul><div class="webex"><div class="small muted">ตัวอย่าง 486: กลุ่ม MIG Complete</div><img src="img/ex_486_complete.jpg" alt="ตัวอย่าง 486: กลุ่ม MIG Complete" data-zoom="img/ex_486_complete.jpg" class="real"></div></div>
+          <div class="sp q"><div class="spt">⏳ ยังไม่เรียบร้อย</div><ul><li>คงสถานะ <b>Back to queue to go live</b></li><li>ตอนกด Record LIVE ให้ใส่ <b>"ต้องตามเรื่องอะไร"</b></li><li>ระบบแจ้งเตือนเข้า <b>Google Chat</b> ให้เอง และขึ้นในกล่อง "ต้องตามงานต่อ" หน้า Dashboard จนกว่าจะกดเสร็จ</li></ul><div class="webex"><div class="small muted">ตัวอย่าง 486: กลุ่ม MIG QUEUE to LIVE</div><img src="img/ex_486_queue.jpg" alt="ตัวอย่าง 486: กลุ่ม MIG QUEUE to LIVE" data-zoom="img/ex_486_queue.jpg" class="real"></div></div></div>
+        <div class="tks">${tk('c1', 'อัปเดต 486 Monday แล้ว (Completed หรือ Back to queue to go live)')}</div></div></div>`;
+}
 function afterIT() {
   const it = content('monday_it');
   return `<div class="sp it"><div class="spt">🛠️ เว็บ Template สร้างโดย IT</div><ul><li>บอกร้าน: <b>พร้อมใช้พรุ่งนี้ (ภายใน 24 ชม.)</b></li><li>แจ้งใน Monday IT board ให้อัปเดตปุ่ม <b>Online Order</b> และ <b>Table Reservation</b></li></ul>
@@ -2670,10 +2676,7 @@ async function viewFlow() {
         <div class="split"><div class="sp cw"><div class="spt">🌐 เว็บ CW</div><ul><li>แจ้ง <b>คุณต้น</b> ทุกครั้งเพื่อ LIVE website</li><li>บอกร้าน: <b>ใช้ระบบใหม่ได้ทันที</b></li></ul>${tonTasks()}<div class="webex"><div class="small muted">ตัวอย่างหน้าตาเว็บ CW</div><img src="img/web_cw_example.jpg" alt="ตัวอย่างเว็บ CW" data-zoom="img/web_cw_example.jpg" class="real"></div></div>
           ${afterIT()}</div></div>
         <div class="tks">${tk('b1', 'แจ้งคุณต้น (เว็บ CW) หรือแจ้ง Monday IT board (เว็บ IT) แล้ว')}${tk('b2', 'บอกร้านแล้วว่าใช้ระบบใหม่ได้เมื่อไหร่ (ทันที / ภายใน 24 ชม.)')}</div></div></div>
-      <div class="ac"><div class="an">D</div><div><b>อัปเดต 486 Monday</b> ${content('monday_486') ? `<a class="btn s" href="${esc(content('monday_486'))}" target="_blank" rel="noopener">🔗 เปิด 486 board</a>` : ''}
-        <div class="split"><div class="sp ok"><div class="spt">✅ เรียบร้อยทุกอย่าง</div><ul><li>เปลี่ยน Status เป็น <b>Completed</b></li></ul><div class="webex"><div class="small muted">ตัวอย่าง 486: กลุ่ม MIG Complete</div><img src="img/ex_486_complete.jpg" alt="ตัวอย่าง 486: กลุ่ม MIG Complete" data-zoom="img/ex_486_complete.jpg" class="real"></div></div>
-          <div class="sp q"><div class="spt">⏳ ยังไม่เรียบร้อย</div><ul><li>คงสถานะ <b>Back to queue to go live</b></li><li>ตอนกด Record LIVE ให้ใส่ <b>"ต้องตามเรื่องอะไร"</b></li><li>ระบบแจ้งเตือนเข้า <b>Google Chat</b> ให้เอง และขึ้นในกล่อง "ต้องตามงานต่อ" หน้า Dashboard จนกว่าจะกดเสร็จ</li></ul><div class="webex"><div class="small muted">ตัวอย่าง 486: กลุ่ม MIG QUEUE to LIVE</div><img src="img/ex_486_queue.jpg" alt="ตัวอย่าง 486: กลุ่ม MIG QUEUE to LIVE" data-zoom="img/ex_486_queue.jpg" class="real"></div></div></div>
-        <div class="tks">${tk('c1', 'อัปเดต 486 Monday แล้ว (Completed หรือ Back to queue to go live)')}</div></div></div>
+      ${afterD()}
       ${oldSysBlock()}
       ${flowStorePick()}
     </div></div>`;
@@ -3378,8 +3381,9 @@ function viewAmigo() {
       </ol></div></div><div id="amguides"></div>`;
   const shareMap = () => { try { return JSON.parse(content('amigo_share') || '{}'); } catch { return {}; } };
   mountGuides($('#amguides'), amigoUrls, S.amg, async () => { const { data, error } = await sb.functions.invoke('amigo-videos', { body: {} }); if (error) throw error; return data; },
-    { mgr: !!(S.me && S.me.is_manager), cwAfter: () => { S.noTk = true; try { return { a: afterA(), b: flyerBlock(), it: afterIT() }; } finally { S.noTk = false; } },
-      bindCw: root => { bindFlyers(); const cm = root.querySelector('#cpmsg'); if (cm) cm.onclick = () => navigator.clipboard.writeText(content('howto_msg')).then(() => toast('คัดลอกข้อความแล้ว'));
+    { mgr: !!(S.me && S.me.is_manager), cwAfter: () => { S.noTk = true; try { return { a: afterA(), b: flyerBlock(), it: afterIT(), d: afterD(), e: oldSysBlock() }; } finally { S.noTk = false; } },
+      bindCw: root => { bindFlyers(); root.querySelectorAll('[data-new]').forEach(b => b.onclick = () => activityModal(b.dataset.new));
+        if (!document.getElementById('fbbox')) { const fw = document.createElement('div'); fw.className = 'card fbwrap'; fw.id = 'feedback'; fw.innerHTML = '<div class="row" style="align-items:center;gap:12px"><div class="an">G</div><div><b style="font-size:16px">Feedback & Tools</b> <span class="small muted">ข้อเสนอแนะจากร้าน (Online Order) และเครื่องมือที่ทีมอยากได้ — เจอระหว่าง LIVE ก็บันทึกที่นี่</span></div></div><div id="fbbox"></div>'; root.after(fw); viewFeedback(); } const cm = root.querySelector('#cpmsg'); if (cm) cm.onclick = () => navigator.clipboard.writeText(content('howto_msg')).then(() => toast('คัดลอกข้อความแล้ว'));
         root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.cp).then(() => toast('คัดลอกแล้ว')));
         root.querySelectorAll('[data-zoom]').forEach(im => im.onclick = () => openModal(`<img src="${esc(im.dataset.zoom)}" style="width:100%;border-radius:10px"><div class="actions"><button class="btn" onclick="document.getElementById('modal').click()">ปิด</button></div>`)); },
       creds: async () => { const { data, error } = await sb.rpc('amigo_creds'); if (error) throw error; return data; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];

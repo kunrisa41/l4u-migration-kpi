@@ -2018,10 +2018,13 @@ function faLiveCard(share) {
             <li><b>Publish:</b> กด <b>Publish Website changes</b> → ขึ้น Congrats</li>
             <li>กลับ <b>Admin Dashboard</b> แล้วเปิดเว็บร้านเช็กว่าขึ้นแล้ว</li></ol>
             <div class="row"><a class="btn s p" href="#" data-amto-guide="store-website">▶ ดูคลิป How to edit Store website</a></div></div>
-          <div class="falpics" style="margin-top:8px">${['s01', 's02', 's03'].map(n => `<img data-amimg="amigo/store-website/${n}.jpg" class="falimg" alt="Store website ${n}" loading="lazy">`).join('')}</div></div>
+          <div class="falweb">${['s01', 's02', 's03'].map(n => `<img data-amimg="amigo/store-website/${n}.jpg" class="falimg" alt="Store website ${n}" loading="lazy">`).join('')}</div></div>
           ${cw ? cw.it + '</div>' : ''}</div></div></div>
-      <div class="ac"><div class="an">D</div><div><b>ร้านใช้ Delivery กับ FIRST?</b> เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode <a class="btn s" href="#" data-ampage-go="billing">🚚 แท็บ FIRST Delivery</a></div></div>
-      <div class="ac"><div class="an">E</div><div><b>อัปเดต 486 Monday + บันทึก LIVE</b> เหมือนร้าน CW: เปลี่ยน Status เป็น Completed (หรือ Back to queue to go live) แล้วกด 🔴 Record LIVE ในหน้า LIVE Process Flow</div></div>
+      <div class="ac"><div class="an">C+</div><div><b>ร้านใช้ Delivery กับ FIRST?</b> เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode <a class="btn s" href="#" data-ampage-go="billing">🚚 แท็บ FIRST Delivery</a></div></div>
+      ${cw ? cw.d : ''}
+      ${cw ? cw.e : ''}
+      <div class="ac"><div class="an">F</div><div><b>บันทึกผล LIVE</b> <span class="small muted">กด Record LIVE แล้วกรอกฟอร์ม ระบบแจ้งกลุ่ม Google Chat ให้เอง</span>
+        <div class="row" style="margin-top:8px;gap:8px">${cw ? '<button class="btn r" data-new="live">🔴 Record LIVE</button>' : ''}</div></div></div>
     </div></div>`;
 }
 const BUILD_ORDER = ['create-store', 'connect-domain', 'customer-db'];
