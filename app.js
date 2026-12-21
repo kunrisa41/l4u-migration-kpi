@@ -1072,7 +1072,7 @@ function viewTeam() {
   <div class="tw"><table><thead><tr><th>Code</th><th>Name</th><th>Role</th><th>Active</th><th>Login</th><th>Daily targets<br><span class="small muted">LIVE / นัดใหม่</span></th>${months.map(p => `<th>${esc(p.label)}<br><span class="small muted">LIVE target</span></th>`).join('')}<th></th></tr></thead><tbody>
   ${S.members.map(m => `<tr><td><b>${esc(m.code)}</b></td><td><input data-mn="${m.id}" value="${esc(m.name)}" ${dis}></td>
     <td><select data-mr="${m.id}" ${dis}>${opts(L.ROLE, m.role)}</select></td><td><select data-ma="${m.id}" ${dis}>${opts(['Yes', 'No'], m.active ? 'Yes' : 'No')}</select></td>
-    <td class="small">${m.user_id ? badge('✓ ' + (m.email || ''), 'good') : (isMgr() ? `<button class="btn s" data-login="${m.id}">Create login</button>` : badge('No login', 'grey'))}${m.user_id && isMgr() && !m.is_manager ? ` <button class="btn s" data-reset="${esc(m.email || '')}">Reset password</button>` : ''}</td>
+    <td class="small">${m.user_id ? badge('✓ ' + (m.email || ''), 'good') : (isMgr() ? `<button class="btn s" data-login="${m.id}">Create login</button>` : badge('No login', 'grey'))}${m.user_id && isMgr() && !m.is_manager ? (m.is_visitor ? ` <button class="btn s p" data-vrot="${m.id}" title="สุ่มรหัสใหม่ · รหัสเดิมใช้ไม่ได้ทันที">🎲 สร้างรหัสใหม่</button>` : ` <button class="btn s" data-reset="${esc(m.email || '')}">Reset password</button>`) : ''}</td>
     <td class="inline" style="white-space:nowrap">${['live', 'appt'].map(k => `<input type="number" min="0" data-dt="${m.id}" data-k="${k}" value="${(m.daily || {})[k] ?? 0}" style="width:52px" ${dis}>`).join(' ')}</td>
     ${months.map(p => { const t = (m.targets || {})[p.month] || {}; return `<td class="inline" style="white-space:nowrap">${['live'].map(k => `<input type="number" data-t="${m.id}" data-mo="${p.month}" data-k="${k}" value="${t[k] ?? 0}" style="width:70px" ${dis || (m.is_manager ? 'disabled' : '')}>`).join(' ')}</td>`; }).join('')}
     <td>${isMgr() ? `<button class="btn s p" data-msv="${m.id}">Save</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
@@ -1101,6 +1101,22 @@ function viewTeam() {
     const { data, error } = await sb.functions.invoke('admin-users', { body: { action: 'create', member_id: m.id, email, password } });
     if (error || (data && data.error)) return toast((data && data.error) || error.message, true);
     toast('Login created for ' + m.name); await loadAll(); render();
+  });
+  document.querySelectorAll('[data-vrot]').forEach(b => b.onclick = async () => {
+    const m = S.members.find(x => x.id === b.dataset.vrot);
+    if (!confirm(`สร้างรหัสใหม่ให้ ${m.name} (${m.email})?\n\n• ระบบสุ่มรหัสใหม่ให้เอง\n• รหัสเดิมใช้ไม่ได้ทันที (ทั้ง login และปลดล็อก Credentials)\n• ทุกเครื่องที่ล็อกอิน Visitor อยู่จะถูกออกจากระบบ`)) return;
+    b.disabled = true; b.textContent = 'กำลังสร้าง…';
+    const { data, error } = await sb.functions.invoke('admin-users', { body: { action: 'rotate_visitor', member_id: m.id } });
+    b.disabled = false; b.textContent = '🎲 สร้างรหัสใหม่';
+    if (error || !data || data.error || !data.password) return toast((data && data.error) || (error && error.message) || 'สร้างรหัสไม่ได้', true);
+    const pw = data.password;
+    openModal(`<h2>🎲 รหัสใหม่ของ ${esc(m.name)}</h2>
+      <p class="small">อีเมล: <code>${esc(m.email || '')}</code></p>
+      <div class="row" style="gap:8px;align-items:center;margin:10px 0"><code id="vpw" style="font-size:22px;letter-spacing:2px;padding:8px 12px;background:#F1F5F9;border-radius:8px;user-select:all">${esc(pw)}</code><button class="btn p" id="vpwc">📋 คัดลอก</button></div>
+      <div class="note">⚠️ รหัสนี้แสดง<b>ครั้งเดียว</b> ปิดหน้าต่างแล้วจะดูอีกไม่ได้ (ถ้าลืมให้กดสร้างใหม่) · รหัสเดิมใช้ไม่ได้แล้ว${data.signed_out ? ` · ออกจากระบบ ${data.signed_out} เครื่อง` : ''} · ส่งให้ทีมแบบส่วนตัวเท่านั้น</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="vpwx">ปิด</button></div>`);
+    $('#vpwc').onclick = async () => { try { await navigator.clipboard.writeText(pw); } catch { } toast('คัดลอกรหัสแล้ว 📋'); };
+    $('#vpwx').onclick = () => $('#modal').classList.add('hidden');
   });
   document.querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
     const password = prompt('New temporary password for ' + b.dataset.reset + ' (min. 8 characters):'); if (!password) return;
