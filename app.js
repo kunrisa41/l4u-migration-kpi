@@ -3155,7 +3155,10 @@ function scLiveTarget(a, b) { /* per person: before go-live start 4 / week; from
 /* one person's Scorecard for a date range: parts = [key, title, percent|null, detail, raw] */
 function scCalc(m, a, b) {
   const inP = d => { const x = C.parseD(d); return x && x >= a && x <= b; };
-  const first = {}; [...(S.runs || [])].sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))).forEach(r => { const k = String(r.store_name || '').trim().toLowerCase(); if (k && !first[k]) first[k] = r; });
+  /* Food Amigo checks count only for stores the team deliberately set to Food Amigo (Record LIVE › 🍽️ Food Amigo); otherwise CloudWaitress checks only */
+  const faStore = new Set((S.acts || []).filter(x => x.kind === 'live' && x.checklist && x.checklist.platform === 'FA').map(x => String(x.store_name || '').trim().toLowerCase()));
+  const runOk = r => { const fa = /food\s*amigo/i.test(r.mode || ''); return fa === faStore.has(String(r.store_name || '').trim().toLowerCase()); };
+  const first = {}; [...(S.runs || [])].filter(runOk).sort((x, y) => String(x.created_at).localeCompare(String(y.created_at))).forEach(r => { const k = String(r.store_name || '').trim().toLowerCase(); if (k && !first[k]) first[k] = r; });
   const firsts = Object.values(first).filter(r => inP(String(r.created_at).slice(0, 10)));
   const lives = (S.acts || []).filter(a => a.kind === 'live');
     const code = String(m.code || '').toUpperCase(), area = SC_AREA[code];
