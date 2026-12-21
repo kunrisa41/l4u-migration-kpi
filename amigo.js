@@ -1201,7 +1201,7 @@ export const AMIGO_GUIDES = [
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
   { id: 'first-delivery', aud: 'internal', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
-    added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th-v2.png', en: 'amigo/first-delivery/flow-en-v2.png' }, extrasFirst: 1,
+    added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th-v3.png', en: 'amigo/first-delivery/flow-en-v3.png' }, extrasFirst: 1,
     extras: [{ title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
       pages: ['amigo/first-delivery/onboarding-p1.png', 'amigo/first-delivery/onboarding-p2.png'],
       note: 'หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
