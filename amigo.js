@@ -298,7 +298,7 @@ export const AMIGO_GUIDES = [
 "page": "building",
 "title": "How to Create Account",
 "sub": "สร้างร้านใหม่ใน Restaurant Portal (ตัวอย่าง: Charng Thai Restaurant, Hackensack)",
-"video": "amigo/create-store/video.mp4",
+"video": "amigo/create-store/video-c1.mp4",
 "mins": 8,
 "sections": [
 {
@@ -700,7 +700,7 @@ export const AMIGO_GUIDES = [
 "page": "building",
 "title": "How to Connect Domain",
 "sub": "เชื่อมโดเมนของร้านกับเว็บไซต์ Food Amigo ผ่าน Cloudflare DNS (ตัวอย่าง: bowlandbasil.com.au)",
-"video": "amigo/connect-domain/video.mp4",
+"video": "amigo/connect-domain/video-c1.mp4",
 "mins": 2,
 "sections": [
 {
@@ -809,7 +809,7 @@ export const AMIGO_GUIDES = [
 "also": ["building"],
 "title": "How to Setup Own Delivery",
 "sub": "เปิด Delivery ของร้านเอง และตั้งเขตส่ง ค่าส่ง ยอดขั้นต่ำ (ตัวอย่าง: Thai Kasinee)",
-"video": "amigo/own-delivery/video.mp4",
+"video": "amigo/own-delivery/video-c1.mp4",
 "mins": 1,
 "sections": [
 {
@@ -912,7 +912,7 @@ export const AMIGO_GUIDES = [
 "aud": "customer",
 "title": "How to Set Busy Mode",
 "sub": "ร้านยุ่ง ออเดอร์เยอะ → เพิ่มเวลาเตรียมอาหารชั่วคราว ลูกค้าเห็นเวลารับ/ส่งที่นานขึ้น · มีเสียงบรรยาย (ตัวอย่าง: Siam Orchid)",
-"video": "amigo/busy-mode/video.mp4",
+"video": "amigo/busy-mode/video-c1.mp4",
 "mins": 1,
 "sections": [
 {
@@ -970,7 +970,7 @@ export const AMIGO_GUIDES = [
 "aud": "customer",
 "title": "How to Use Your Restaurant Admin (Backend)",
 "sub": "สำหรับส่งร้าน · พาดูหลังบ้านทั้งหมด: ยอดขาย · รายงาน · เมนู · โปรโมชัน · เวลาเปิด-ปิด · การจ่ายเงิน · แก้เว็บไซต์",
-"video": "amigo/restaurant-backend/video.mp4",
+"video": "amigo/restaurant-backend/video-c1.mp4",
 "mins": 3,
 "sections": [
 {
@@ -1794,7 +1794,7 @@ export const AMIGO_GUIDES = [
 "aud": "customer",
 "title": "How to Mark a Dish Sold Out (Order Inbox)",
 "sub": "สำหรับส่งร้าน · ตั้งเมนูหมด / เปิดขายอีกครั้งจากแท็บเล็ต: Menu → Show items → กดสวิตช์ In Stock / Out of Stock",
-"video": "amigo/sold-out/video.mp4",
+"video": "amigo/sold-out/video-c1.mp4",
 "mins": 1,
 "sections": [
 {
@@ -1862,7 +1862,7 @@ export const AMIGO_GUIDES = [
 "also": ["internal"],
 "title": "Connect a Receipt Printer (Order Inbox)",
 "sub": "สำหรับส่งร้าน · เชื่อมเครื่องปริ้นใบเสร็จกับแอป Order Inbox: Printer settings → Allow → เลือกเครื่องปริ้น → ขนาดกระดาษ → Test print → ปริ้นออเดอร์",
-"video": "amigo/printer-connect/video.mp4",
+"video": "amigo/printer-connect/video-c1.mp4",
 "mins": 2,
 "sections": [
 {
@@ -1971,7 +1971,7 @@ export const AMIGO_GUIDES = [
 "also": ["billing"],
 "title": "Delivery Orders with FIRST (3rd-party Delivery)",
 "sub": "สำหรับส่งร้าน · ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST: รับออเดอร์ · เวลาเตรียม · คนขับ · สถานะ · ถ้า FIRST ยกเลิก",
-"video": "amigo/first-delivery/video.mp4",
+"video": "amigo/first-delivery/video-c1.mp4",
 "mins": 3,
 "sections": [
 {
