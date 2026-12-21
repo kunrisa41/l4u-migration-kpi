@@ -2147,7 +2147,7 @@ const PL_FA_ADD = [
   { n: 33, t: 'Receipt: เปิด 3 อัน: Hide modifier group names · Show restaurant details · Show discount names แล้ว Save' },
   { n: 34, t: 'Table ordering: เปิด Table ordering visible + Table ordering และเพิ่มโต๊ะครบ' },
   { n: 35, t: 'Terminal: เปิด Keep alerting when the screen is locked + Hide revenue and tips in the orders portal (ขึ้น Successfully updated)' },
-  { n: 36, t: 'Reservations › Settings: เปิด Display Reservations on Storefront + กด Activate ใต้ชื่อร้าน (ต้องขึ้น Reservations active ไม่ใช่แค่ Toggle) แล้วกด Save' },
+  { n: 36, t: 'Table Reservation (ถ้าระบบเก่าเปิดไว้): Reservations › Settings › กด Activate ใต้ชื่อร้าน จนขึ้น Reservations active (เปิดแค่ Display ไม่ได้แปลว่าใช้ได้) · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON › Save' },
   { n: 37, t: 'Order Methods: เปิด Live orders · ASAP orders · Scheduled orders · Pickup ทั้งหมด' },
   { n: 38, t: 'เว็บไซต์ › Theme › Navigation Bar: ต้องมีปุ่ม Online Ordering (Online Ordering Button เปิด)' }];
 /* where to check the shared items in Food Amigo (compare with the old system) */

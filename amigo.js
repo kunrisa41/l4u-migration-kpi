@@ -1605,7 +1605,7 @@ export const AMIGO_GUIDES = [
 "id": "table-reservation",
 "aud": "internal",
 "title": "How to turn on Table Reservation",
-"sub": "ภายใน · Reservations → Settings: Display on Storefront, ลิงก์จอง, เช็กหน้าเว็บ และเวลาเปิดสำหรับการจอง",
+"sub": "ภายใน · Reservations → Settings: ต้องกด Activate (Reservations active) · Auto confirm OFF · Receive in Orders Portal ON · ลิงก์จอง · เช็กหน้าเว็บ · เวลาเปิดจอง",
 "video": "amigo/table-reservation/video.mp4",
 "mins": 1,
 "sections": [
@@ -1619,7 +1619,7 @@ export const AMIGO_GUIDES = [
 {
 "n": 1,
 "t": "Reservations (จองโต๊ะ)",
-"d": "Settings → เปิด Display Reservations on Storefront → Save · ลิงก์จองจะยังขึ้น \"not available\" จนกว่าจะกด Activate",
+"d": "Settings → ถ้าระบบเก่าเปิด Table Reservation: กด Activate ใต้ชื่อร้านจนขึ้น Reservations active (เปิดแค่ Display ลิงก์ยังขึ้น \"not available\") · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON → Save",
 "en": "Reservations",
 "ed": "In the restaurant portal, open Reservations, then Settings. Reservations has its own booking link. Turn on Display Reservations on Storefront, and press Save. Open the booking link. Reservations aren't available yet, because they haven't been activated for this store.",
 "img": "amigo/table-reservation/s01.jpg",
@@ -1637,7 +1637,7 @@ export const AMIGO_GUIDES = [
 {
 "n": 3,
 "t": "Reservations (จองโต๊ะ)",
-"d": "Settings → เปิด Display Reservations on Storefront → Save · ลิงก์จองจะยังขึ้น \"not available\" จนกว่าจะกด Activate",
+"d": "Settings → ถ้าระบบเก่าเปิด Table Reservation: กด Activate ใต้ชื่อร้านจนขึ้น Reservations active (เปิดแค่ Display ลิงก์ยังขึ้น \"not available\") · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON → Save",
 "en": "Reservations",
 "ed": "Back to Reservations, Settings. Display on Storefront is on.",
 "img": "amigo/table-reservation/s03.jpg",
@@ -2171,7 +2171,8 @@ function faItLinks() {
   return `<div class="ton faitl"><div class="spt">🔗 เอาลิงก์ Food Amigo ไปแนบให้ IT (2 ลิงก์)</div><ol>
       <li><b>ลิงก์ Online Order:</b> Restaurant portal › Dashboard › กด <b>Preview ↗</b> ข้าง Home › หน้าร้านเปิดขึ้นมา › คัดลอก URL จากช่องบนสุด (แบบ <code>ชื่อร้าน.online-orders.com/ชื่อร้าน</code>)</li>
       <li><b>ลิงก์ Table Reservation:</b> Restaurant portal › <b>Reservations › Settings</b> › ลิงก์อยู่บนสุด (แบบ <code>https://ชื่อร้าน.table-reserve.com</code>)</li>
-      <li><b>⚠️ ต้องกด Activate ด้วย ไม่ใช่แค่เปิด Toggle</b> · ใต้ชื่อร้านถ้าขึ้น <b>Reservations inactive</b> ลิงก์จะขึ้นว่า "Reservations are not available" › กด <b>Activate</b> › ใส่อีเมลรับแจ้งเตือนการจอง › <b>Activate reservations</b> › ต้องขึ้น <b>Reservations active</b> (ปุ่มเปลี่ยนเป็น Deactivate)</li>
+      <li><b>⚠️ ถ้าระบบเก่าเปิด Table Reservation ไว้ ต้องกด Activate</b> · เปิดแค่ Display ไม่ได้แปลว่าจองได้ · ใต้ชื่อร้านถ้าขึ้น <b>Reservations inactive</b> (ปุ่มน้ำเงิน Activate ยังอยู่) ลิงก์จะขึ้นว่า "Reservations are not available" › กด <b>Activate</b> › ใส่อีเมลรับแจ้งเตือนการจอง › <b>Activate reservations</b> › ต้องขึ้น <b>Reservations active</b> (ปุ่มเปลี่ยนเป็น Deactivate)</li>
+      <li>หลัง Activate เช็ก Notifications & Confirmation: <b>Automatically Confirm Reservations = OFF</b> · <b>Receive Reservations in Orders Portal = ON</b> › Save · อันอื่นปล่อยตามที่ระบบตั้งไว้</li>
       <li>เปิดลิงก์จองโต๊ะเช็กอีกครั้ง: ต้องเลือกจำนวนคน / วัน / เวลาได้ (1. Find a table) แล้วค่อยส่งให้ IT</li>
       <li>วาง 2 ลิงก์ใน sub item ของ Monday IT board</li></ol>
     <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s" href="https://restaurant.orders-portal.com/reservations/settings" target="_blank" rel="noopener">🍽️ เปิด Reservations › Settings</a><button class="btn s" data-amsh="${esc(req)}">📋 Copy ข้อความ request (Food Amigo)</button></div>
