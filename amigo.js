@@ -1677,14 +1677,14 @@ export const AMIGO_GUIDES = [
 "id": "store-website",
 "aud": "internal",
 "title": "How to edit Store website",
-"sub": "ภายใน · Website → Storefront → Open editor: แก้ section, ธีม, ปุ่ม Order Online และ Publish",
-"video": "amigo/store-website/video.mp4",
+"sub": "ภายใน · Website → Storefront → Open editor: แก้ section, ธีม, ปุ่ม Order Online · ร้าน Migrate ลบ Modal Promo Code · Publish",
+"video": "amigo/store-website-v2/video.mp4",
 "mins": 1,
 "sections": [
 {
 "t": "How to edit Store website",
 "from": 1,
-"to": 4
+"to": 5
 }
 ],
 "steps": [
@@ -1708,21 +1708,30 @@ export const AMIGO_GUIDES = [
 },
 {
 "n": 3,
+"t": "ร้าน Migrate: ลบ Modal Promo Code",
+"d": "เฉพาะร้านที่ย้ายมาจากระบบเก่า: หน้า Home › Layout › Modal \"Promo Code\" (VIP MEMBERS) › กดถังขยะ › ✓ ยืนยัน · ลบให้หมดทุกอัน (อาจมีหลายอัน) · ร้านใหม่ไม่ต้องลบ ปล่อยตาม default",
+"en": "Migrated store: Promo Code pop-ups",
+"ed": "If the store was migrated from another system, delete the Promo Code pop-ups on the Home page. For a brand new store, keep them. Press the bin on the Modal called Promo Code, and confirm with the tick. There can be more than one. Delete every Promo Code modal on the page. When they are gone, the page goes straight to News, Floating Icon and the Hero section.",
+"img": "amigo/store-website-v2/promo.jpg",
+"at": 33.1
+},
+{
+"n": 4,
 "t": "Publish เว็บไซต์",
 "d": "กด Publish Website changes → ขึ้น Congrats",
 "en": "Publish",
 "ed": "Press Publish Website changes. A message says your website is published.",
 "img": "amigo/store-website/s03.jpg",
-"at": 33.1
+"at": 49.5
 },
 {
-"n": 4,
+"n": 5,
 "t": "กลับ Dashboard",
 "d": "Admin Dashboard",
 "en": "Dashboard",
 "ed": "Admin Dashboard takes you back to the portal's dashboard.",
 "img": "amigo/store-website/s04.jpg",
-"at": 37.6
+"at": 54.8
 }
 ]
 },
