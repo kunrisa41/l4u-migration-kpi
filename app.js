@@ -97,6 +97,7 @@ async function loadAll() {
     sb.from('recorder_runs').select('*').order('created_at', { ascending: false }).limit(300)]);
   const err = [m, s, r, b, d, k, ac, pl, fb, ct, rp, cl].find(x => x.error);
   S.runs = rr.error ? [] : rr.data;
+  { const x = await sb.from('recorder_releases').select('version,released_at'); S.recRel = x.data || []; }
   { const x = await sb.from('menu_notices').select('msg_id,sent_at,sender,body,rid,store_name').gte('sent_at', new Date(Date.now() - 150 * C.DAY).toISOString()).order('sent_at', { ascending: false }).limit(800); S.notices = x.data || []; }
   { const x = await sb.from('custdb_files').select('id,name,folder,url,modified,k,kind').limit(3000); S.custdb = x.data || []; const st = await sb.rpc('custdb_status'); S.custdbAt = st.data || null; }
   { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 400 * C.DAY))); S.dayoff = x.data || []; }
@@ -1923,7 +1924,7 @@ function recLog() {
   const pctB = v => v === null || v === undefined ? '<span class="muted">–</span>' : `<b style="color:${v >= 100 ? 'var(--goodT)' : v >= 90 ? 'var(--warnT)' : 'var(--badT)'}">${v}%</b>`;
   const row = r => { const bad = (r.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c)); const open = S.rlOpen === r.id;
     const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
-    return `<tr class="clk" data-rl="${r.id}"><td class="small">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td><td class="small">${esc(r.mode || '')}</td><td class="small"><b>${esc(opName(r.operator))}</b>${recVerTag(r.version)}</td>
+    return `<tr class="clk" data-rl="${r.id}"><td class="small">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td><td class="small">${esc(r.mode || '')}</td><td class="small"><b>${esc(opName(r.operator))}</b>${recVerTag(r.version, r.created_at)}</td>
       <td class="num">${pctB(r.menu_percent)}${r.items_need_fixing ? `<div class="small">ต้องแก้ ${r.items_need_fixing}</div>` : ''}</td><td class="num">${pctB(r.backend_percent)}${bad.length ? `<div class="small">${bad.length} จุด</div>` : ''}</td><td class="num">${pctB(r.overall_percent)}</td>
       <td>${bad.length || r.items_need_fixing ? badge('ต้องแก้', 'bad') : badge('✓ ผ่าน', 'good')}${pdfOf(r) ? ' <span title="มี PDF">📄</span>' : ''}</td><td class="small">${open ? '▲' : '▼'}</td></tr>
       ${open ? `<tr><td colspan="9" style="background:#F8FAFC">${bad.length ? Object.entries(groups).map(([g, l]) => `<div class="sec" style="margin-top:6px">${esc(g)} (${l.length})</div><table class="small issues"><thead><tr><th></th><th>รายการ</th><th>OLD / ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
@@ -2323,12 +2324,15 @@ function bindActButtons() {
 /* which Recorder version made the check (from V18.72; older packs all reported "V18.33") */
 const OPNAME = { risarkrs: 'Aom', phattarawadee: 'Phat', txoxn: 'Ton' };
 function opName(o) { o = String(o || '').trim(); return OPNAME[o.toLowerCase()] || o; }
-function recVerTag(v) {
-  v = String(v || ''); const f = recFile(); const latest = f && f.version || '';
+function recVerTag(v, at) {
+  v = String(v || '');
   const n = x => { const m = String(x).match(/V(\d+)\.(\d+)/); return m ? +m[1] * 1000 + +m[2] : 0; };
-  if (!v || v === 'V18.33') return `<div class="small muted" title="ตรวจด้วย Recorder ที่เก่ากว่า V18.72 (ยังไม่บอกเวอร์ชัน)">เวอร์ชันเก่า (ก่อน V18.72)</div>`;
-  const old = latest && n(v) < n(latest);
-  return `<div class="small" style="color:${old ? 'var(--badT)' : 'var(--goodT)'}" title="${old ? 'ยังไม่ได้อัปเดตเป็น ' + esc(latest) : 'เวอร์ชันล่าสุด'}">${esc(v)}${old ? ' · ⚠️ ควรอัปเดต' : ' ✓'}</div>`;
+  if (!v || v === 'V18.33') return `<div class="small muted" title="ตรวจด้วย Recorder ที่เก่ากว่า V18.72 (ยังไม่บอกเวอร์ชัน)">${v ? 'ก่อน V18.72' : ''}</div>`;
+  /* outdated only if a newer Team Pack was already released BEFORE this check ran */
+  const t = at ? new Date(at).getTime() : Date.now();
+  const newer = (S.recRel || []).filter(x => n(x.version) > n(v) && new Date(x.released_at).getTime() <= t).sort((a, b) => n(b.version) - n(a.version))[0];
+  if (newer) return `<div class="small" style="color:var(--badT)" title="ตอนตรวจมี ${esc(newer.version)} ออกแล้ว (${esc(fmtDT(newer.released_at))})">${esc(v)} · ⚠️ ตอนนั้นมี ${esc(newer.version)} แล้ว</div>`;
+  return `<div class="small muted" title="ตรวจด้วย Recorder ${esc(v)} (เป็นเวอร์ชันล่าสุดตอนตรวจ)">${esc(v)}</div>`;
 }
 function recFile() { try { return JSON.parse(content('recorder_file') || 'null'); } catch { return null; } }
 function recorderCard(compact) {
