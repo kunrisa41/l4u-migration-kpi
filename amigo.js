@@ -2290,11 +2290,13 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;
       ex.slice(0, nf).forEach(a => L.push(...a)); L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
     const credsCard = () => { const C = st.creds; const line = c => `${c.flag || ''} ${c.country}\nURL: ${c.url}\nEmail: ${c.email}\nPassword: ${c.password}`;
-      if (!C) { if (!st.credLoading && share && share.creds) { st.credLoading = true; share.creds().then(r => { st.creds = r || []; }).catch(e => { st.credErr = String(e.message || e); }).finally(() => { st.credLoading = false; if (st.page === 'creds') draw(); }); }
-        return `<div class="card amguide" id="amcreds"><h2>🔑 All Credentials</h2><p class="muted">${st.credErr ? 'โหลดไม่ได้: ' + esc(st.credErr) : 'กำลังโหลด…'}</p></div>`; }
+      if (!C) return `<div class="card amguide aud-internal" id="amcreds"><h2>🔑 All Credentials <small>Food Amigos restaurant backend · admin login แยกตามประเทศ</small></h2>
+        <div class="audbar int"><span class="audtag">🔒 ล็อกไว้ · ใส่รหัสของบัญชี Visitor เพื่อดู</span></div>
+        <form class="credlock" data-amcunlock="1"><input type="password" name="pw" placeholder="รหัส Visitor" autocomplete="off" required><button class="btn p" ${st.credLoading ? 'disabled' : ''}>${st.credLoading ? 'กำลังตรวจ…' : '🔓 ดูรหัส'}</button></form>
+        ${st.credErr ? `<p class="small" style="color:#B91C1C;margin:6px 0 0">${esc(st.credErr)}</p>` : '<p class="small muted" style="margin:6px 0 0">รหัสเดียวกับที่ใช้ login บัญชี Visitor · ขอได้จาก Manager (Team &amp; Logins)</p>'}</div>`;
       const sh = !!st.credShow; const mask = v => sh ? esc(v) : '•'.repeat(10);
       return `<div class="card amguide aud-internal" id="amcreds"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🔑 All Credentials <small>Food Amigos restaurant backend · admin login แยกตามประเทศ</small></h2>
-          <button class="btn s" data-amcshow="1">${sh ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>${C.length ? `<button class="btn s p" data-amsh="${esc((C[0] ? 'URL: ' + C[0].url + '\n\n' : '') + C.map(c => `${c.flag || ''} ${c.country}\nEmail: ${c.email}\nPassword: ${c.password}`).join('\n\n'))}">📋 Copy ทุกประเทศ (${C.length})</button>` : ''}</div>
+          <button class="btn s" data-amclock="1">🔒 ล็อก</button><button class="btn s" data-amcshow="1">${sh ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>${C.length ? `<button class="btn s p" data-amsh="${esc((C[0] ? 'URL: ' + C[0].url + '\n\n' : '') + C.map(c => `${c.flag || ''} ${c.country}\nEmail: ${c.email}\nPassword: ${c.password}`).join('\n\n'))}">📋 Copy ทุกประเทศ (${C.length})</button>` : ''}</div>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ห้ามส่งให้ร้าน / ห้ามโพสต์ใน channel ที่มีคนนอก</span></div>
         ${C.length ? '' : '<p class="muted">ยังไม่มีข้อมูล หรือบัญชีนี้ไม่มีสิทธิ์ดู</p>'}
         <div class="credgrid">${C.map(c => `<div class="credc"><div class="row" style="align-items:center;gap:8px"><h3 style="flex:1;margin:0">${c.flag || ''} ${esc(c.country)}</h3><button class="btn s p" data-amsh="${esc(line(c))}">📋 Copy ทั้งประเทศ</button></div>
@@ -2347,6 +2349,10 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-ampage-go]').forEach(a => a.onclick = e => { e.preventDefault(); st.page = a.dataset.ampageGo; draw(); });
     el.querySelectorAll('.falimg').forEach(im => im.onclick = () => { if (im.src) window.open(im.src, '_blank', 'noopener'); });
     el.querySelectorAll('[data-amcshow]').forEach(b => b.onclick = () => { st.credShow = !st.credShow; draw(); });
+    el.querySelectorAll('[data-amclock]').forEach(b => b.onclick = () => { st.creds = null; st.credShow = false; st.credErr = ''; draw(); });
+    el.querySelectorAll('[data-amcunlock]').forEach(f => f.onsubmit = e => { e.preventDefault(); const pw = f.pw.value; if (!pw || !share || !share.creds) return;
+      st.credLoading = true; st.credErr = ''; draw();
+      share.creds(pw).then(r => { st.creds = r || []; }).catch(x => { st.credErr = String(x.message || x); }).finally(() => { st.credLoading = false; draw(); }); });
     el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
     el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;
       if (v.trim() && !/^https:\/\/(drive|docs)\.google\.com\//.test(v.trim())) return alert('ต้องเป็นลิงก์ Google Drive'); await share.set(id, v.trim()); const y = window.scrollY; draw(); window.scrollTo(0, y); });

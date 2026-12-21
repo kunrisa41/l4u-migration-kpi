@@ -28,7 +28,8 @@ else {
   const getUrls = async paths => (await call({ paths })).urls || {};
   // check the link first (also gets the Drive links), then show the full page with side tabs
   call({ paths: [] }).then(d => { const drive = d.drive || {};
-    mountGuides(el, getUrls, {}, null, { mgr: false, get: id => drive[id], set: async () => {}, creds: async () => (await call({ paths: [], creds: true })).creds || [] }); }).catch(() => {});
+    mountGuides(el, getUrls, {}, null, { mgr: false, get: id => drive[id], set: async () => {}, creds: async pw => { const r = await fetch(FN.replace('amigo-share', 'amigo-creds-unlock'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, password: pw }) });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || ('ไม่สำเร็จ (' + r.status + ')')); return d.creds || []; } }); }).catch(() => {});
 }
 </script>
 </body>

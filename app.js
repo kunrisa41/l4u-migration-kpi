@@ -3432,7 +3432,8 @@ function viewAmigo() {
         if (!document.getElementById('fbbox')) { const fw = document.createElement('div'); fw.className = 'card fbwrap'; fw.id = 'feedback'; fw.innerHTML = '<div class="row" style="align-items:center;gap:12px"><div class="an">G</div><div><b style="font-size:16px">Feedback & Tools</b> <span class="small muted">ข้อเสนอแนะจากร้าน (Online Order) และเครื่องมือที่ทีมอยากได้ — เจอระหว่าง LIVE ก็บันทึกที่นี่</span></div></div><div id="fbbox"></div>'; root.after(fw); viewFeedback(); } const cm = root.querySelector('#cpmsg'); if (cm) cm.onclick = () => navigator.clipboard.writeText(content('howto_msg')).then(() => toast('คัดลอกข้อความแล้ว'));
         root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.cp).then(() => toast('คัดลอกแล้ว')));
         root.querySelectorAll('[data-zoom]').forEach(im => im.onclick = () => openModal(`<img src="${esc(im.dataset.zoom)}" style="width:100%;border-radius:10px"><div class="actions"><button class="btn" onclick="document.getElementById('modal').click()">ปิด</button></div>`)); },
-      creds: async () => { const { data, error } = await sb.rpc('amigo_creds'); if (error) throw error; return data; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
+      creds: async pw => { const { data, error } = await sb.functions.invoke('amigo-creds-unlock', { body: { password: pw } });
+        if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { } throw new Error(m); } return data.creds; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
       const { error } = await sb.from('content').upsert({ key: 'amigo_share', body: JSON.stringify(m), updated_at: new Date().toISOString() }, { onConflict: 'key' });
       if (error) return toast(error.message, true); const c = (S.content || []).find(x => x.key === 'amigo_share'); if (c) c.body = JSON.stringify(m); else if (S.content) S.content.push({ key: 'amigo_share', body: JSON.stringify(m) }); toast('บันทึกลิงก์แล้ว'); } });
   if ($('#amshare')) $('#amshare').onclick = () => amShareBox(false);
@@ -3450,7 +3451,7 @@ async function amShareBox(rotate) {
   if (rotate && !confirm('สร้างลิงก์ใหม่? ลิงก์เดิมที่ส่งไปแล้วจะเปิดไม่ได้อีก')) return;
   const { data, error } = await sb.rpc(rotate ? 'amigo_share_rotate' : 'amigo_share_get'); if (error || !data) { toast('สร้างลิงก์ไม่ได้'); return; }
   const url = location.origin + '/amigo.html#t=' + data;
-  box.innerHTML = `<div class="amshare"><div class="small" style="font-weight:700">🔗 ลิงก์สำหรับทีมที่ไม่มี login — เปิดได้ทุกหน้า (For customer / Internal / Billing Flow / All Credentials) โดยไม่ต้องล็อกอิน · ⚠️ มีรหัส admin: ห้ามส่งให้ร้านหรือคนนอก · ถ้าลิงก์หลุดให้กด 🔄 สร้างลิงก์ใหม่</div>
+  box.innerHTML = `<div class="amshare"><div class="small" style="font-weight:700">🔗 ลิงก์สำหรับทีมที่ไม่มี login — เปิดได้ทุกหน้าโดยไม่ต้องล็อกอิน · All Credentials ล็อกไว้ ต้องใส่รหัส Visitor · ⚠️ ข้อมูลภายใน ห้ามส่งให้ร้านหรือคนนอก · ถ้าลิงก์หลุดให้กด 🔄 สร้างลิงก์ใหม่</div>
     <div class="row" style="gap:8px;margin-top:6px"><input id="amurl" readonly value="${esc(url)}" style="flex:1"><button class="btn s" id="amcopy">📋 คัดลอก</button><a class="btn s" href="${esc(url)}" target="_blank" rel="noopener">เปิดดู</a><button class="btn s" id="amrot" title="ลิงก์เดิมจะใช้ไม่ได้">🔄 สร้างลิงก์ใหม่</button></div></div>`;
   $('#amcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); } catch { $('#amurl').select(); document.execCommand('copy'); } toast('คัดลอกลิงก์แล้ว 📋'); };
   $('#amrot').onclick = () => amShareBox(true);
