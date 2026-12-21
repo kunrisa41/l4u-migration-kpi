@@ -1607,7 +1607,7 @@ export const AMIGO_GUIDES = [
 "also": ["building"],
 "title": "How to turn on Table Reservation",
 "sub": "ภายใน · ต้องกด Activate (Reservations active) ไม่ใช่แค่เปิด Display · Auto confirm OFF · Receive in Orders Portal ON · ลิงก์จอง · ถ้าเปิดแล้วจองไม่ได้ให้ดูเวลาเปิดจอง",
-"video": "amigo/table-reservation-v2/video.mp4",
+"video": "amigo/table-reservation-v3/video.mp4",
 "mins": 1,
 "sections": [
 {
@@ -1650,7 +1650,7 @@ export const AMIGO_GUIDES = [
 "d": "ต้องขึ้น Reservations active (ปุ่มเป็น Deactivate) · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON → Save · อันอื่นปล่อยตามระบบ",
 "en": "Reservations active",
 "ed": "Now it says Reservations active. Under Notifications and Confirmation, turn Automatically Confirm Reservations off, keep Receive Reservations in Orders Portal on, and press Save.",
-"img": "amigo/table-reservation-v2/s04.jpg",
+"img": "amigo/table-reservation-v3/s04.jpg",
 "at": 31.3
 },
 {
