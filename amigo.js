@@ -1284,6 +1284,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const nest = fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest').replace(/<a class="btn s" data-amopen="[^"]*" href="#" target="_blank" rel="noopener">🔍[^<]*<\/a>/g, '') : '';
       return `<div class="card amguide aud-internal" id="amg-billing"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="flex:1;margin:0">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Onboarding · Flow ทั้งหมด · ราคาค่าส่ง</small></h2>
           <button class="btn s p" data-amdlall="1">⬇️ ดาวน์โหลดทุกหน้า (PDF ไฟล์เดียว)</button></div>
+        <a class="amfirst" href="https://dispatch.firstdelivery.com/merchants" target="_blank" rel="noopener"><span class="ic">🚚</span><span><b>FIRST Dispatch</b><small>ดู Tracking คนขับ · ข้อมูลร้าน (Merchants) · Refund</small></span><span class="go">เปิด ↗</span></a>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span><span class="small muted">กดที่รูปเพื่อดูเต็มจอ</span></div>
         <div class="amextra"><h3 class="amsec" style="margin:8px 0 4px">💳 Billing flow process · Food Amigos × FIRST Delivery <small>เพิ่ม 2026-12-21</small></h3>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="bill-tab" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
