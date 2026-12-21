@@ -1219,43 +1219,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know', 'gtk'], 'Deep dive': ['🔬 Deep dive', 'deep'] };
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
-// Billing flow · Food Amigos × FIRST Delivery (internal, collapsed by default)
-const PTY = { c: ['Customer', 'ลูกค้า'], r: ['Restaurant', 'ร้าน'], l: ['Local For You', 'LFY'], f: ['FIRST', 'FIRST'], d: ['Driver (DSP)', 'คนขับ'] };
-const billStep = (n, from, to, kind, t, d) => `<div class="bfstep"><span class="bfn bf-${from}">${n}</span><div><div class="bfwho"><span class="bfp bf-${from}">${PTY[from][0]}</span><span class="bfar ${kind}">${kind === 'info' ? '┄┄▶' : kind === 'self' ? '' : '━━▶'}</span>${kind === 'self' ? '' : `<span class="bfp bf-${to}">${PTY[to][0]}</span>`}<span class="bfk ${kind}">${kind === 'info' ? 'ข้อมูล' : kind === 'self' ? '' : '💵 เงิน'}</span></div><b>${t}</b><div class="small muted">${d}</div></div></div>`;
-function billingCard(open) {
-  return `<details class="card amguide aud-internal ambill" id="amg-billing" ${open ? 'open' : ''}><summary><h2 style="margin:0;display:inline">💳 Billing flow · Food Amigos × FIRST Delivery <small>ใครจ่ายเงินใคร · Option B (ที่แนะนำ) · กดเพื่อเปิด/ปิด</small></h2></summary>
-  <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span></div>
-  <p class="small muted">ตัวอย่าง: ออเดอร์ $40 · ค่าส่ง FIRST $12.29 · ทิปคนขับ $2 · ━━▶ = เงินเคลื่อน · ┄┄▶ = แจ้งข้อมูลเท่านั้น · ลูกค้าจ่ายเข้า Stripe ของร้านเอง · LFY หักค่าส่งเฉพาะออเดอร์ที่ใช้คนขับ FIRST</p>
-  <div class="bfgrid"><div><h3 class="amsec">1. รับเงิน (Getting paid) <small>ขั้น 1–4 ทุกออเดอร์ delivery FIRST</small></h3>
-    ${billStep(1, 'c', 'r', 'money', 'ลูกค้าจ่าย $40 ค่าอาหาร + ค่าส่ง', 'เข้า Stripe ของร้านโดยตรง')}
-    ${billStep(2, 'f', 'l', 'info', 'FIRST แจ้งค่าส่ง $14.29', 'ค่าส่ง $12.29 + ทิป $2')}
-    ${billStep(3, 'r', 'l', 'money', 'ระบบ LFY หักไว้ $14.29', 'หักเฉพาะออเดอร์ที่ส่งด้วย FIRST')}
-    ${billStep(4, 'r', 'r', 'self', 'ร้านได้รับ $25.71', '$40 − $14.29 ที่หักไว้')}
-    <div class="bfsep">📅 เดือนละครั้ง (ขั้น 5–8)</div>
-    ${billStep(5, 'f', 'l', 'info', 'FIRST วางบิลค่าคนขับให้ LFY', 'ยอดรวมทุกออเดอร์ในเดือน')}
-    ${billStep(6, 'l', 'f', 'money', 'LFY จ่าย FIRST', 'จากเงิน $14.29/ออเดอร์ ที่หักจากร้านไว้')}
-    ${billStep(7, 'l', 'r', 'info', 'LFY ส่ง invoice รายเดือนให้ร้าน', 'ค่า subscription + สรุปค่าส่งที่หักไว้')}
-    ${billStep(8, 'r', 'l', 'money', 'ร้านจ่ายค่า subscription', '')}</div>
-  <div><h3 class="amsec">2. คืนค่าส่ง (Refund) <small>เงินต้องเรียกคืนจากคนขับก่อน ร้านถึงได้คืน</small></h3>
-    ${billStep(1, 'r', 'f', 'info', 'ร้านขอ refund', 'กดขอใน Food Amigos')}
-    ${billStep(2, 'f', 'd', 'info', 'FIRST เคลมกับคนขับ (DSP)', '')}
-    ${billStep(3, 'f', 'l', 'info', 'FIRST อีเมลแจ้ง LFY ทุกอัปเดต', 'เพื่อให้ทีมตามเคสได้')}
-    ${billStep(4, 'd', 'f', 'money', 'คนขับคืนเงิน (หรือปฏิเสธ)', '')}
-    ${billStep(5, 'f', 'l', 'money', 'FIRST หักออกจากบิลเดือนถัดไปของ LFY', '')}
-    ${billStep(6, 'l', 'r', 'money', 'ร้านได้คืนเป็นเครดิต', 'หักใน invoice เดือนถัดไป')}</div></div>
-  <h3 class="amsec">เทียบ A (แบบเดิม) vs B (FIRST แนะนำ) · ออเดอร์ $40 เท่ากัน <small>จากเอกสาร FIRST Delivery</small></h3>
-  <div class="bfcmp"><div class="bfopt a"><b>A · แบบเดิม (In-House Delivery แอปแยก)</b><div class="bfbig">ร้านได้ $24.46</div>
-      <div class="small">ร้านได้เต็ม $40 ก่อน → In-House Delivery ตัดบัตรร้านทุกสัปดาห์ −$15.54 (ค่าส่ง $13.09 + ทิป $2 + ค่าธรรมเนียมบัตร $0.45)</div>
-      <div class="small"><b>ตั้งค่า 7 ขั้น · 3 ฝ่าย · 2 แอป · ต้องใส่บัตรก่อนเปิด</b>: เปิด In-House ใน backend → สร้างบัญชี → ร้านรับคำเชิญ → ใส่บัตรเครดิต → เชื่อม merchant key → เปิด delivery → ร้านจัดการในแอปที่สอง</div>
-      <div class="small">👍 ทีมคุ้นเคย · ไม่ต้องทำระบบเพิ่ม<br>👎 ร้านต้องใช้ 2 แอป · เสียค่าบัตรทุกออเดอร์ · เปิดร้านช้า · ตัดบัตรหลังจ่ายเงินร้าน กระทบยอดยาก</div></div>
-    <div class="bfopt b"><b>B · FIRST อยู่ใน Food Amigos (แนะนำ)</b><div class="bfbig">ร้านได้ $25.71</div>
-      <div class="small">หักค่าส่ง $12.29 + ทิป $2 ออกจากยอดก่อนจ่ายร้าน · ค่าธรรมเนียมบัตร $0</div>
-      <div class="small"><b>ตั้งค่า 3 ขั้น · เปิดได้ทันที · 1 แอป · ไม่ต้องใช้บัตร</b>: LFY เปิด FIRST ใน backend → เปิดใช้ทันที → ร้านจัดการใน Food Amigos</div>
-      <div class="small">👍 ง่าย ไม่มีแอปแยก · ถูกกว่า · เปิดร้านเร็ว<br>👎 LFY ต้องทำระบบหักค่าส่ง/ทิป · ทีมต้องเรียน workflow ใหม่ + อัปเดต support playbook · ยอดที่ร้านได้เปลี่ยนจาก gross เป็น net ต้องอธิบายร้าน</div></div></div>
-  <div class="bfsave">💡 ร้านได้เพิ่ม <b>$1.25 ต่อออเดอร์</b> = ค่าส่ง FIRST ถูกกว่า $0.80 + ไม่เสียค่าบัตร $0.45 → <b>$1,250/เดือน</b> ที่ 1,000 ออเดอร์</div>
-  <p class="small muted">หมายเหตุ: เอกสาร FIRST เขียนว่าเงินลูกค้าเข้า Stripe ของ LFY ก่อนแล้วค่อยจ่ายร้าน แต่แผนภาพ Option B (ด้านบน) เงินเข้า Stripe ของร้านเองแล้วระบบ LFY หักค่าส่ง · ยอดเงินที่ร้านได้เท่ากัน ($25.71)</p>
-  </details>`;
-}
+// Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
+const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
 export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
     try { await navigator.clipboard.writeText(b.dataset.amsh); b.textContent = '✓ คัดลอกแล้ว'; } catch (err) { prompt('คัดลอกลิงก์นี้', b.dataset.amsh); } }); }
@@ -1311,12 +1276,22 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const hit = x => !qw.length || qw.every(w => hay(x).includes(w));
     const stepHits = x => !qw.length ? [] : (x.steps || []).filter(z => qw.every(w => qn([z.t, z.d, z.en, z.ed].join(' ')).includes(w)));
     const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a && hit(x);
-    const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
+    const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(x => x.id !== 'first-delivery').filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
+    const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const k = 'bill-tab'; const cur = Math.min(+(st[k] || 0), BILL_PAGES.length - 1);
+      const open = st.billOpen || (qw.length && fd && hit(fd));
+      return `<details class="card amguide aud-internal ambill" id="amg-billing" ${open ? 'open' : ''}><summary><h2 style="margin:0;display:inline">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Flow ทั้งหมด · Onboarding · ราคาค่าส่ง · วิดีโอ — กดเพื่อเปิด/ปิด</small></h2></summary>
+        <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span></div>
+        <div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px"><h3 class="amsec" style="flex:1;margin:0">💳 Billing flow process · Food Amigos × FIRST Delivery <small>เพิ่ม 2026-12-21</small></h3></div>
+          <div class="small muted" style="margin-bottom:6px">ใครจ่ายเงินใคร (รับเงิน + คืนค่าส่ง) · เอกสาร FIRST: เทียบแบบเดิม (A) กับ FIRST ใน Food Amigos (B) · ตัวอย่างออเดอร์ $40</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="${k}" data-i="${i}">${esc(p[0])}</button>`).join('')}
+            <a class="btn s" data-amopen="${esc(BILL_PAGES[cur][1])}" href="#" target="_blank" rel="noopener">🔍 เต็มจอ / ดาวน์โหลด</a></div>
+          <div class="amdoc"><img data-amimg="${esc(BILL_PAGES[cur][1])}" alt="${esc(BILL_PAGES[cur][0])}" loading="lazy"></div></div>
+        ${fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest') : ''}</details>`; };
     const allHits = [...AMIGO_DOCS, ...AMIGO_GUIDES].filter(x => (!st.pub || x.aud === 'customer') && hit(x));
     const results = qw.length ? `<div class="card amres"><b>🔎 พบ ${allHits.length} หัวข้อ</b> สำหรับ “${esc(st.q)}”${allHits.length ? '' : ' — ลองคำอื่น เช่น printer, busy, domain, delivery, Stripe, เมนู'}
         ${allHits.map(x => { const sh = stepHits(x).slice(0, 6); return `<div class="amrow"><a href="#" data-amto-guide="${esc(x.id)}">${x.steps ? '📘' : x.icon || '📑'} <b>${esc(x.title)}</b></a> <span class="audmini ${x.aud === 'customer' ? 'c' : 'i'}">${x.aud === 'customer' ? '🤝 customer' : '🔒 internal'}</span>
           ${sh.map(z => `<button class="btn s" data-amhit="${esc(x.id)}" data-n="${z.n}">ขั้นที่ ${z.n}: ${esc(z.t)}</button>`).join('')}</div>`; }).join('')}</div>` : '';
-    el.innerHTML = (st.pub ? '' : billingCard(st.billOpen)) + `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>` + results + (st.pub ? '' : `<div class="card audnav"><b>แสดง:</b> ${[['', 'ทั้งหมด'], ['customer', '🤝 For customer (ส่งให้ร้านได้)'], ['internal', '🔒 Internal (ทีมใช้ตั้งค่า)']].map(([k, t]) => `<button class="btn s ${af === k ? 'p' : ''}" data-amaud="${k}">${t}</button>`).join('')}
+    el.innerHTML = (st.pub ? '' : firstGroup()) + `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>` + results + (st.pub ? '' : `<div class="card audnav"><b>แสดง:</b> ${[['', 'ทั้งหมด'], ['customer', '🤝 For customer (ส่งให้ร้านได้)'], ['internal', '🔒 Internal (ทีมใช้ตั้งค่า)']].map(([k, t]) => `<button class="btn s ${af === k ? 'p' : ''}" data-amaud="${k}">${t}</button>`).join('')}
         <span class="small muted">ส่งร้านได้เฉพาะ 🤝 · คลิปทั้งหมดในหน้านี้ต้องล็อกอินถึงจะดูได้ ถ้าจะส่งคนข้างนอกให้ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive) หรือ 🔗 ลิงก์แชร์ด้านบน (เห็นเฉพาะ 🤝)</span></div>`)
       + (st.pub ? AMIGO_GUIDES.filter(pick('customer')).map(guide).join('') : grp('customer', '🤝 For customer', 'วิดีโอ / คู่มือที่ส่งให้ร้านดูได้') + grp('internal', '🔒 Internal setup', 'ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน')
       + ((!af || af === 'internal') && !qw.length ? libCard() : '')) + (st.pub || qw.length ? '' :
@@ -1340,7 +1315,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amex]').forEach(b => b.onclick = () => { st[b.dataset.amex] = +b.dataset.i; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
-    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amg-' + a.dataset.amtoGuide); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amg-' + a.dataset.amtoGuide); if (t) { const dd = t.closest('details'); if (dd && !dd.open) { dd.open = true; st.billOpen = true; } } if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amjump]').forEach(b => b.onclick = () => { const id = b.dataset.amjump, at = +b.dataset.at; st[id] = 'video'; draw();
       const v = document.getElementById('amv-' + id); if (!v) return; v.scrollIntoView({ behavior: 'smooth', block: 'center' });

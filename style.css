@@ -866,18 +866,4 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 /* Billing flow (Food Amigo × FIRST) */
 .ambill>summary{cursor:pointer;list-style:none;padding:4px 0}.ambill>summary::-webkit-details-marker{display:none}
 .ambill>summary::before{content:'\25B6';display:inline-block;margin-right:8px;transition:transform .15s;color:#64748B}.ambill[open]>summary::before{transform:rotate(90deg)}
-.bfgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:900px){.bfgrid,.bfcmp{grid-template-columns:1fr!important}}
-.bfstep{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #E2E8F0}
-.bfn{flex:none;width:26px;height:26px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
-.bfwho{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
-.bfp{font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid}
-.bfar{font-size:12px;color:#475569;letter-spacing:-1px}.bfk{font-size:11px;color:#64748B}.bfk.money{color:#047857;font-weight:600}
-.bfn.bf-c{background:#525252}.bfp.bf-c{background:#F1F5F9;border-color:#94A3B8;color:#334155}
-.bfn.bf-r{background:#4F46E5}.bfp.bf-r{background:#EEF2FF;border-color:#818CF8;color:#3730A3}
-.bfn.bf-l{background:#2F6E55}.bfp.bf-l{background:#ECFDF5;border-color:#6EE7B7;color:#065F46}
-.bfn.bf-f{background:#9A3B22}.bfp.bf-f{background:#FEF2F2;border-color:#FCA5A5;color:#9A3412}
-.bfn.bf-d{background:#334155}.bfp.bf-d{background:#F8FAFC;border-color:#64748B;color:#1E293B}
-.bfsep{margin:10px 0 2px;font-size:12px;font-style:italic;color:#64748B;border-top:1px solid #CBD5E1;padding-top:6px}
-.bfcmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bfopt{border:1px solid #E2E8F0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.bfopt.a{background:#F8FAFC}.bfopt.b{background:#F0FDF4;border-color:#86EFAC}.bfbig{font-size:20px;font-weight:800;color:#0F172A}
-.bfsave{margin-top:12px;background:#FFFBEB;border:1px solid #FCD34D;border-radius:10px;padding:10px 12px}
+.ambill .amnest{margin-top:18px;padding-top:14px;border-top:2px solid #E2E8F0}
