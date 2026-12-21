@@ -909,3 +909,4 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .plat.cw:has(input:checked){border-color:#2563EB;background:#EFF6FF}.plat.fa:has(input:checked){border-color:#B91C1C;background:#FEF2F2}
 .fainfo{margin-top:10px;border:1px solid #FECACA;background:#FFF7F7;border-radius:12px;padding:10px 14px}.fainfo ol{margin:6px 0 8px;padding-left:20px;line-height:1.6;font-size:13px}
 @media(max-width:700px){.platpick{grid-template-columns:1fr}}
+#falafter .falweb figure{margin:0}#falafter .falweb figcaption{font-size:12px;color:#475569;margin-top:3px;text-align:center}

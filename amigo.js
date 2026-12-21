@@ -2011,14 +2011,15 @@ function faLiveCard(share) {
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${CUST.map(([id, n]) => `<span class="falcust">${esc(n)} ${custLink(id)}</span>`).join('')}</div></div></div>
       ${cw ? cw.b : ''}
       <div class="ac"><div class="an">C</div><div><b>เว็บไซต์ร้านเป็นแบบไหน?</b>
-        <div class="split"><div class="sp cw"><div class="spt">🌐 เว็บ Food Amigo (Store website)</div><ul><li>MIG แก้และ Publish เว็บเองใน Restaurant portal</li><li>บอกร้าน: <b>ใช้ระบบใหม่ได้ทันที</b></li></ul>
-          <div class="ton"><div class="spt">🧑‍💻 ขั้นตอนแก้เว็บ + Publish (จากคลิป How to edit Store website)</div><ol>
-            <li><b>Open editor:</b> Pages อยู่ด้านซ้าย, Sections อยู่ด้านขวา (เปิด/ปิดได้) → กดดินสอเพื่อแก้หัวข้อ ข้อความ รูป ปุ่ม · มีแท็บ Background / Style / Settings</li>
-            <li><b>ธีมเว็บไซต์:</b> Navigation bar (ปุ่ม <b>Order Online</b>), Templates, Colors, Style, Typography, Buttons</li>
-            <li><b>Publish:</b> กด <b>Publish Website changes</b> → ขึ้น Congrats</li>
-            <li>กลับ <b>Admin Dashboard</b> แล้วเปิดเว็บร้านเช็กว่าขึ้นแล้ว</li></ol>
-            <div class="row"><a class="btn s p" href="#" data-amto-guide="store-website">▶ ดูคลิป How to edit Store website</a></div></div>
-          <div class="falweb">${['s01', 's02', 's03'].map(n => `<img data-amimg="amigo/store-website/${n}.jpg" class="falimg" alt="Store website ${n}" loading="lazy">`).join('')}</div></div>
+        <div class="split"><div class="sp cw"><div class="spt">🌐 เว็บ Food Amigo (Store website)</div><ul><li>MIG เชื่อมโดเมนร้านเองใน Restaurant portal + Cloudflare DNS</li><li>บอกร้าน: <b>ใช้ระบบใหม่ได้ทันที</b></li></ul>
+          <div class="ton"><div class="spt">🧑‍💻 ขั้นตอนเชื่อมโดเมนร้าน (จากคลิป How to Connect Domain)</div><ol>
+            <li><b>Restaurant Portal:</b> Website › Storefront › <b>Open editor</b> › กดปุ่ม <b>Domain</b> มุมขวาบน</li>
+            <li>ใส่โดเมนร้าน (ไม่ต้องใส่ www) › <b>Save</b> › ระบบขึ้น 2 records: <b>A</b> (Name <code>@</code> · <code>216.150.1.1</code>) และ <b>CNAME</b> (Name <code>www</code> · ค่า xxx.vercel-dns…) · ขึ้น Invalid Configuration ตอนนี้ปกติ</li>
+            <li><b>Cloudflare:</b> เลือกโดเมนร้าน › DNS › Records › <b>+ Add record</b> · ใส่ <b>A</b> = @ → 216.150.1.1 และ <b>CNAME</b> = www → ค่าจาก Food Amigo (คัดลอกทั้งบรรทัด)</li>
+            <li>Edit ทั้ง 2 record ให้ Proxy status เป็น <b>Proxied</b> (เมฆสีส้ม) › Save</li>
+            <li>กลับ Food Amigo กด <b>Refresh</b> ทั้ง 2 ช่อง จนขึ้น <b>Valid</b> · ถ้า Cloudflare ขึ้น pending ต้องเปลี่ยน Name Servers ที่ผู้ให้บริการโดเมนเดิมก่อน (เก็บ NS เดิมไว้) · DNS ใช้เวลาได้ถึง 24 ชม.</li></ol>
+            <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s p" href="#" data-amto-guide="connect-domain">▶ ดูคลิป How to Connect Domain</a><button class="btn s" data-amsh="216.150.1.1">📋 Copy A record (216.150.1.1)</button><a class="btn s" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">☁️ Cloudflare</a><a class="btn s" href="#" data-amto-guide="store-website">✏️ แก้หน้าเว็บ (Store website)</a></div></div>
+          <div class="falweb">${[['s03', 'ใส่โดเมน › ได้ A + CNAME'], ['s05', 'Cloudflare: A record'], ['s06', 'Cloudflare: CNAME www'], ['s07', 'ตรวจ A + CNAME › Refresh'], ['s08', 'Proxied (เมฆสีส้ม)'], ['s09', 'Valid · DNS ถึง 24 ชม.']].map(([n, t]) => `<figure><img data-amimg="amigo/connect-domain/${n}.jpg" class="falimg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>
           ${cw ? cw.it + '</div>' : ''}</div></div></div>
       <div class="ac"><div class="an">C+</div><div><b>ร้านใช้ Delivery กับ FIRST?</b> เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode <a class="btn s" href="#" data-ampage-go="billing">🚚 แท็บ FIRST Delivery</a></div></div>
       ${cw ? cw.d : ''}
