@@ -1,6 +1,185 @@
 // Food Amigo training guides (assets live in the private Supabase bucket "guides")
 export const AMIGO_GUIDES = [
 {
+"id": "first-connect",
+"aud": "internal",
+"page": "building",
+"also": [
+"billing"
+],
+"title": "How to connect FIRST Delivery to Food Amigo",
+"sub": "ภายใน · สร้าง Merchant ใน FIRST Dispatch → Copy merchant ID → Food Amigo › Integrations › Add integration › FIRST DELIVERY → วาง ID → Order Methods เปิด FIRST + Delivery zones",
+"video": "amigo/first-connect/video.mp4",
+"mins": 2,
+"sections": [
+{
+"t": "สร้าง Merchant ใน FIRST",
+"from": 1,
+"to": 12
+},
+{
+"t": "เชื่อมใน Food Amigo",
+"from": 13,
+"to": 17
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "FIRST Dispatch › Merchants",
+"d": "เปิด FIRST Dispatch → Merchants → กดปุ่ม + สีเขียว เพื่อสร้าง Merchant ใหม่",
+"en": "FIRST Dispatch · Merchants",
+"ed": "FIRST Dispatch · Merchants",
+"img": "amigo/first-connect/s01.jpg",
+"at": 2.5
+},
+{
+"n": 2,
+"t": "Create Merchant",
+"d": "แผง Create Merchant เปิดด้านขวา · เตรียมข้อมูลร้านจาก GloriaFood",
+"en": "Create Merchant",
+"ed": "Create Merchant",
+"img": "amigo/first-connect/s02.jpg",
+"at": 8.47
+},
+{
+"n": 3,
+"t": "ข้อมูลร้านจาก GloriaFood",
+"d": "PartnerNet → ร้าน → Restaurant basics › Name & address: ชื่อร้าน, เบอร์โทร, ที่อยู่",
+"en": "Store details from GloriaFood",
+"ed": "Store details from GloriaFood",
+"img": "amigo/first-connect/s03.jpg",
+"at": 14.3
+},
+{
+"n": 4,
+"t": "ชื่อร้าน · เบอร์ · อีเมล",
+"d": "Company Name = ชื่อร้าน · Company Phone = เบอร์ร้าน · Company Email = admin+ชื่อร้าน@localforyou.com",
+"en": "Company name, phone and email",
+"ed": "Company name, phone and email",
+"img": "amigo/first-connect/s04.jpg",
+"at": 21.9
+},
+{
+"n": 5,
+"t": "ที่อยู่ร้าน",
+"d": "พิมพ์ที่อยู่ใน Company Address แล้วเลือกจากรายการที่ขึ้นมา (เช็กกับ GloriaFood)",
+"en": "Company address",
+"ed": "Company address",
+"img": "amigo/first-connect/s05.jpg",
+"at": 29.77
+},
+{
+"n": 6,
+"t": "Prep Time + Delivery Price",
+"d": "Prep Time = 30 นาที · Delivery Price = 5.5",
+"en": "Prep time and delivery price",
+"ed": "Prep time and delivery price",
+"img": "amigo/first-connect/s06.jpg",
+"at": 36.53
+},
+{
+"n": 7,
+"t": "Password แล้ว Submit",
+"d": "ใส่ Password และ Confirm Password ให้เหมือนกัน (ต้องติ๊กเขียวครบ) · เช็ก Habitat → SUBMIT",
+"en": "Password",
+"ed": "Password",
+"img": "amigo/first-connect/s07.jpg",
+"at": 41.07
+},
+{
+"n": 8,
+"t": "สร้าง Merchant สำเร็จ",
+"d": "ขึ้น Merchant created successfully → เปิด Profile · แท็บ Info มีชื่อ เบอร์ ที่อยู่ อีเมลล็อกอิน",
+"en": "Merchant created",
+"ed": "Merchant created",
+"img": "amigo/first-connect/s08.jpg",
+"at": 49.6
+},
+{
+"n": 9,
+"t": "Pricing / Order Defaults / Merchant App",
+"d": "ไม่ต้องแก้ ใช้ค่าตั้งต้น (Auto-Accept เปิดอยู่)",
+"en": "Pricing and Order Defaults",
+"ed": "Pricing and Order Defaults",
+"img": "amigo/first-connect/s09.jpg",
+"at": 57.63
+},
+{
+"n": 10,
+"t": "Zone",
+"d": "แผนที่ร้าน · ตั้ง Drive time แล้ว Generate drive-time draft ได้",
+"en": "Zone",
+"ed": "Zone",
+"img": "amigo/first-connect/s10.jpg",
+"at": 69.5
+},
+{
+"n": 11,
+"t": "แท็บ Orders / Integrations",
+"d": "ร้านใหม่ยังไม่มีออเดอร์ · Integrations = 0",
+"en": "Orders and Integrations",
+"ed": "Orders and Integrations",
+"img": "amigo/first-connect/s11.jpg",
+"at": 74.7
+},
+{
+"n": 12,
+"t": "Copy merchant ID",
+"d": "กลับแท็บ Info → กด Copy merchant ID มุมขวาบน (ใช้ใส่ใน Food Amigo)",
+"en": "Copy merchant ID",
+"ed": "Copy merchant ID",
+"img": "amigo/first-connect/s12.jpg",
+"at": 81.67
+},
+{
+"n": 13,
+"t": "Food Amigo › Integrations",
+"d": "เปิด Restaurant portal ร้านเดียวกัน → Order settings › Integrations",
+"en": "Food Amigo",
+"ed": "Food Amigo",
+"img": "amigo/first-connect/s13.jpg",
+"at": 88.67
+},
+{
+"n": 14,
+"t": "Add integration → FIRST DELIVERY",
+"d": "กด Add integration มุมขวาบน → ที่ถูกต้อง: ในรายการต้องมี FIRST DELIVERY ให้เลือก → วาง merchant ID ที่ Copy มา · (ในคลิปนี้ยังไม่มี FIRST ในรายการ)",
+"en": "Integrations · Add integration",
+"ed": "Integrations · Add integration",
+"img": "amigo/first-connect/s14.jpg",
+"at": 94.83
+},
+{
+"n": 15,
+"t": "Order Methods › Delivery",
+"d": "Order Methods แท็บ Delivery → Delivery mode: External drivers fleet (FIRST)",
+"en": "Order Methods · Delivery",
+"ed": "Order Methods · Delivery",
+"img": "amigo/first-connect/s15.jpg",
+"at": 106.03
+},
+{
+"n": 16,
+"t": "Delivery zones",
+"d": "เลื่อนลง Delivery zones → Add zone → ตั้งรัศมีวงกลมรอบร้าน (ตัวอย่าง ~9 km) → Save",
+"en": "Delivery zones",
+"ed": "Delivery zones",
+"img": "amigo/first-connect/s16.jpg",
+"at": 112.63
+},
+{
+"n": 17,
+"t": "เปิด FIRST",
+"d": "Delivery mode: เปิดสวิตช์ FIRST → Save · ออเดอร์ Delivery จะส่งให้คนขับ FIRST",
+"en": "Turn on FIRST",
+"ed": "Turn on FIRST",
+"img": "amigo/first-connect/s17.jpg",
+"at": 120.67
+}
+]
+},
+{
 "id": "customer-db",
 "aud": "internal",
 "page": "building",
@@ -2033,7 +2212,7 @@ function faLiveCard(share) {
     </div></div>`;
 }
 const LIVE_ORDER = ['live-phone', 'dinein-qr', 'own-delivery'];
-const BUILD_ORDER = ['create-store', 'connect-domain', 'dinein-qr', 'own-delivery', 'customer-db'];
+const BUILD_ORDER = ['create-store', 'connect-domain', 'dinein-qr', 'own-delivery', 'first-connect', 'customer-db'];
 const AMPAGES = [['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91'], ['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
   ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['building', '🏗️', 'Building Process', 'สร้างร้าน · โดเมน · QR · Delivery · ลูกค้า', '#6D28D9'], ['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C']];
 const pageOf = id => { if (id === 'live') return 'live'; const pg0 = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id && z.page); if (pg0) return pg0.page; if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
@@ -2132,7 +2311,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
       const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`)
-        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building' || (x.also || []).includes('building')).sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) + `<h2 class="audh internal" id="fal-clips">🎬 คลิปที่ใช้ระหว่าง LIVE <small>ภายใน · ห้ามส่งให้ร้าน</small></h2>` + AMIGO_GUIDES.filter(x => x.page === 'live' || (x.also || []).includes('live')).sort((x, y) => LIVE_ORDER.indexOf(x.id) - LIVE_ORDER.indexOf(y.id)).map(guide).join('') : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard' || (x.also || []).includes('billing')).map(guide).join('') : credsCard();
+        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building' || (x.also || []).includes('building')).sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) + `<h2 class="audh internal" id="fal-clips">🎬 คลิปที่ใช้ระหว่าง LIVE <small>ภายใน · ห้ามส่งให้ร้าน</small></h2>` + AMIGO_GUIDES.filter(x => x.page === 'live' || (x.also || []).includes('live')).sort((x, y) => LIVE_ORDER.indexOf(x.id) - LIVE_ORDER.indexOf(y.id)).map(guide).join('') : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-connect').concat(AMIGO_GUIDES.filter(x => x.id === 'first-dashboard' || (x.id !== 'first-connect' && (x.also || []).includes('billing')))).map(guide).join('') : credsCard();
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; }
