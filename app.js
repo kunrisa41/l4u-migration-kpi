@@ -2553,7 +2553,7 @@ async function goFlow(name) {
 }
 const fTicks = () => { const p = flowRec(); return (S.fTk && S.fTk.store === S.flowStore) ? S.fTk.v : ((p && p.checks && p.checks.flow) || {}); };
 const fT = k => !!fTicks()[k];
-function tk(k, label, mini) { const on = !!flowRec(); return `<label class="tk ${mini ? 'mini' : ''} ${fT(k) ? 'on' : ''}" ${on ? '' : 'title="เลือกร้านที่กำลัง LIVE ด้านบนก่อน"'}><input type="checkbox" data-tk="${k}" ${fT(k) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${label}</span></label>`; }
+function tk(k, label, mini) { if (S.noTk) return ''; const on = !!flowRec(); return `<label class="tk ${mini ? 'mini' : ''} ${fT(k) ? 'on' : ''}" ${on ? '' : 'title="เลือกร้านที่กำลัง LIVE ด้านบนก่อน"'}><input type="checkbox" data-tk="${k}" ${fT(k) ? 'checked' : ''} ${on ? '' : 'disabled'}><span>${label}</span></label>`; }
 function flowProg() { if (!flowRec()) return ''; const all = FLOW_KEYS(), n = all.filter(fT).length; return badge(`ติ๊กแล้ว ${n}/${all.length}`, n === all.length ? 'good' : 'warn'); }
 function flowTop() {
   const list = flowStoreList(); const sel = S.flowStore || '';
@@ -2567,6 +2567,30 @@ function webHint() {
   if (w.includes('GF Web')) return badge('🤖 Recorder: เว็บเดิมเป็น Gloria Food (Sales Optimized Website) → แจ้งคุณต้น LIVE เว็บ', 'warn');
   if (w.includes('Add button with other')) return badge('🤖 Recorder: เว็บของเจ้าอื่น มีปุ่ม GF → แจ้ง Monday IT / เจ้าของเว็บเปลี่ยนปุ่ม', 'blue');
   return '<span class="small muted">(Recorder V18.30 จะบอกให้เองว่าเว็บเดิมเป็นแบบไหน)</span>';
+}
+function afterA() {
+  return `      <div class="ac"><div class="an">A</div><div><b>ส่ง How-to ให้ร้าน</b><div class="tks">${tk('a1', 'ส่ง How-to จาก <b>response.io</b> ที่เกี่ยวข้องกับร้านแล้ว')}${afTools('a1', true)}</div>
+        <div class="gmailbox"><div><div class="spt">✉️ ส่งอีเมล "New System Grand Opening" ผ่าน Gmail Layout <a class="btn s" href="https://mail.google.com/mail/u/0/#inbox?compose=new" target="_blank" rel="noopener">✉️ เปิด Gmail (Compose)</a></div><ol>
+          <li>เปิด Gmail กด <b>Compose</b> ใส่อีเมลร้านที่ <b>Recipients</b> และใส่ <b>Subject</b></li>
+          <li>กดปุ่ม <b>Layouts</b> (ไอคอนกรอบสี่เหลี่ยม แถบล่างข้างปุ่มปฏิทิน) → แท็บ <b>My layouts</b> → เลือก <b>New System Grand Opening</b> → กด <b>Edit layout</b></li>
+          <li>แก้ข้อมูลล็อกอินหลังบ้านให้เป็นของร้านนี้: <b>Username</b> = อีเมลร้าน · <b>Password</b> = รหัสของร้าน (ช่องที่ไฮไลต์เหลืองในรูป)</li>
+          <li>เช็กชื่อผู้ส่งท้ายอีเมล (Best regards, ชื่อเรา) → กด <b>Insert</b> → <b>Send</b></li></ol>
+          ${tk('a2', 'ส่งอีเมล Grand Opening แล้ว (แก้ Username / Password เป็นของร้านนี้แล้ว)')}</div>
+          <div class="gmailpics"><img src="img/gmail_layout.jpg" class="real" data-zoom="img/gmail_layout.jpg" alt="Gmail Layouts"><img src="img/gmail_edit.jpg" class="real" data-zoom="img/gmail_edit.jpg" alt="Edit layout"></div></div>
+        <details class="small" style="margin-top:8px"><summary>ข้อความสำเร็จรูป (ใช้เมื่อส่งทางแชต / ไม่ได้ใช้ Gmail)</summary>
+        <div class="row" style="margin-top:6px"><button class="btn p s" id="cpmsg">📋 Copy ข้อความแจ้งร้าน</button>${isMgr() ? '<button class="btn s" id="edmsg">แก้ไขข้อความ</button>' : ''}</div>
+        <pre class="msg">${esc(content('howto_msg'))}</pre></details></div></div>`;
+}
+function afterIT() {
+  const it = content('monday_it');
+  return `<div class="sp it"><div class="spt">🛠️ เว็บ Template สร้างโดย IT</div><ul><li>บอกร้าน: <b>พร้อมใช้พรุ่งนี้ (ภายใน 24 ชม.)</b></li><li>แจ้งใน Monday IT board ให้อัปเดตปุ่ม <b>Online Order</b> และ <b>Table Reservation</b></li></ul>
+            <div class="ton"><div class="spt">📝 ขั้นตอนแจ้ง IT ใน Monday</div><ol>
+              <li>เปิด <b>Monday IT board</b> → หา<b>การ์ด Project</b> ที่เป็นชื่อร้านนี้</li>
+              <li>เปิดการ์ด Project → กด <b>Create sub item</b></li>
+              <li>เขียน request ข้างใน: ให้เปลี่ยนปุ่ม <b>Online Order</b> และ <b>Table Reservation</b> เป็นลิงก์ระบบใหม่ (แนบลิงก์ร้านไปด้วย)</li>
+              <li><b>Project owner</b> = ใส่ชื่อ / หน้าเราเอง</li>
+              <li><b>Due date</b> = ใส่วันและเวลาที่ต้องการให้เสร็จ</li></ol>
+              <div class="row">${it ? `<a class="btn s" href="${esc(it)}" target="_blank" rel="noopener">🔗 Monday IT board</a>` : ''}<button class="btn s" data-cp="Please update the Online Order and Table Reservation buttons on this restaurant's website to the new ordering system links.">📋 Copy ข้อความ request</button></div></div><div class="webex"><div class="small muted">ตัวอย่างหน้าตาเว็บ Template โดย IT</div><img src="img/web_it_example.jpg" alt="ตัวอย่างเว็บ Template โดย IT" data-zoom="img/web_it_example.jpg" class="real"></div>`;
 }
 function flyerBlock() {
   const u = content('flyer_url');
@@ -2640,28 +2664,11 @@ async function viewFlow() {
       <div class="fpics">${pair.map((s, x) => { const { list } = pic(s); return `<div class="fpic"><div class="fpicn">${st + x + 1}</div>${list.length ? list.map((y, j) => `<img src="${esc(y)}" alt="${esc(s.t)}" class="real ${j ? 'extra' : ''}" data-zoom="${esc(y)}">`).join('') : MOCK[s.k]}</div>`; }).join('')}</div></div>`; }).join('')}</div>
   <div class="card" id="after"><h2>📨 หลังวางสาย (MIG ต้องทำทุกร้าน)</h2>
     <div class="after">
-      <div class="ac"><div class="an">A</div><div><b>ส่ง How-to ให้ร้าน</b><div class="tks">${tk('a1', 'ส่ง How-to จาก <b>response.io</b> ที่เกี่ยวข้องกับร้านแล้ว')}${afTools('a1', true)}</div>
-        <div class="gmailbox"><div><div class="spt">✉️ ส่งอีเมล "New System Grand Opening" ผ่าน Gmail Layout <a class="btn s" href="https://mail.google.com/mail/u/0/#inbox?compose=new" target="_blank" rel="noopener">✉️ เปิด Gmail (Compose)</a></div><ol>
-          <li>เปิด Gmail กด <b>Compose</b> ใส่อีเมลร้านที่ <b>Recipients</b> และใส่ <b>Subject</b></li>
-          <li>กดปุ่ม <b>Layouts</b> (ไอคอนกรอบสี่เหลี่ยม แถบล่างข้างปุ่มปฏิทิน) → แท็บ <b>My layouts</b> → เลือก <b>New System Grand Opening</b> → กด <b>Edit layout</b></li>
-          <li>แก้ข้อมูลล็อกอินหลังบ้านให้เป็นของร้านนี้: <b>Username</b> = อีเมลร้าน · <b>Password</b> = รหัสของร้าน (ช่องที่ไฮไลต์เหลืองในรูป)</li>
-          <li>เช็กชื่อผู้ส่งท้ายอีเมล (Best regards, ชื่อเรา) → กด <b>Insert</b> → <b>Send</b></li></ol>
-          ${tk('a2', 'ส่งอีเมล Grand Opening แล้ว (แก้ Username / Password เป็นของร้านนี้แล้ว)')}</div>
-          <div class="gmailpics"><img src="img/gmail_layout.jpg" class="real" data-zoom="img/gmail_layout.jpg" alt="Gmail Layouts"><img src="img/gmail_edit.jpg" class="real" data-zoom="img/gmail_edit.jpg" alt="Edit layout"></div></div>
-        <details class="small" style="margin-top:8px"><summary>ข้อความสำเร็จรูป (ใช้เมื่อส่งทางแชต / ไม่ได้ใช้ Gmail)</summary>
-        <div class="row" style="margin-top:6px"><button class="btn p s" id="cpmsg">📋 Copy ข้อความแจ้งร้าน</button>${isMgr() ? '<button class="btn s" id="edmsg">แก้ไขข้อความ</button>' : ''}</div>
-        <pre class="msg">${esc(content('howto_msg'))}</pre></details></div></div>
+      ${afterA()}
       ${flyerBlock()}
       <div class="ac"><div class="an">C</div><div><b>เว็บไซต์ร้านเป็นแบบไหน?</b> ${webHint()}
         <div class="split"><div class="sp cw"><div class="spt">🌐 เว็บ CW</div><ul><li>แจ้ง <b>คุณต้น</b> ทุกครั้งเพื่อ LIVE website</li><li>บอกร้าน: <b>ใช้ระบบใหม่ได้ทันที</b></li></ul>${tonTasks()}<div class="webex"><div class="small muted">ตัวอย่างหน้าตาเว็บ CW</div><img src="img/web_cw_example.jpg" alt="ตัวอย่างเว็บ CW" data-zoom="img/web_cw_example.jpg" class="real"></div></div>
-          <div class="sp it"><div class="spt">🛠️ เว็บ Template สร้างโดย IT</div><ul><li>บอกร้าน: <b>พร้อมใช้พรุ่งนี้ (ภายใน 24 ชม.)</b></li><li>แจ้งใน Monday IT board ให้อัปเดตปุ่ม <b>Online Order</b> และ <b>Table Reservation</b></li></ul>
-            <div class="ton"><div class="spt">📝 ขั้นตอนแจ้ง IT ใน Monday</div><ol>
-              <li>เปิด <b>Monday IT board</b> → หา<b>การ์ด Project</b> ที่เป็นชื่อร้านนี้</li>
-              <li>เปิดการ์ด Project → กด <b>Create sub item</b></li>
-              <li>เขียน request ข้างใน: ให้เปลี่ยนปุ่ม <b>Online Order</b> และ <b>Table Reservation</b> เป็นลิงก์ระบบใหม่ (แนบลิงก์ร้านไปด้วย)</li>
-              <li><b>Project owner</b> = ใส่ชื่อ / หน้าเราเอง</li>
-              <li><b>Due date</b> = ใส่วันและเวลาที่ต้องการให้เสร็จ</li></ol>
-              <div class="row">${it ? `<a class="btn s" href="${esc(it)}" target="_blank" rel="noopener">🔗 Monday IT board</a>` : ''}<button class="btn s" data-cp="Please update the Online Order and Table Reservation buttons on this restaurant's website to the new ordering system links.">📋 Copy ข้อความ request</button></div></div><div class="webex"><div class="small muted">ตัวอย่างหน้าตาเว็บ Template โดย IT</div><img src="img/web_it_example.jpg" alt="ตัวอย่างเว็บ Template โดย IT" data-zoom="img/web_it_example.jpg" class="real"></div></div></div>
+          ${afterIT()}</div></div>
         <div class="tks">${tk('b1', 'แจ้งคุณต้น (เว็บ CW) หรือแจ้ง Monday IT board (เว็บ IT) แล้ว')}${tk('b2', 'บอกร้านแล้วว่าใช้ระบบใหม่ได้เมื่อไหร่ (ทันที / ภายใน 24 ชม.)')}</div></div></div>
       <div class="ac"><div class="an">D</div><div><b>อัปเดต 486 Monday</b> ${content('monday_486') ? `<a class="btn s" href="${esc(content('monday_486'))}" target="_blank" rel="noopener">🔗 เปิด 486 board</a>` : ''}
         <div class="split"><div class="sp ok"><div class="spt">✅ เรียบร้อยทุกอย่าง</div><ul><li>เปลี่ยน Status เป็น <b>Completed</b></li></ul><div class="webex"><div class="small muted">ตัวอย่าง 486: กลุ่ม MIG Complete</div><img src="img/ex_486_complete.jpg" alt="ตัวอย่าง 486: กลุ่ม MIG Complete" data-zoom="img/ex_486_complete.jpg" class="real"></div></div>
@@ -3371,7 +3378,11 @@ function viewAmigo() {
       </ol></div></div><div id="amguides"></div>`;
   const shareMap = () => { try { return JSON.parse(content('amigo_share') || '{}'); } catch { return {}; } };
   mountGuides($('#amguides'), amigoUrls, S.amg, async () => { const { data, error } = await sb.functions.invoke('amigo-videos', { body: {} }); if (error) throw error; return data; },
-    { mgr: !!(S.me && S.me.is_manager), creds: async () => { const { data, error } = await sb.rpc('amigo_creds'); if (error) throw error; return data; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
+    { mgr: !!(S.me && S.me.is_manager), cwAfter: () => { S.noTk = true; try { return { a: afterA(), b: flyerBlock(), it: afterIT() }; } finally { S.noTk = false; } },
+      bindCw: root => { bindFlyers(); const cm = root.querySelector('#cpmsg'); if (cm) cm.onclick = () => navigator.clipboard.writeText(content('howto_msg')).then(() => toast('คัดลอกข้อความแล้ว'));
+        root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.cp).then(() => toast('คัดลอกแล้ว')));
+        root.querySelectorAll('[data-zoom]').forEach(im => im.onclick = () => openModal(`<img src="${esc(im.dataset.zoom)}" style="width:100%;border-radius:10px"><div class="actions"><button class="btn" onclick="document.getElementById('modal').click()">ปิด</button></div>`)); },
+      creds: async () => { const { data, error } = await sb.rpc('amigo_creds'); if (error) throw error; return data; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
       const { error } = await sb.from('content').upsert({ key: 'amigo_share', body: JSON.stringify(m), updated_at: new Date().toISOString() }, { onConflict: 'key' });
       if (error) return toast(error.message, true); const c = (S.content || []).find(x => x.key === 'amigo_share'); if (c) c.body = JSON.stringify(m); else if (S.content) S.content.push({ key: 'amigo_share', body: JSON.stringify(m) }); toast('บันทึกลิงก์แล้ว'); } });
   if ($('#amshare')) $('#amshare').onclick = () => amShareBox(false);
