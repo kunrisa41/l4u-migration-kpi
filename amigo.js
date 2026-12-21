@@ -2213,7 +2213,7 @@ function faLiveCard(share) {
     </div></div>`;
 }
 const LIVE_ORDER = ['live-phone', 'dinein-qr', 'own-delivery'];
-const BUILD_ORDER = ['create-store', 'connect-domain', 'dinein-qr', 'own-delivery', 'first-connect', 'customer-db'];
+const BUILD_ORDER = ['create-store', 'dinein-qr', 'own-delivery', 'first-connect', 'customer-db', 'connect-domain'];
 const AMPAGES = [['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91'], ['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
   ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['building', '🏗️', 'Building Process', 'สร้างร้าน · โดเมน · QR · Delivery · ลูกค้า', '#6D28D9'], ['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C']];
 const pageOf = id => { if (id === 'live') return 'live'; const pg0 = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id && z.page); if (pg0) return pg0.page; if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
