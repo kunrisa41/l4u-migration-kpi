@@ -1280,15 +1280,19 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const stepHits = x => !qw.length ? [] : (x.steps || []).filter(z => qw.every(w => qn([z.t, z.d, z.en, z.ed].join(' ')).includes(w)));
     const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a && hit(x);
     const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(x => x.id !== 'first-delivery').filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
-    const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const k = 'bill-tab'; const cur = Math.min(+(st[k] || 0), BILL_PAGES.length - 1);
-      return `<div class="card amguide aud-internal" id="amg-billing"><h2 style="margin:0 0 8px">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Flow ทั้งหมด · Onboarding · ราคาค่าส่ง · วิดีโอ </small></h2>
-        <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span></div>
-        <div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px"><h3 class="amsec" style="flex:1;margin:0">💳 Billing flow process · Food Amigos × FIRST Delivery <small>เพิ่ม 2026-12-21</small></h3></div>
-          <div class="small muted" style="margin-bottom:6px">ใครจ่ายเงินใคร (รับเงิน + คืนค่าส่ง) · เอกสาร FIRST: เทียบแบบเดิม (A) กับ FIRST ใน Food Amigos (B) · ตัวอย่างออเดอร์ $40</div>
-          <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="${k}" data-i="${i}">${esc(p[0])}</button>`).join('')}
-            <a class="btn s" data-amopen="${esc(BILL_PAGES[cur][1])}" href="#" target="_blank" rel="noopener">🔍 เต็มจอ / ดาวน์โหลด</a></div>
-          <div class="amdoc"><img data-amimg="${esc(BILL_PAGES[cur][1])}" alt="${esc(BILL_PAGES[cur][0])}" loading="lazy"></div></div>
-        ${fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest').replace('id="amg-first-delivery"', 'id="amg-first-delivery" ') : ''}</div>`; };
+    const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const B = BILL_PAGES[0];
+      const nest = fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest').replace(/<a class="btn s" data-amopen="[^"]*" href="#" target="_blank" rel="noopener">🔍[^<]*<\/a>/g, '') : '';
+      return `<div class="card amguide aud-internal" id="amg-billing"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="flex:1;margin:0">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Onboarding · Flow ทั้งหมด · ราคาค่าส่ง</small></h2>
+          <button class="btn s p" data-amdlall="1">⬇️ ดาวน์โหลดทุกหน้า (PDF ไฟล์เดียว)</button></div>
+        <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span><span class="small muted">กดที่รูปเพื่อดูเต็มจอ</span></div>
+        <div class="amextra"><h3 class="amsec" style="margin:8px 0 4px">💳 Billing flow process · ใครจ่ายเงินใคร <small>เพิ่ม 2026-12-21</small></h3>
+          <div class="small muted" style="margin-bottom:6px">รับเงิน (ขั้น 1–8) + คืนค่าส่ง (ขั้น 1–6) · ตัวอย่างออเดอร์ $40</div>
+          <div class="amdoc"><img data-amimg="${esc(B[1])}" alt="${esc(B[0])}" loading="lazy"></div></div>
+        ${nest}</div>`; };
+    // every image on the Billing page, in page order, for the one-file PDF download
+    const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = [BILL_PAGES[0][1]]; if (!fd) return L;
+      const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;
+      ex.slice(0, nf).forEach(a => L.push(...a)); L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
     const credsCard = () => { const C = st.creds; const line = c => `${c.flag || ''} ${c.country}\nURL: ${c.url}\nEmail: ${c.email}\nPassword: ${c.password}`;
       if (!C) { if (!st.credLoading && share && share.creds) { st.credLoading = true; share.creds().then(r => { st.creds = r || []; }).catch(e => { st.credErr = String(e.message || e); }).finally(() => { st.credLoading = false; if (st.page === 'creds') draw(); }); }
         return `<div class="card amguide" id="amcreds"><h2>🔑 All Credentials</h2><p class="muted">${st.credErr ? 'โหลดไม่ได้: ' + esc(st.credErr) : 'กำลังโหลด…'}</p></div>`; }
@@ -1329,6 +1333,19 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-amhit]').forEach(b => b.onclick = () => { const id = b.dataset.amhit, n = b.dataset.n; st[id] = 'doc'; if (!st.pub) st.page = pageOf(id); draw();
       const t = document.getElementById(`amst-${id}-${n}`); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('amflash'); setTimeout(() => t.classList.remove('amflash'), 2200); } });
     el.querySelectorAll('[data-ampage]').forEach(a => a.onclick = e => { e.preventDefault(); st.page = a.dataset.ampage; draw(); const g = el.querySelector('.amgrid'); if (g && g.getBoundingClientRect().top < 0) g.scrollIntoView({ block: 'start' }); });
+    el.querySelectorAll('[data-amdlall]').forEach(b => b.onclick = async () => { const o = b.innerHTML; b.disabled = true;
+      try { b.innerHTML = '⏳ กำลังเตรียมไฟล์…';
+        if (!window.jspdf) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('โหลดตัวสร้าง PDF ไม่ได้')); document.head.appendChild(sc); });
+        const paths = billAll(); const U = await getUrls(paths); let pdf = null;
+        for (let i = 0; i < paths.length; i++) { b.innerHTML = `⏳ หน้า ${i + 1}/${paths.length}…`; const u = U[paths[i]]; if (!u) continue;
+          const blob = await (await fetch(u)).blob(); const im = await createImageBitmap(blob);
+          const sc = Math.min(1, 1600 / im.width); const cv = document.createElement('canvas'); cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+          const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+          const w = cv.width, h = cv.height, o2 = w > h ? 'l' : 'p';
+          if (!pdf) pdf = new window.jspdf.jsPDF({ unit: 'px', format: [w, h], orientation: o2, hotfixes: ['px_scaling'] }); else pdf.addPage([w, h], o2);
+          pdf.addImage(cv.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, w, h); }
+        if (!pdf) throw new Error('ไม่มีรูปให้ดาวน์โหลด'); pdf.save('FIRST-Delivery-x-FoodAmigos.pdf'); b.innerHTML = '✓ ดาวน์โหลดแล้ว';
+      } catch (e) { alert('ดาวน์โหลดไม่สำเร็จ: ' + (e.message || e)); b.innerHTML = o; } finally { b.disabled = false; setTimeout(() => { b.innerHTML = o; }, 2500); } });
     el.querySelectorAll('[data-amcshow]').forEach(b => b.onclick = () => { st.credShow = !st.credShow; draw(); });
     el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
     el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;
