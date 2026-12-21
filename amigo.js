@@ -1856,9 +1856,51 @@ const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
-const AMPAGES = [['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
+// LIVE Process for Food Amigo (same order as the CW LIVE Project Flow; steps differ for the Order Inbox app)
+const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en';
+const FA_IOS = 'https://apps.apple.com/at/app/order-inbox-orders/id6813492152?l=en-GB&platform=ipad';
+const FA_LOGIN = 'https://orders.orders-portal.com/login?partner=local-for-you';
+const FAA = n => `amigo/live-fa/app${n}.png`;
+const FA_LIVE = [
+  { t: 'ติดต่อร้าน', d: ['โทรหาร้านตามเวลานัด แนะนำตัว และบอกว่าจะเปิดระบบรับออเดอร์ใหม่ (Food Amigo) ด้วยกันในสาย', 'เปิด Restaurant portal ของร้านเตรียมไว้ (รหัส admin อยู่ในแท็บ 🔑 All Credentials)'], img: [] },
+  { t: 'ให้ร้านดาวน์โหลดแอป Order Inbox', d: ['Android: เปิด Play Store ค้นหา "Order Inbox" หรือส่งลิงก์ให้ร้าน', 'iPhone / iPad: เปิด App Store ค้นหา "Order Inbox – Orders"', 'กด Install แล้วเปิดแอป'], store: 1, img: [FAA(1)] },
+  { t: 'Login ด้วยอีเมลร้าน + รหัส', d: ['ใส่ Username = อีเมลร้าน และ Password แล้วกด Login', 'ถ้ายังไม่มีรหัส: Restaurant portal › Order settings › Staff credentials ตั้งรหัสแล้ว Save', 'ใช้บนเว็บได้ด้วย (คอม / แท็บเล็ต) ที่ orders.orders-portal.com'], login: 1, img: ['amigo/busy-mode/s01.jpg'], guide: 'busy-mode' },
+  { t: 'แนะนำหน้ารับออเดอร์ + เปิดเสียง', d: ['แถบเขียวด้านบน: Prepare now · Future (ออเดอร์ล่วงหน้า) · Completed · Revenue = ยอดขายวันนี้', 'เมนู ☰ ด้านซ้าย: Active orders · Order history · Menu · Printer settings · Order control · Busy mode · Volume', 'ให้ร้านเปิด Volume ให้ดัง จะได้ยินเสียงตอนออเดอร์เข้า'], img: [FAA(1)] },
+  { t: 'เชื่อมเครื่องปริ้น', d: ['☰ › Printer settings › ใต้ External printer กด Connect a printer', 'ครั้งแรกกด Allow ให้ค้นหาอุปกรณ์ใกล้เคียง', 'เปิดเครื่องปริ้น ต่อ Wi-Fi เดียวกัน หรือจับคู่ Bluetooth · แท็บ Available กด Connect ที่เครื่องของร้าน', 'เลือก Paper width (ส่วนใหญ่ 80 mm) › Save · ขึ้น Printer saved'], img: ['amigo/printer-connect/s01.jpg', 'amigo/printer-connect/s03.jpg'], guide: 'printer-connect' },
+  { t: 'Test print + ปริ้นออเดอร์อัตโนมัติ', d: ['Printer settings ขึ้น Ready to print · กด Test print ให้กระดาษออก', 'เปิด Print new orders automatically ไว้ · ตั้ง Copies per order ได้', 'ถ้าใช้เครื่องปริ้นในแท็บเล็ต เลือก Built-in printer แล้วกด Test print'], img: ['amigo/printer-connect/s06.jpg', FAA(5)], guide: 'printer-connect' },
+  { t: 'Order control + Busy mode', d: ['Order control › My order methods: เปิดช่องทางที่ร้านใช้ (เช่น Delivery orders on)', 'ปิดรับชั่วคราว: How long will you be unavailable? เลือก 10 นาที – Rest of the day › Confirm', 'Busy mode: เพิ่มเวลาเตรียมอาหารตอนร้านยุ่ง › Save'], img: [FAA(4), 'amigo/busy-mode/s03.jpg'], guide: 'busy-mode' },
+  { t: 'ส่ง Test order จากเว็บไซต์', d: ['MIG: Restaurant portal › Dashboard › Preview › เลือกอาหาร (ร้านปิดอยู่ให้เลือก Schedule order)', 'Secure checkout › Continue to payment › Pay on site › Pay now', 'ครั้งแรกต้องยืนยันเบอร์: ใส่อีเมล › Send code › ใส่รหัส 6 หลักจากอีเมล › Confirm'], img: ['amigo/live-phone-v2/s01.jpg', 'amigo/live-phone-v2/s03.jpg'], guide: 'live-phone' },
+  { t: 'ร้านกดรับออเดอร์', d: ['ออเดอร์ใหม่เด้งขึ้นพร้อมเสียง · สอนร้านกด − 10 / + 10 min เพื่อปรับเวลา แล้วกด CONFIRM ORDER', 'ออเดอร์ล่วงหน้าไปอยู่ Future (แอปเตือนเมื่อถึงเวลาทำ) · ออเดอร์ทันทีอยู่ Prepare now › ทำเสร็จกด Mark ready', 'เครื่องปริ้นต้องปริ้นใบออเดอร์ออก ✅'], img: ['amigo/live-phone-v2/s05.jpg', FAA(1)], guide: 'live-phone' },
+  { t: 'ยกเลิกออเดอร์ทดสอบ + Order history', d: ['เปิดออเดอร์ › ⋯ › Reject › เลือกเหตุผล › Confirm', 'บอกร้าน: ถ้ามีปัญหาเล็กน้อย ให้โทรคุยกับลูกค้าก่อน Reject', 'Order history: ดูออเดอร์ย้อนหลัง ยอดขาย ทิป Refund และกด Print เพื่อพิมพ์ซ้ำ'], img: ['amigo/live-phone-v2/s06.jpg', FAA(2)], guide: 'live-phone' },
+  { t: 'สอนตั้งเมนูหมด (Sold out)', d: ['☰ › Menu › เลือกหมวด › กดสวิตช์ของเมนูที่หมด (สีเทา = Out of stock ลูกค้าสั่งไม่ได้)', 'ของกลับมามี กดสวิตช์อีกครั้ง = In stock'], img: ['amigo/sold-out/s03.jpg', FAA(3)], guide: 'sold-out' },
+  { t: 'จบสาย', d: ['แอป Order Inbox เปิดค้างไว้ และเปิดเสียงดัง', 'เครื่องปริ้น Test print ผ่าน + ปริ้นออเดอร์อัตโนมัติ', 'รับ Test order ได้ และยกเลิกออเดอร์ทดสอบแล้ว ✅'], img: [] },
+];
+function faLiveCard(share) {
+  const custLink = id => { const u = share && share.get && share.get(id); return u ? `<button class="btn s" data-amsh="${esc(u)}">🔗 Copy ลิงก์</button>` : ''; };
+  const CUST = [['busy-mode', 'Busy mode'], ['restaurant-backend', 'Restaurant Admin (หลังบ้าน)'], ['printer-connect', 'เชื่อมเครื่องปริ้น'], ['sold-out', 'ตั้งเมนูหมด'], ['first-delivery-howto', 'Delivery กับ FIRST']];
+  return `<div class="card falhead"><div class="small" style="font-weight:700;letter-spacing:.06em;color:#FCA5A5">ON-CALL CLIENT ONBOARDING · FOOD AMIGO</div>
+      <h2 style="margin:2px 0;color:#fff;font-size:20px">🔴 LIVE PROJECT FLOW <small style="color:#CBD5E1">ขั้นตอนพาร้านเปิดระบบ Food Amigo ขณะอยู่ในสาย · ลำดับเดียวกับ LIVE Process ของ CW</small></h2>
+      <div style="color:#E2E8F0">🚀 เป้าหมายจบสาย: <b>แอป Order Inbox เปิดค้าง + เครื่องปริ้น Test print สำเร็จ + รับ Test order ได้</b></div>
+      <div class="fsteps" style="margin-top:8px">${FA_LIVE.map((s, i) => `<a href="#fal${i}" class="fchip" data-faljump="${i}">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#falafter" class="fchip a" data-faljump="after">หลังวางสาย</a></div></div>
+    ${FA_LIVE.map((s, i) => `<div class="card falstep" id="fal${i}"><div class="falbody"><div class="fnum">${i + 1}</div><div style="flex:1;min-width:0">
+        <h3 style="margin:2px 0 6px">${esc(s.t)}</h3><ul>${s.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+          ${s.store ? `<a class="btn s" href="${FA_PLAY}" target="_blank" rel="noopener">▶ Play Store</a><button class="btn s" data-amsh="${FA_PLAY}">📋 Copy ลิงก์ Android</button><a class="btn s" href="${FA_IOS}" target="_blank" rel="noopener">🍎 App Store</a><button class="btn s" data-amsh="${FA_IOS}">📋 Copy ลิงก์ iPhone/iPad</button>` : ''}
+          ${s.login ? `<a class="btn s" href="${FA_LOGIN}" target="_blank" rel="noopener">🔗 Orders Portal (เว็บ)</a><button class="btn s" data-amsh="${FA_LOGIN}">📋 Copy ลิงก์</button>` : ''}
+          ${s.guide ? `<a class="btn s p" href="#" data-amto-guide="${s.guide}">▶ ดูวิดีโอ / ขั้นตอนเต็ม</a>` : ''}</div></div></div>
+        ${s.img.length ? `<div class="falpics">${s.img.map(p => `<img data-amimg="${esc(p)}" class="falimg" alt="${esc(s.t)}" loading="lazy">`).join('')}</div>` : ''}</div>`).join('')}
+    <div class="card" id="falafter"><h2>📨 หลังวางสาย</h2><div class="after">
+      <div class="ac"><div class="an">A</div><div><b>ส่ง How-to ให้ร้าน</b> <span class="small muted">ลิงก์ Google Drive (Anyone with the link)</span>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${CUST.map(([id, n]) => `<span class="falcust">${esc(n)} ${custLink(id)}</span>`).join('')}</div></div></div>
+      <div class="ac"><div class="an">B</div><div><b>ร้านใช้ Dine-in / จองโต๊ะ / เว็บไซต์?</b> ตั้งค่าใน Restaurant portal ตามคลิป Internal
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn s" href="#" data-amto-guide="dinein-qr">▶ Dine-in QR Code</a><a class="btn s" href="#" data-amto-guide="table-reservation">▶ Table Reservation</a><a class="btn s" href="#" data-amto-guide="store-website">▶ Store website</a></div></div></div>
+      <div class="ac"><div class="an">C</div><div><b>ร้านใช้ Delivery กับ FIRST?</b> เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode <a class="btn s" href="#" data-ampage-go="billing">🚚 แท็บ FIRST Delivery</a></div></div>
+      <div class="ac"><div class="an">D</div><div><b>อัปเดต 486 Monday + บันทึก LIVE</b> เหมือนร้าน CW: เปลี่ยน Status เป็น Completed (หรือ Back to queue to go live) แล้วกด 🔴 Record LIVE ในหน้า LIVE Process Flow</div></div>
+    </div></div>`;
+}
+const AMPAGES = [['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C'], ['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
   ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91']];
-const pageOf = id => { if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
+const pageOf = id => { if (id === 'live') return 'live'; if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
 export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
     try { await navigator.clipboard.writeText(b.dataset.amsh); const o = b.dataset.lbl || (b.dataset.lbl = b.innerHTML); b.innerHTML = '✓ คัดลอกแล้ว'; b.classList.add('amcopied'); setTimeout(() => { b.innerHTML = o; b.classList.remove('amcopied'); }, 1500); } catch (err) { prompt('คัดลอก', b.dataset.amsh); } }); }
@@ -1950,11 +1992,11 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           ${sh.map(z => `<button class="btn s" data-amhit="${esc(x.id)}" data-n="${z.n}">ขั้นที่ ${z.n}: ${esc(z.t)}</button>`).join('')}</div>`; }).join('')}</div>` : '';
     const SEARCH = `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>`;
     if (st.pub) { el.innerHTML = SEARCH + results + AMIGO_GUIDES.filter(pick('customer')).map(guide).join(''); }
-    else { const pg = st.page || 'customer'; const notF = x => x.id !== 'first-delivery' && x.id !== 'first-dashboard';
+    else { const pg = st.page || 'live'; const notF = x => x.id !== 'first-delivery' && x.id !== 'first-dashboard';
       const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
       const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`)
-        : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
+        : pg === 'live' ? faLiveCard(share) : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; }
@@ -1984,6 +2026,9 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           pdf.addImage(cv.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, w, h); }
         if (!pdf) throw new Error('ไม่มีรูปให้ดาวน์โหลด'); pdf.save('FIRST-Delivery-x-FoodAmigos.pdf'); b.innerHTML = '✓ ดาวน์โหลดแล้ว';
       } catch (e) { alert('ดาวน์โหลดไม่สำเร็จ: ' + (e.message || e)); b.innerHTML = o; } finally { b.disabled = false; setTimeout(() => { b.innerHTML = o; }, 2500); } });
+    el.querySelectorAll('[data-faljump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.faljump === 'after' ? 'falafter' : 'fal' + a.dataset.faljump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    el.querySelectorAll('[data-ampage-go]').forEach(a => a.onclick = e => { e.preventDefault(); st.page = a.dataset.ampageGo; draw(); });
+    el.querySelectorAll('.falimg').forEach(im => im.onclick = () => { if (im.src) window.open(im.src, '_blank', 'noopener'); });
     el.querySelectorAll('[data-amcshow]').forEach(b => b.onclick = () => { st.credShow = !st.credShow; draw(); });
     el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
     el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;

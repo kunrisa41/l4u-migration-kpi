@@ -884,3 +884,11 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .amnext{margin-top:10px;font-size:14px;color:#CBD5E1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.amnext span{background:rgba(255,255,255,.12);border-radius:8px;padding:3px 10px;color:#fff}
 .amfirst{display:flex;align-items:center;gap:12px;text-decoration:none;color:#14532D;background:#ECFDF5;border:1px solid #86EFAC;border-radius:12px;padding:10px 14px;margin:0 0 10px}
 .amfirst:hover{background:#D1FAE5}.amfirst .ic{font-size:24px}.amfirst b{display:block;font-size:15px}.amfirst small{color:#166534}.amfirst .go{margin-left:auto;font-weight:700;background:#16A34A;color:#fff;border-radius:8px;padding:6px 12px;font-size:13px}
+/* Food Amigo LIVE process */
+.falhead{background:linear-gradient(135deg,#0F172A,#7F1D1D);border:none}
+.falstep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.falbody{display:flex;gap:12px}.falbody ul{margin:0;padding-left:20px;line-height:1.6}
+.falstep .fnum{flex:none;width:36px;height:36px;border-radius:50%;background:#B91C1C;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.falpics{display:flex;gap:8px}.falimg{height:230px;width:auto;max-width:360px;object-fit:contain;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;cursor:zoom-in}
+@media(max-width:900px){.falstep{grid-template-columns:1fr}.falpics{overflow-x:auto}}
+.falcust{display:inline-flex;align-items:center;gap:6px;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:3px 8px;font-size:13px}
