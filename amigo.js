@@ -847,6 +847,204 @@ export const AMIGO_GUIDES = [
 ]
 },
 {
+"id": "first-dashboard",
+"aud": "internal",
+"title": "FIRST Delivery Dashboard: Tracking · Order info · Refund",
+"sub": "ภายใน · dispatch.firstdelivery.com · ดูสถานะคนขับ, ข้อมูลออเดอร์, Refund, Proof, Settings",
+"video": "amigo/first-dashboard/video.mp4",
+"mins": 3,
+"sections": [
+{
+"t": "ร้าน & ออเดอร์",
+"from": 1,
+"to": 8
+},
+{
+"t": "Dispatch, Metrics & Proof",
+"from": 9,
+"to": 14
+},
+{
+"t": "Settings & ช่วยเหลือ",
+"from": 15,
+"to": 19
+}
+],
+"steps": [
+{
+"n": 1,
+"t": "หน้า Merchants",
+"d": "เปิด FIRST Dispatch จาก Tools หรือแท็บ FIRST Delivery ใน Food Amigo · หน้า Merchants มีทุกร้านที่เชื่อมกับ FIRST: territory, เบอร์, วันที่สร้าง, ออเดอร์ล่าสุด, ที่อยู่ · กดชื่อร้านเพื่อเปิด",
+"en": "Merchants",
+"ed": "Open FIRST Dispatch from Tools, or from the FIRST Delivery tab in Food Amigo. The Merchants page lists every shop connected to FIRST: territory, phone, created date, last order and address. Click a shop to open it.",
+"img": "amigo/first-dashboard/s01.jpg",
+"at": 5.4
+},
+{
+"n": 2,
+"t": "ข้อมูลร้าน (Info)",
+"d": "แท็บ Info: ชื่อร้าน, เบอร์, ที่อยู่ และอีเมลล็อกอิน merchant app",
+"en": "Shop info",
+"ed": "The Info tab holds the shop's details: name, phone, address and the merchant app login email.",
+"img": "amigo/first-dashboard/s02.jpg",
+"at": 20.0
+},
+{
+"n": 3,
+"t": "ออเดอร์ทั้งหมด (Orders)",
+"d": "แท็บ Orders: เวลารับ/ส่ง, เลขออเดอร์, DSP fee, ทิป, ยอดรวม, fleet ที่ส่ง และสถานะ",
+"en": "Orders",
+"ed": "The Orders tab lists every delivery: pickup and drop-off times, order number, the DSP fee, tip and total, the fleet that delivered it, and the status.",
+"img": "amigo/first-dashboard/s03.jpg",
+"at": 26.8
+},
+{
+"n": 4,
+"t": "ดูออเดอร์ + Tracking",
+"d": "กดออเดอร์เพื่อเปิด · Order Info: ร้าน, คนขับ + fleet, ลูกค้า · ด้านขวาคือ timeline: requested → assigned → arrived at merchant → picked up → arrived at drop · แผนที่แสดงเส้นทาง",
+"en": "Order info & tracking",
+"ed": "Click an order to open it. Order Info shows the merchant, the driver and their fleet, and the customer. The timeline on the right tracks each step: requested, assigned, arrived at merchant, picked up, and arrived at drop. The map shows the route.",
+"img": "amigo/first-dashboard/s04.jpg",
+"at": 36.9
+},
+{
+"n": 5,
+"t": "เวลา & รายการอาหาร",
+"d": "Timing: เวลาสั่ง/รับ/ส่ง · Contents: รายการอาหารในออเดอร์",
+"en": "Timing & contents",
+"ed": "Timing shows when the order was requested, picked up and delivered. Contents lists the items in the order.",
+"img": "amigo/first-dashboard/s05.jpg",
+"at": 52.5
+},
+{
+"n": 6,
+"t": "ค่าใช้จ่าย & รูปยืนยัน",
+"d": "Payment: billable merchant fee, subtotal, ทิป, ยอดรวม · ด้านล่างมี Proof image = รูปที่คนขับถ่ายตอนส่ง",
+"en": "Payment & proof",
+"ed": "Payment shows the billable merchant fee, subtotal, tip and total. Below it is the proof image: the photo the driver took at drop-off.",
+"img": "amigo/first-dashboard/s06.jpg",
+"at": 59.2
+},
+{
+"n": 7,
+"t": "Refund & เมนูจัดการออเดอร์",
+"d": "ไอคอน $ ด้านบนออเดอร์ = Refund · เมนู ⋯ มี Change status, Report issue, Refresh fleet status, Tracker link, Copy order ID",
+"en": "Refund & actions",
+"ed": "Use the icons at the top of the order to act on it. The dollar icon is Refund. The menu gives you Change status, Report issue, Refresh fleet status, the tracker links, and Copy order ID.",
+"img": "amigo/first-dashboard/s07.jpg",
+"at": 68.2
+},
+{
+"n": 8,
+"t": "Invoices & Integrations ของร้าน",
+"d": "Invoices: บิลของร้านนี้ · Integrations: partner ที่เชื่อมอยู่",
+"en": "Invoices & integrations",
+"ed": "Back on the shop, Invoices lists what was billed for this merchant, and Integrations shows the connected partners.",
+"img": "amigo/first-dashboard/s08.jpg",
+"at": 80.9
+},
+{
+"n": 9,
+"t": "Dispatch board",
+"d": "ออเดอร์สด: Scheduled, Pending merchant, Pending dispatch, Pending external driver พร้อมแผนที่",
+"en": "Dispatch board",
+"ed": "The Dispatch board shows live orders: scheduled, pending merchant, pending dispatch, and pending external driver, on a map.",
+"img": "amigo/first-dashboard/s09.jpg",
+"at": 88.1
+},
+{
+"n": 10,
+"t": "Metrics",
+"d": "ผลงานร้าน + ข้อมูลลูกค้า เช่น ยอดเฉลี่ยต่อออเดอร์ และ LTV ต่อลูกค้า",
+"en": "Metrics",
+"ed": "Metrics shows merchant performance and customer insights, such as average order value and lifetime value per customer.",
+"img": "amigo/first-dashboard/s10.jpg",
+"at": 96.3
+},
+{
+"n": 11,
+"t": "เมนูทั้งหมด",
+"d": "กด ☰ เพื่อดูทุกหมวด: Dispatch, Metrics, Blocks, Fleet, Merchants, Proof, Invoices, DSP Refunds, Alerts, Settings",
+"en": "All sections",
+"ed": "Open the menu to see every section: Dispatch, Metrics, Blocks, Fleet, Merchants, Proof, Invoices, DSP Refunds, Alerts and Settings.",
+"img": "amigo/first-dashboard/s11.jpg",
+"at": 104.1
+},
+{
+"n": 12,
+"t": "Proof (รูปยืนยันการส่ง)",
+"d": "รายการรูปส่งของที่รอตรวจ · เปิดดูออเดอร์/ที่อยู่/รูป แล้วกด Approve หรือ Flag · โทรหาคนขับ/ร้าน/ลูกค้าได้จากหน้านี้",
+"en": "Proof",
+"ed": "Proof lists drop-off photos to review. Open one to see the order, address and photo, then approve or flag it. You can also call the driver, merchant or customer from here.",
+"img": "amigo/first-dashboard/s12.jpg",
+"at": 113.5
+},
+{
+"n": 13,
+"t": "Invoices & DSP Refunds",
+"d": "Invoices: ค้นบิลที่ FIRST เรียกเก็บด้วยเลข invoice · DSP Refunds: รายการขอคืนเงินจากผู้ให้บริการส่ง พร้อมสถานะ",
+"en": "Invoices & DSP refunds",
+"ed": "Invoices lets you search what FIRST billed, by invoice number. DSP Refunds lists refunds requested from the delivery partners, with their status.",
+"img": "amigo/first-dashboard/s13.jpg",
+"at": 125.0
+},
+{
+"n": 14,
+"t": "Alerts",
+"d": "ปัญหาการส่ง เช่น dispatch ไม่สำเร็จ หรือรอนาน",
+"en": "Alerts",
+"ed": "Alerts shows delivery problems, such as a failed dispatch or a long wait.",
+"img": "amigo/first-dashboard/s14.jpg",
+"at": 134.8
+},
+{
+"n": 15,
+"t": "Settings: หน้า Tracking & SMS",
+"d": "General: ข้อมูล operator · Diner Experience: หน้า tracking ที่ลูกค้าเห็น และ SMS ที่ส่งหาลูกค้า",
+"en": "Settings: tracking page & SMS",
+"ed": "In Settings, General holds the operator details. Diner Experience sets the customer tracking page and the text updates sent to diners.",
+"img": "amigo/first-dashboard/s15.jpg",
+"at": 139.9
+},
+{
+"n": 16,
+"t": "Fleets & Dispatch strategy",
+"d": "Fleets: ผู้ให้บริการส่งที่ใช้ได้ · Dispatch Strategies: เลือกผู้ให้บริการต่อออเดอร์ (ค่าเริ่มต้น = ถูกที่สุด)",
+"en": "Fleets & dispatch strategy",
+"ed": "Fleets lists the delivery providers you can use. Dispatch Strategies picks the provider for each order; the default is the cheapest.",
+"img": "amigo/first-dashboard/s16.jpg",
+"at": 149.1
+},
+{
+"n": 17,
+"t": "Auto-dispatch",
+"d": "ในแต่ละ territory · Auto-Dispatch ส่งออเดอร์ใหม่ไป External Fleets อัตโนมัติ",
+"en": "Auto-dispatch",
+"ed": "Under each territory, Auto-Dispatch sends new orders straight to the external fleets.",
+"img": "amigo/first-dashboard/s17.jpg",
+"at": 157.6
+},
+{
+"n": 18,
+"t": "Merchant billing",
+"d": "ตั้งค่าส่งที่เก็บจากร้าน (ตัวอย่าง $5.99)",
+"en": "Merchant billing",
+"ed": "Merchant Billing sets the delivery fee charged to the shop, here five ninety-nine.",
+"img": "amigo/first-dashboard/s18.jpg",
+"at": 163.0
+},
+{
+"n": 19,
+"t": "ต้องการความช่วยเหลือ",
+"d": "กด Tracker Support มุมขวาล่าง เพื่อแชทกับทีม FIRST",
+"en": "Need help?",
+"ed": "Need help? Open Tracker Support at the bottom right to chat with the FIRST team.",
+"img": "amigo/first-dashboard/s19.jpg",
+"at": 168.4
+}
+]
+},
+{
 "id": "sold-out",
 "aud": "customer",
 "title": "How to Mark a Dish Sold Out (Order Inbox)",
@@ -1221,8 +1419,8 @@ const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
 const AMPAGES = [['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
-  ['billing', '💳', 'Billing Flow', 'FIRST Delivery × Food Amigos', '#9A3412'], ['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91']];
-const pageOf = id => { if (id === 'first-delivery') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
+  ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91']];
+const pageOf = id => { if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
 export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
     try { await navigator.clipboard.writeText(b.dataset.amsh); const o = b.dataset.lbl || (b.dataset.lbl = b.innerHTML); b.innerHTML = '✓ คัดลอกแล้ว'; b.classList.add('amcopied'); setTimeout(() => { b.innerHTML = o; b.classList.remove('amcopied'); }, 1500); } catch (err) { prompt('คัดลอก', b.dataset.amsh); } }); }
@@ -1235,7 +1433,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const guide = g => { const mode = st[g.id] || 'video';
       const step = s => `<div class="amstep" id="amst-${g.id}-${s.n}"><div class="amnum">${s.n}</div><div class="ambody"><div class="amt">${esc(s.t)}</div><div class="amd">${esc(s.d)}</div>
         <div class="amen">${esc(s.en)} — ${esc(s.ed)}</div>
-        <div class="amimgw"><img class="amimg" data-amimg="${esc(s.img)}" alt="" loading="lazy"><button class="btn s amjump" data-amjump="${g.id}" data-at="${s.at}">▶ ดูตรงนี้ในวิดีโอ (${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')})</button></div></div></div>`;
+        <div class="amimgw"><img class="amimg" data-amimg="${esc(s.img)}" alt="" loading="lazy"><button class="btn s amjump" data-amjump="${g.id}" data-at="${s.at}">▶ ดูตรงนี้ในวิดีโอ (${Math.floor(s.at / 60)}:${String(Math.floor(s.at % 60)).padStart(2, '0')})</button></div></div></div>`;
       const doc = g.sections.map(sec => `<h3 class="amsec">${esc(sec.t)} <small>ขั้นที่ ${sec.from}–${sec.to}</small></h3>${g.steps.filter(x => x.n >= sec.from && x.n <= sec.to).map(step).join('')}`).join('');
       return `<div class="card amguide aud-${g.aud || 'internal'}" id="amg-${g.id}">${audBar(g)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">📘 ${esc(g.title)} <small>${esc(g.sub)} · ${g.steps.length} ขั้นตอน · วิดีโอ ${g.mins} นาที</small></h2>
         <div class="seg"><button class="${mode === 'video' ? 'on' : ''}" data-amode="${g.id}" data-v="video">🎬 วิดีโอ</button><button class="${mode === 'doc' ? 'on' : ''}" data-amode="${g.id}" data-v="doc">📄 เอกสาร</button></div>
@@ -1314,12 +1512,12 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           ${sh.map(z => `<button class="btn s" data-amhit="${esc(x.id)}" data-n="${z.n}">ขั้นที่ ${z.n}: ${esc(z.t)}</button>`).join('')}</div>`; }).join('')}</div>` : '';
     const SEARCH = `<div class="card amsearch"><input id="amq" type="search" placeholder="🔎 ค้นหาหัวข้อ / ขั้นตอน เช่น printer, busy mode, domain, ใบเสร็จ, Stripe" value="${esc(st.q || '')}" autocomplete="off"></div>`;
     if (st.pub) { el.innerHTML = SEARCH + results + AMIGO_GUIDES.filter(pick('customer')).map(guide).join(''); }
-    else { const pg = st.page || 'customer'; const notF = x => x.id !== 'first-delivery';
-      const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
+    else { const pg = st.page || 'customer'; const notF = x => x.id !== 'first-delivery' && x.id !== 'first-dashboard';
+      const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
       const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`)
-        : pg === 'billing' ? firstGroup() : credsCard();
-      const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
+        : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
+      const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
