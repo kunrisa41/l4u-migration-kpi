@@ -627,6 +627,7 @@ export const AMIGO_GUIDES = [
 {
 "id": "own-delivery",
 "aud": "internal",
+"also": ["live"],
 "title": "How to Setup Own Delivery",
 "sub": "เปิด Delivery ของร้านเอง และตั้งเขตส่ง ค่าส่ง ยอดขั้นต่ำ (ตัวอย่าง: Thai Kasinee)",
 "video": "amigo/own-delivery/video.mp4",
@@ -1316,6 +1317,7 @@ export const AMIGO_GUIDES = [
 {
 "id": "dinein-qr",
 "aud": "internal",
+"also": ["live"],
 "title": "How to create Dine-in QR Code",
 "sub": "ภายใน · Order Methods → Table ordering: เปิดสวิตช์, เพิ่มโต๊ะ, ได้ลิงก์ + QR code ต่อโต๊ะ, ทดสอบลิงก์ และลบโต๊ะ",
 "video": "amigo/dinein-qr/video.mp4",
@@ -1529,6 +1531,7 @@ export const AMIGO_GUIDES = [
 {
 "id": "live-phone",
 "aud": "internal",
+"page": "live",
 "title": "How to LIVE system on phone",
 "sub": "ภายใน · ทดลองส่งออเดอร์จากเว็บไซต์ → checkout → ยืนยันเบอร์ → รับออเดอร์ในแอปบนมือถือ → Reject ออเดอร์ทดสอบ",
 "video": "amigo/live-phone-v2/video.mp4",
@@ -1997,7 +2000,7 @@ function faLiveCard(share) {
   return `<div class="card falhead"><div class="small" style="font-weight:700;letter-spacing:.06em;color:#FCA5A5">ON-CALL CLIENT ONBOARDING · FOOD AMIGO</div>
       <h2 style="margin:2px 0;color:#fff;font-size:20px">🔴 LIVE PROJECT FLOW <small style="color:#CBD5E1">ขั้นตอนพาร้านเปิดระบบ Food Amigo ขณะอยู่ในสาย · ลำดับเดียวกับ LIVE Process ของ CW</small></h2>
       <div style="color:#E2E8F0">🚀 เป้าหมายจบสาย: <b>แอป Order Inbox เปิดค้าง + เครื่องปริ้น Test print สำเร็จ + รับ Test order ได้</b></div>
-      <div class="fsteps" style="margin-top:8px">${FA_LIVE.map((s, i) => `<a href="#fal${i}" class="fchip" data-faljump="${i}">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#falafter" class="fchip a" data-faljump="after">หลังวางสาย</a></div></div>
+      <div class="fsteps" style="margin-top:8px">${FA_LIVE.map((s, i) => `<a href="#fal${i}" class="fchip" data-faljump="${i}">${i + 1}. ${esc(s.t)}</a>`).join('')}<a href="#falafter" class="fchip a" data-faljump="after">หลังวางสาย</a><a href="#fal-clips" class="fchip a" data-faljump="clips">🎬 คลิป LIVE</a></div></div>
     ${FA_LIVE.map((s, i) => `<div class="card falstep" id="fal${i}"><div class="falbody"><div class="fnum">${i + 1}</div><div style="flex:1;min-width:0">
         <h3 style="margin:2px 0 6px">${esc(s.t)}</h3><ul>${s.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
@@ -2028,6 +2031,7 @@ function faLiveCard(share) {
         <div class="row" style="margin-top:8px;gap:8px">${cw ? '<button class="btn r" data-new="live">🔴 Record LIVE</button>' : ''}</div></div></div>
     </div></div>`;
 }
+const LIVE_ORDER = ['live-phone', 'dinein-qr', 'own-delivery'];
 const BUILD_ORDER = ['create-store', 'connect-domain', 'customer-db'];
 const AMPAGES = [['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91'], ['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
   ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['building', '🏗️', 'Building Process', 'สร้างร้าน · โดเมน · ย้ายข้อมูลลูกค้า', '#6D28D9'], ['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C']];
@@ -2127,7 +2131,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
       const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`)
-        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building').sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
+        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building').sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) + `<h2 class="audh internal" id="fal-clips">🎬 คลิปที่ใช้ระหว่าง LIVE <small>ภายใน · ห้ามส่งให้ร้าน</small></h2>` + AMIGO_GUIDES.filter(x => x.page === 'live' || (x.also || []).includes('live')).sort((x, y) => LIVE_ORDER.indexOf(x.id) - LIVE_ORDER.indexOf(y.id)).map(guide).join('') : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; }
@@ -2158,7 +2162,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         if (!pdf) throw new Error('ไม่มีรูปให้ดาวน์โหลด'); pdf.save('FIRST-Delivery-x-FoodAmigos.pdf'); b.innerHTML = '✓ ดาวน์โหลดแล้ว';
       } catch (e) { alert('ดาวน์โหลดไม่สำเร็จ: ' + (e.message || e)); b.innerHTML = o; } finally { b.disabled = false; setTimeout(() => { b.innerHTML = o; }, 2500); } });
     if (share && share.bindCw && el.querySelector('#falafter')) share.bindCw(el.querySelector('#falafter'));
-    el.querySelectorAll('[data-faljump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.faljump === 'after' ? 'falafter' : 'fal' + a.dataset.faljump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    el.querySelectorAll('[data-faljump]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.dataset.faljump === 'after' ? 'falafter' : a.dataset.faljump === 'clips' ? 'fal-clips' : 'fal' + a.dataset.faljump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-ampage-go]').forEach(a => a.onclick = e => { e.preventDefault(); st.page = a.dataset.ampageGo; draw(); });
     el.querySelectorAll('.falimg').forEach(im => im.onclick = () => { if (im.src) window.open(im.src, '_blank', 'noopener'); });
     el.querySelectorAll('[data-amcshow]').forEach(b => b.onclick = () => { st.credShow = !st.credShow; draw(); });
@@ -2168,7 +2172,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amex]').forEach(b => b.onclick = () => { st[b.dataset.amex] = +b.dataset.i; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
-    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const id = a.dataset.amtoGuide; if (!st.pub && st.page !== pageOf(id)) { st.page = pageOf(id); draw(); } const t = document.getElementById('amg-' + id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    el.querySelectorAll('[data-amto-guide]').forEach(a => a.onclick = e => { e.preventDefault(); const id = a.dataset.amtoGuide; if (!st.pub && !document.getElementById('amg-' + id) && st.page !== pageOf(id)) { st.page = pageOf(id); draw(); } const t = document.getElementById('amg-' + id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amto]').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById('amst-' + a.dataset.amto); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     el.querySelectorAll('[data-amjump]').forEach(b => b.onclick = () => { const id = b.dataset.amjump, at = +b.dataset.at; st[id] = 'video'; draw();
       const v = document.getElementById('amv-' + id); if (!v) return; v.scrollIntoView({ behavior: 'smooth', block: 'center' });
