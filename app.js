@@ -2150,7 +2150,8 @@ const PL_FA_ADD = [
   { n: 36, t: 'Table Reservation (ถ้าระบบเก่าเปิดไว้): Reservations › Settings › กด Activate ใต้ชื่อร้าน จนขึ้น Reservations active (เปิดแค่ Display ไม่ได้แปลว่าใช้ได้) · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON › Save' },
   { n: 37, t: 'Order Methods: เปิด Live orders · ASAP orders · Scheduled orders · Pickup ทั้งหมด' },
   { n: 38, t: 'เว็บไซต์ › Theme › Navigation Bar: ต้องมีปุ่ม Online Ordering (Online Ordering Button เปิด)' },
-  { n: 39, t: 'เว็บไซต์ (ร้าน Migrate): Open editor › หน้า Home › ลบ Modal "Promo Code" (VIP MEMBERS) ให้หมดทุกอัน แล้ว Publish · ร้านใหม่ไม่ต้องลบ ติ๊กได้เลย' }];
+  { n: 39, t: 'เว็บไซต์ (ร้าน Migrate): Open editor › หน้า Home › ลบ Modal "Promo Code" (VIP MEMBERS) ให้หมดทุกอัน แล้ว Publish · ร้านใหม่ไม่ต้องลบ ติ๊กได้เลย' },
+  { n: 40, t: 'Delivery zones: ครบตามระบบเก่า (ใช้ Recorder › Check Food Amigo › ป๊อปอัป Copy zones from OLD) · ชื่อ / ค่าส่ง / ขั้นต่ำตรง' }];
 /* where to check the shared items in Food Amigo (compare with the old system) */
 const PL_FA_NOTE = { 0: 'Food Amigo: Order settings › Fees · ตามระบบเก่า', 18: 'Food Amigo: Marketing › Promo codes · ตามระบบเก่า', 8: 'Food Amigo: Order settings › Payment methods · ตามระบบเก่า',
   15: 'Food Amigo: Opening hours › Schedule Exceptions · การปิดร้านพิเศษดูจากระบบเก่า (Close Availability)' };
