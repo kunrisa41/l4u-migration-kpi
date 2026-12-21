@@ -1199,254 +1199,286 @@ export const AMIGO_GUIDES = [
 ]
 },
 {
-"id": "live-phone",
+"id": "dinein-qr",
 "aud": "internal",
-"title": "LIVE process on phone",
-"sub": "ภายใน · ขั้นตอน LIVE ร้าน: Table ordering, Reservations, เว็บไซต์, ทดลองสั่ง และรับออเดอร์บนมือถือ/แท็บเล็ต",
-"video": "amigo/live-phone/video.mp4",
-"mins": 5,
+"title": "How to create Dine-in QR Code",
+"sub": "ภายใน · Order Methods → Table ordering: เปิดสวิตช์, เพิ่มโต๊ะ, ได้ลิงก์ + QR code ต่อโต๊ะ, ทดสอบลิงก์ และลบโต๊ะ",
+"video": "amigo/dinein-qr/video.mp4",
+"mins": 2,
 "sections": [
 {
-"t": "Table ordering",
+"t": "How to create Dine-in QR Code",
 "from": 1,
-"to": 11
-},
-{
-"t": "Reservations, เวลาเปิด & เว็บไซต์",
-"from": 12,
-"to": 19
-},
-{
-"t": "ทดลองสั่ง & แอปรับออเดอร์",
-"from": 20,
-"to": 25
+"to": 10
 }
 ],
 "steps": [
 {
 "n": 1,
-"t": "เริ่มที่ Restaurant portal",
-"d": "หน้า Team · ร้านนี้ยังไม่มี owner",
-"en": "Restaurant portal",
-"ed": "We start in the restaurant portal, on the Team page. This store has no owner yet.",
-"img": "amigo/live-phone/s01.jpg",
+"t": "เปิด Order Methods",
+"d": "Order settings → Order Methods",
+"en": "Order Methods",
+"ed": "In the restaurant portal, open Order settings, then Order Methods. Order Methods opens on the Delivery tab.",
+"img": "amigo/dinein-qr/s01.jpg",
 "at": 2.5
 },
 {
 "n": 2,
-"t": "เปิด Order Methods",
-"d": "Order settings → Order Methods (เปิดที่แท็บ Delivery)",
-"en": "Order Methods",
-"ed": "Open Order settings, then Order Methods. Order Methods opens on the Delivery tab.",
-"img": "amigo/live-phone/s02.jpg",
-"at": 7.3
-},
-{
-"n": 3,
 "t": "เปิด/ปิด Table ordering",
 "d": "แท็บ Table ordering → เปิด Table ordering visible + Table ordering → Save → Confirm · ต้องเพิ่มโต๊ะก่อนลูกค้าถึงสั่งได้",
 "en": "Table ordering",
 "ed": "Go to Table ordering. Both switches are off. Turn on Table ordering visible, and Table ordering. Press Save, then Confirm. It's saved, but guests still can't order at a table until you add one.",
-"img": "amigo/live-phone/s03.jpg",
-"at": 12.9
+"img": "amigo/dinein-qr/s02.jpg",
+"at": 9.3
 },
 {
-"n": 4,
+"n": 3,
 "t": "เพิ่มโต๊ะ",
 "d": "พิมพ์ชื่อโต๊ะ → Add table · แต่ละโต๊ะมีลิงก์ + QR code, ปุ่ม On, Copy link, Download QR code, แก้ไข, ลบ",
 "en": "Add tables",
 "ed": "Type the table name, 1, and press Add table. Each table gets its own link and QR code. Add tables 2 and 3 the same way. Each table has an On switch, Copy link, Download QR code, edit, and delete.",
-"img": "amigo/live-phone/s04.jpg",
-"at": 25.2
+"img": "amigo/dinein-qr/s03.jpg",
+"at": 21.6
 },
 {
-"n": 5,
+"n": 4,
 "t": "ทดสอบลิงก์โต๊ะ",
 "d": "เปิดลิงก์โต๊ะในแท็บใหม่ · ร้านที่ยังไม่เปิดจะขึ้น \"isn't open yet\" · ร้านที่พร้อมจะขึ้น Table ordering · Table 1 → ใส่อาหารลงตะกร้าได้",
 "en": "Test a table link",
 "ed": "To test, copy a table link and open it in a new tab. This store isn't open yet, so the page says it isn't open.",
-"img": "amigo/live-phone/s05.jpg",
-"at": 38.9
+"img": "amigo/dinein-qr/s04.jpg",
+"at": 35.4
 },
 {
-"n": 6,
+"n": 5,
 "t": "สลับร้าน",
 "d": "เลือกร้านที่ต้องการจาก dropdown ด้านบน",
 "en": "Switch store",
 "ed": "Back in the portal, switch to the store you're working on, here Siam Orchid.",
-"img": "amigo/live-phone/s06.jpg",
-"at": 46.2
+"img": "amigo/dinein-qr/s05.jpg",
+"at": 42.6
 },
 {
-"n": 7,
+"n": 6,
 "t": "เปิด/ปิด Table ordering",
 "d": "แท็บ Table ordering → เปิด Table ordering visible + Table ordering → Save → Confirm · ต้องเพิ่มโต๊ะก่อนลูกค้าถึงสั่งได้",
 "en": "Table ordering",
 "ed": "Siam Orchid's table ordering is off too. Turn both switches on. Save, and Confirm.",
-"img": "amigo/live-phone/s07.jpg",
-"at": 50.5
+"img": "amigo/dinein-qr/s06.jpg",
+"at": 46.9
 },
 {
-"n": 8,
+"n": 7,
 "t": "เพิ่มโต๊ะ",
 "d": "พิมพ์ชื่อโต๊ะ → Add table · แต่ละโต๊ะมีลิงก์ + QR code, ปุ่ม On, Copy link, Download QR code, แก้ไข, ลบ",
 "en": "Add tables",
 "ed": "Add tables 1, 2, and 3.",
-"img": "amigo/live-phone/s08.jpg",
-"at": 56.7
+"img": "amigo/dinein-qr/s07.jpg",
+"at": 53.1
 },
 {
-"n": 9,
+"n": 8,
 "t": "ทดสอบลิงก์โต๊ะ",
 "d": "เปิดลิงก์โต๊ะในแท็บใหม่ · ร้านที่ยังไม่เปิดจะขึ้น \"isn't open yet\" · ร้านที่พร้อมจะขึ้น Table ordering · Table 1 → ใส่อาหารลงตะกร้าได้",
 "en": "Test a table link",
 "ed": "Open table 1's link in a new tab. The menu shows Table ordering, Table 1, at the top. The store is closed right now, so guests can order from opening time. Add a dish, choose the options, and press Add to cart. The cart shows Table ordering, Table 1, served in about ten minutes, with the items and the total.",
-"img": "amigo/live-phone/s09.jpg",
-"at": 59.8
+"img": "amigo/dinein-qr/s08.jpg",
+"at": 56.3
 },
 {
-"n": 10,
+"n": 9,
 "t": "ลบโต๊ะทดสอบ",
 "d": "กดถังขยะ → Delete table (QR ที่พิมพ์แล้วจะใช้ไม่ได้)",
 "en": "Delete tables",
 "ed": "Back in Order Methods, the three tables are listed. To remove a table, press the bin, then Delete table. Its printed QR code stops working. We delete all three test tables.",
-"img": "amigo/live-phone/s10.jpg",
-"at": 79.8
+"img": "amigo/dinein-qr/s09.jpg",
+"at": 76.3
 },
 {
-"n": 11,
+"n": 10,
 "t": "เปิด/ปิด Table ordering",
 "d": "แท็บ Table ordering → เปิด Table ordering visible + Table ordering → Save → Confirm · ต้องเพิ่มโต๊ะก่อนลูกค้าถึงสั่งได้",
 "en": "Table ordering",
 "ed": "Then turn table ordering off again, Save, and Confirm, so guests can't order at tables yet.",
-"img": "amigo/live-phone/s11.jpg",
-"at": 90.9
+"img": "amigo/dinein-qr/s10.jpg",
+"at": 87.4
+}
+]
 },
 {
-"n": 12,
+"id": "table-reservation",
+"aud": "internal",
+"title": "How to turn on Table Reservation",
+"sub": "ภายใน · Reservations → Settings: Display on Storefront, ลิงก์จอง, เช็กหน้าเว็บ และเวลาเปิดสำหรับการจอง",
+"video": "amigo/table-reservation/video.mp4",
+"mins": 1,
+"sections": [
+{
+"t": "How to turn on Table Reservation",
+"from": 1,
+"to": 4
+}
+],
+"steps": [
+{
+"n": 1,
 "t": "Reservations (จองโต๊ะ)",
 "d": "Settings → เปิด Display Reservations on Storefront → Save · ลิงก์จองจะยังขึ้น \"not available\" จนกว่าจะกด Activate",
 "en": "Reservations",
-"ed": "Next, Reservations. Open Settings. Reservations has its own booking link. Turn on Display Reservations on Storefront, and press Save. Open the booking link. Reservations aren't available yet, because they haven't been activated for this store.",
-"img": "amigo/live-phone/s12.jpg",
-"at": 96.9
+"ed": "In the restaurant portal, open Reservations, then Settings. Reservations has its own booking link. Turn on Display Reservations on Storefront, and press Save. Open the booking link. Reservations aren't available yet, because they haven't been activated for this store.",
+"img": "amigo/table-reservation/s01.jpg",
+"at": 2.5
 },
 {
-"n": 13,
+"n": 2,
 "t": "ดูหน้าเว็บร้าน",
 "d": "Website → Storefront → Preview → ปุ่ม Reserve",
 "en": "Website",
-"ed": "Back in the portal, open Website, Storefront, and Preview. The store's website opens. Click Reserve. The Reserve page also says reservations aren't available.",
-"img": "amigo/live-phone/s13.jpg",
-"at": 112.4
+"ed": "To check it on the website, open Website, Storefront, and Preview. The store's website opens. Click Reserve. The Reserve page also says reservations aren't available.",
+"img": "amigo/table-reservation/s02.jpg",
+"at": 19.0
 },
 {
-"n": 14,
+"n": 3,
 "t": "Reservations (จองโต๊ะ)",
 "d": "Settings → เปิด Display Reservations on Storefront → Save · ลิงก์จองจะยังขึ้น \"not available\" จนกว่าจะกด Activate",
 "en": "Reservations",
 "ed": "Back to Reservations, Settings. Display on Storefront is on.",
-"img": "amigo/live-phone/s14.jpg",
-"at": 122.7
+"img": "amigo/table-reservation/s03.jpg",
+"at": 29.7
 },
 {
-"n": 15,
+"n": 4,
 "t": "เวลาเปิดร้าน",
 "d": "Opening hours & Location → Opening hours · Online Shop: timezone + เวลาแต่ละวัน · Reservations: เวลาจองแยก, Sync from Online Shop, Close/Amend availability",
 "en": "Opening hours",
 "ed": "Now open Opening hours and Location, then Opening hours. Online Shop shows the time zone, and the opening hours for each day. The Reservations tab has its own opening hours and schedule exceptions. You can sync them from the online shop, close availability, or amend it.",
-"img": "amigo/live-phone/s15.jpg",
-"at": 126.6
+"img": "amigo/table-reservation/s04.jpg",
+"at": 33.6
+}
+]
 },
 {
-"n": 16,
+"id": "store-website",
+"aud": "internal",
+"title": "How to edit Store website",
+"sub": "ภายใน · Website → Storefront → Open editor: แก้ section, ธีม, ปุ่ม Order Online และ Publish",
+"video": "amigo/store-website/video.mp4",
+"mins": 1,
+"sections": [
+{
+"t": "How to edit Store website",
+"from": 1,
+"to": 4
+}
+],
+"steps": [
+{
+"n": 1,
 "t": "แก้เว็บไซต์ (Open editor)",
 "d": "Pages ด้านซ้าย, Sections ด้านขวา (เปิด/ปิดได้) · กดดินสอเพื่อแก้หัวข้อ ข้อความ รูป ปุ่ม · แท็บ Background / Style / Settings",
 "en": "Website editor",
-"ed": "Then Website, Storefront, and Open editor. The website editor opens. On the left are the pages. On the right are the sections of each page, each with an on and off switch. Press a section's pencil to edit its title, text, media and buttons. There are tabs for background, style, and settings. Close it, and open another section the same way.",
-"img": "amigo/live-phone/s16.jpg",
-"at": 144.2
+"ed": "In the restaurant portal, open Website, Storefront, then Open editor. The website editor opens. On the left are the pages. On the right are the sections of each page, each with an on and off switch. Press a section's pencil to edit its title, text, media and buttons. There are tabs for background, style, and settings. Close it, and open another section the same way.",
+"img": "amigo/store-website/s01.jpg",
+"at": 2.5
 },
 {
-"n": 17,
+"n": 2,
 "t": "ธีมเว็บไซต์",
 "d": "Navigation bar (ปุ่ม Order Online), Templates, Colors, Style, Typography, Buttons",
 "en": "Website theme",
 "ed": "Under Theme, you can change the navigation bar and its Order Online button, the template, colors, style, typography, and buttons.",
-"img": "amigo/live-phone/s17.jpg",
-"at": 165.2
+"img": "amigo/store-website/s02.jpg",
+"at": 25.2
 },
 {
-"n": 18,
+"n": 3,
 "t": "Publish เว็บไซต์",
 "d": "กด Publish Website changes → ขึ้น Congrats",
 "en": "Publish",
 "ed": "Press Publish Website changes. A message says your website is published.",
-"img": "amigo/live-phone/s18.jpg",
-"at": 173.1
+"img": "amigo/store-website/s03.jpg",
+"at": 33.1
 },
 {
-"n": 19,
+"n": 4,
 "t": "กลับ Dashboard",
 "d": "Admin Dashboard",
 "en": "Dashboard",
 "ed": "Admin Dashboard takes you back to the portal's dashboard.",
-"img": "amigo/live-phone/s19.jpg",
-"at": 177.6
+"img": "amigo/store-website/s04.jpg",
+"at": 37.6
+}
+]
 },
 {
-"n": 20,
+"id": "live-phone",
+"aud": "internal",
+"title": "How to LIVE system on phone",
+"sub": "ภายใน · ทดลองส่งออเดอร์จากเว็บไซต์ → checkout → ยืนยันเบอร์ → รับออเดอร์ในแอปบนมือถือ → Reject ออเดอร์ทดสอบ",
+"video": "amigo/live-phone-v2/video.mp4",
+"mins": 2,
+"sections": [
+{
+"t": "How to LIVE system on phone",
+"from": 1,
+"to": 6
+}
+],
+"steps": [
+{
+"n": 1,
 "t": "ทดลองสั่งอาหาร",
 "d": "Dashboard → Preview → เลือกอาหาร+ตัวเลือก → เลือกสาขา + เวลา (ร้านปิดอยู่ = Schedule order)",
 "en": "Test an order",
-"ed": "On the dashboard, press Preview to open the online shop. The shop opens for pickup. Ordering at the table isn't available now, so it offers pickup instead. Add a dish, and choose the options. Choose the pickup location and a time. The store is closed now, so pick a scheduled time, and press Schedule order. Add another dish.",
-"img": "amigo/live-phone/s20.jpg",
-"at": 181.0
+"ed": "To test the system, send an order from the website. On the dashboard, press Preview to open the online shop. The shop opens for pickup. Ordering at the table isn't available now, so it offers pickup instead. Add a dish, and choose the options. Choose the pickup location and a time. The store is closed now, so pick a scheduled time, and press Schedule order. Add another dish.",
+"img": "amigo/live-phone-v2/s01.jpg",
+"at": 2.5
 },
 {
-"n": 21,
+"n": 2,
 "t": "Checkout",
 "d": "ตะกร้า → Secure checkout → เช็กเวลารับ, ข้อมูลติดต่อ, ทิป, ยอดรวม → Continue to payment",
 "en": "Checkout",
 "ed": "Open the cart, and press Secure checkout. Checkout shows the pickup time, contact information, tip, and total. Press Continue to payment. Go back, change the contact name to test, and continue to payment again.",
-"img": "amigo/live-phone/s21.jpg",
-"at": 201.2
+"img": "amigo/live-phone-v2/s02.jpg",
+"at": 25.9
 },
 {
-"n": 22,
+"n": 3,
 "t": "ชำระเงิน",
 "d": "จ่ายด้วยบัตร หรือ Pay on site (เงินสด/บัตรที่ร้าน) → Pay now",
 "en": "Payment",
 "ed": "On payment, the customer can pay by card, or choose Pay on site, by cash or card. Press Pay now.",
-"img": "amigo/live-phone/s22.jpg",
-"at": 214.4
+"img": "amigo/live-phone-v2/s03.jpg",
+"at": 39.2
 },
 {
-"n": 23,
+"n": 4,
 "t": "ยืนยันเบอร์โทร",
 "d": "ครั้งแรกลูกค้าต้องยืนยันเบอร์ → ใส่อีเมล → Send code → ใส่รหัส 6 หลักจากอีเมล → Confirm",
 "en": "Verify phone",
 "ed": "The first time, the customer must verify their phone number. Enter an email address, and press Send code. A six-digit code is sent by email. Enter it, and press Confirm.",
-"img": "amigo/live-phone/s23.jpg",
-"at": 221.4
+"img": "amigo/live-phone-v2/s04.jpg",
+"at": 46.1
 },
 {
-"n": 24,
+"n": 5,
 "t": "แอปรับออเดอร์ (บนมือถือ/แท็บเล็ต)",
 "d": "ออเดอร์ใหม่เด้งขึ้น → ปรับเวลา ±10 นาที → Confirm order · ออเดอร์ล่วงหน้าไปอยู่ Future · กดดูรายละเอียด/พิมพ์/เริ่มทำ · เมนูซ้าย: Active orders, Order history, Menu, Printer settings, Order control, Busy mode, Volume",
 "en": "Orders app",
 "ed": "The order is placed. Now open the orders app, the screen the store uses on its phone or tablet. The new order pops up: Scheduled pickup order, with the items and pickup time. Adjust the time with minus or plus ten minutes, then press Confirm order. It moves to Future, because it's scheduled. A note says don't prepare it yet; the app will remind you when to start. Tap the order to see the details, print it, or start preparing the scheduled order. Completed shows finished orders. The menu on the left has Active orders, Order history, Menu, Printer settings, Order control, Busy mode, and Volume.",
-"img": "amigo/live-phone/s24.jpg",
-"at": 232.0
+"img": "amigo/live-phone-v2/s05.jpg",
+"at": 56.8
 },
 {
-"n": 25,
+"n": 6,
 "t": "ยกเลิกออเดอร์ทดสอบ",
 "d": "เปิดออเดอร์ → ⋯ → Reject → เลือกเหตุผล → Confirm · ระบบพร้อม LIVE",
 "en": "Cancel a test order",
 "ed": "To cancel the test order, open it, tap the three dots, and choose Reject. Pick a reason: items out of stock, store is closed, store is too busy, or customer called to cancel. Then press Confirm. The test order is cancelled, and the screen is clear again. The system is ready to go live.",
-"img": "amigo/live-phone/s25.jpg",
-"at": 269.1
+"img": "amigo/live-phone-v2/s06.jpg",
+"at": 93.8
 }
 ]
 },
@@ -1814,7 +1846,7 @@ export const AMIGO_DOCS = [
         ['🇺🇸 United States (USD · ราคาตาม mile)', 'amigo/first-delivery/pricing-us-1.png'], ['🇺🇸 United States · Catering', 'amigo/first-delivery/pricing-us-2.png']],
       note: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery (= fleet ที่ถูกที่สุด + ค่า dispatch) · FIRST ไม่เก็บเงินจากร้าน — LFY เก็บค่าส่งจากร้านหรือหักจากยอดที่จ่ายให้ร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน' }] }
 ];
-export const AMIGO_SOON = ['Setup Table Reservation', 'Setup 3rd party delivery', 'How to LIVE shop with the application', 'How to connect printer on app'];
+export const AMIGO_SOON = ['Setup 3rd party delivery', 'How to connect printer on app'];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Renders every guide (🎬 video / 📄 document) + the "coming soon" list into `el`.
