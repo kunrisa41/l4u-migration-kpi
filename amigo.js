@@ -2194,7 +2194,7 @@ function faItLinks() {
       <li>หลัง Activate เช็ก Notifications & Confirmation: <b>Automatically Confirm Reservations = OFF</b> · <b>Receive Reservations in Orders Portal = ON</b> › Save · อันอื่นปล่อยตามที่ระบบตั้งไว้</li>
       <li>เปิดลิงก์จองโต๊ะเช็กอีกครั้ง: ต้องเลือกจำนวนคน / วัน / เวลาได้ (1. Find a table) แล้วค่อยส่งให้ IT</li>
       <li>วาง 2 ลิงก์ใน sub item ของ Monday IT board</li></ol>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s" href="https://restaurant.orders-portal.com/reservations/settings" target="_blank" rel="noopener">🍽️ เปิด Reservations › Settings</a><button class="btn s" data-amsh="${esc(req)}">📋 Copy ข้อความ request (Food Amigo)</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-amsh="${esc(req)}">📋 Copy ข้อความ request (Food Amigo)</button><a class="btn s p" href="#" data-amto-guide="table-reservation">▶ ดูคลิป Table Reservation</a></div>
     <div class="falweb">${[['s01', 'Online Order: Preview › copy URL'], ['s02', 'Reservations › Settings: ลิงก์ + Activate'], ['s03', 'ใส่อีเมล › Activate reservations'], ['s04', 'ต้องขึ้น Reservations active'], ['s05', 'ลิงก์จองโต๊ะใช้ได้']].map(([n, t]) => `<figure><img data-amimg="amigo/it-links/${n}.jpg" class="falimg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;
 }
 function faLiveCard(share) {
