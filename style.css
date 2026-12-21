@@ -880,3 +880,5 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .credr{display:flex;align-items:center;gap:8px}.credl{width:70px;flex:none;font-size:12px;font-weight:700;color:#64748B}
 .credv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;background:#fff;border:1px solid #E2E8F0;border-radius:6px;padding:4px 8px}
 .amcopied{background:#DCFCE7!important;border-color:#86EFAC!important;color:#166534!important}
+.amkpi .amdue{background:#FEF3C7!important;color:#92400E}.amkpi .amdue b{font-size:inherit!important;color:inherit!important}
+.amnext{margin-top:10px;font-size:14px;color:#CBD5E1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.amnext span{background:rgba(255,255,255,.12);border-radius:8px;padding:3px 10px;color:#fff}

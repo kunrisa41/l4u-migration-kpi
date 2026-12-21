@@ -3366,7 +3366,8 @@ function viewAmigo() {
       <ol class="amlist">
         <li>Resolve CW printer issues before scaling migration</li>
         <li>FoodAmigo Plan — pilot customers to get feedback and check features
-          <div class="amkpi"><span><b>5</b> live in 🇺🇸 USA</span><span><b>2</b> in 🇦🇺 AU <small>(new sales)</small></span></div></li>
+          <div class="amkpi"><span><b>5</b> live in 🇺🇸 USA</span><span><b>3</b> in 🇦🇺 AU <small>(Marketing)</small></span><span><b>All</b> 🇬🇧 UK stores</span><span class="amdue">📅 within <b>15 Jan</b></span></div>
+          <div class="amnext">➡️ <b>Next step</b> · once all 🇬🇧 UK stores are done, raise the target to <b>10</b> per country: <span><b>10</b> 🇺🇸 USA</span><span><b>10</b> 🇬🇧 UK</span></div></li>
       </ol></div></div><div id="amguides"></div>`;
   const shareMap = () => { try { return JSON.parse(content('amigo_share') || '{}'); } catch { return {}; } };
   mountGuides($('#amguides'), amigoUrls, S.amg, async () => { const { data, error } = await sb.functions.invoke('amigo-videos', { body: {} }); if (error) throw error; return data; },
