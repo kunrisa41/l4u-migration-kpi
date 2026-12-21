@@ -1712,14 +1712,14 @@ export const AMIGO_GUIDES = [
 "aud": "internal",
 "page": "live",
 "title": "How to LIVE system on phone",
-"sub": "ภายใน · ทดลองส่งออเดอร์จากเว็บไซต์ → checkout → ยืนยันเบอร์ → รับออเดอร์ในแอปบนมือถือ → Reject ออเดอร์ทดสอบ",
-"video": "amigo/live-phone-v2/video.mp4",
+"sub": "ภายใน · ทดลองส่งออเดอร์จากเว็บไซต์ → checkout → ยืนยันเบอร์ → รับออเดอร์ในแอปบนมือถือ",
+"video": "amigo/live-phone-v3/video.mp4",
 "mins": 2,
 "sections": [
 {
 "t": "How to LIVE system on phone",
 "from": 1,
-"to": 6
+"to": 5
 }
 ],
 "steps": [
@@ -1767,15 +1767,6 @@ export const AMIGO_GUIDES = [
 "ed": "The order is placed. Now open the orders app, the screen the store uses on its phone or tablet. The new order pops up: Scheduled pickup order, with the items and pickup time. Adjust the time with minus or plus ten minutes, then press Confirm order. It moves to Future, because it's scheduled. A note says don't prepare it yet; the app will remind you when to start. Tap the order to see the details, print it, or start preparing the scheduled order. Completed shows finished orders. The menu on the left has Active orders, Order history, Menu, Printer settings, Order control, Busy mode, and Volume.",
 "img": "amigo/live-phone-v2/s05.jpg",
 "at": 56.8
-},
-{
-"n": 6,
-"t": "ยกเลิกออเดอร์ทดสอบ",
-"d": "เปิดออเดอร์ → ⋯ → Reject → เลือกเหตุผล → Confirm · ระบบพร้อม LIVE",
-"en": "Cancel a test order",
-"ed": "To cancel the test order, open it, tap the three dots, and choose Reject. Pick a reason: items out of stock, store is closed, store is too busy, or customer called to cancel. Then press Confirm. The test order is cancelled, and the screen is clear again. The system is ready to go live.",
-"img": "amigo/live-phone-v2/s06.jpg",
-"at": 93.8
 }
 ]
 },
@@ -2170,9 +2161,9 @@ const FA_LIVE = [
   { t: 'Order control + Busy mode', d: ['Order control › My order methods: เปิดช่องทางที่ร้านใช้ (เช่น Delivery orders on)', 'ปิดรับชั่วคราว: How long will you be unavailable? เลือก 10 นาที – Rest of the day › Confirm', 'Busy mode: เพิ่มเวลาเตรียมอาหารตอนร้านยุ่ง › Save'], img: [FAA(4), 'amigo/busy-mode/s03.jpg'], guide: 'busy-mode' },
   { t: 'ส่ง Test order จากเว็บไซต์', d: ['MIG: Restaurant portal › Dashboard › Preview › เลือกอาหาร (ร้านปิดอยู่ให้เลือก Schedule order)', 'Secure checkout › Continue to payment › Pay on site › Pay now', 'ครั้งแรกต้องยืนยันเบอร์: ใส่อีเมล › Send code › ใส่รหัส 6 หลักจากอีเมล › Confirm'], img: ['amigo/live-phone-v2/s01.jpg', 'amigo/live-phone-v2/s03.jpg'], guide: 'live-phone' },
   { t: 'ร้านกดรับออเดอร์', d: ['ออเดอร์ใหม่เด้งขึ้นพร้อมเสียง · สอนร้านกด − 10 / + 10 min เพื่อปรับเวลา แล้วกด CONFIRM ORDER', 'ออเดอร์ล่วงหน้าไปอยู่ Future (แอปเตือนเมื่อถึงเวลาทำ) · ออเดอร์ทันทีอยู่ Prepare now › ทำเสร็จกด Mark ready', 'เครื่องปริ้นต้องปริ้นใบออเดอร์ออก ✅'], img: ['amigo/live-phone-v2/s05.jpg', FAA(1)], guide: 'live-phone' },
-  { t: 'ยกเลิกออเดอร์ทดสอบ + Order history', d: ['เปิดออเดอร์ › ⋯ › Reject › เลือกเหตุผล › Confirm', 'บอกร้าน: ถ้ามีปัญหาเล็กน้อย ให้โทรคุยกับลูกค้าก่อน Reject', 'Order history: ดูออเดอร์ย้อนหลัง ยอดขาย ทิป Refund และกด Print เพื่อพิมพ์ซ้ำ'], img: ['amigo/live-phone-v2/s06.jpg', FAA(2)], guide: 'live-phone' },
+  { t: 'Order history', d: ['บอกร้าน: ถ้ามีปัญหาเล็กน้อย ให้โทรคุยกับลูกค้าก่อน Reject', 'Order history: ดูออเดอร์ย้อนหลัง ยอดขาย ทิป Refund และกด Print เพื่อพิมพ์ซ้ำ'], img: [FAA(2)], guide: 'live-phone' },
   { t: 'สอนตั้งเมนูหมด (Sold out)', d: ['☰ › Menu › เลือกหมวด › กดสวิตช์ของเมนูที่หมด (สีเทา = Out of stock ลูกค้าสั่งไม่ได้)', 'ของกลับมามี กดสวิตช์อีกครั้ง = In stock'], img: ['amigo/sold-out/s03.jpg', FAA(3)], guide: 'sold-out' },
-  { t: 'จบสาย', d: ['แอป Order Inbox เปิดค้างไว้ และเปิดเสียงดัง', 'เครื่องปริ้น Test print ผ่าน + ปริ้นออเดอร์อัตโนมัติ', 'รับ Test order ได้ และยกเลิกออเดอร์ทดสอบแล้ว ✅'], img: [] },
+  { t: 'จบสาย', d: ['แอป Order Inbox เปิดค้างไว้ และเปิดเสียงดัง', 'เครื่องปริ้น Test print ผ่าน + ปริ้นออเดอร์อัตโนมัติ', 'รับ Test order ได้ ✅'], img: [] },
 ];
 function faLiveCard(share) {
   const cw = share && share.cwAfter ? share.cwAfter() : null;
@@ -2185,7 +2176,7 @@ function faLiveCard(share) {
     ${FA_LIVE.map((s, i) => `<div class="card falstep" id="fal${i}"><div class="falbody"><div class="fnum">${i + 1}</div><div style="flex:1;min-width:0">
         <h3 style="margin:2px 0 6px">${esc(s.t)}</h3><ul>${s.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
-          ${s.store ? `<a class="btn s" href="${FA_PLAY}" target="_blank" rel="noopener">▶ Play Store</a><button class="btn s" data-amsh="${FA_PLAY}">📋 Copy ลิงก์ Android</button><a class="btn s" href="${FA_IOS}" target="_blank" rel="noopener">🍎 App Store</a><button class="btn s" data-amsh="${FA_IOS}">📋 Copy ลิงก์ iPhone/iPad</button>` : ''}
+          ${s.store ? `<a class="btn s" href="${FA_PLAY}" target="_blank" rel="noopener">▶ Play Store (Android)</a><a class="btn s" href="${FA_IOS}" target="_blank" rel="noopener">🍎 App Store (iPhone / iPad)</a>` : ''}
           ${s.login ? `<a class="btn s" href="${FA_LOGIN}" target="_blank" rel="noopener">🔗 Orders Portal (เว็บ)</a><button class="btn s" data-amsh="${FA_LOGIN}">📋 Copy ลิงก์</button>` : ''}
           ${s.guide ? `<a class="btn s p" href="#" data-amto-guide="${s.guide}">▶ ดูวิดีโอ / ขั้นตอนเต็ม</a>` : ''}</div></div></div>
         ${s.img.length ? `<div class="falpics">${s.img.map(p => `<img data-amimg="${esc(p)}" class="falimg" alt="${esc(s.t)}" loading="lazy">`).join('')}</div>` : ''}</div>`).join('')}

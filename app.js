@@ -1237,7 +1237,7 @@ const apptDay = a => a.appt_at ? C.iso(new Date(a.appt_at)) : a.act_date;
 const hhmm = s => s ? new Date(s).toTimeString().slice(0, 5) : '';
 /* Food Amigo uses the same checklist keys (KPI logic unchanged); only the wording differs */
 const FA_STEP_T = { chk_install: 'ร้านดาวน์โหลดแอป Order Inbox + Login ด้วยอีเมลร้าน + รหัส', setup_app: 'แนะนำหน้ารับออเดอร์ (Prepare now / Future / Completed) + เปิดเสียง Volume',
-  chk_printer: 'เชื่อมเครื่องปริ้น (Printer settings › Connect a printer) + Test print + เปิด Print new orders automatically', chk_test: 'Test order จากเว็บไซต์: ร้านกดรับ (− / + 10 min › Confirm) + Reject ออเดอร์ทดสอบ',
+  chk_printer: 'เชื่อมเครื่องปริ้น (Printer settings › Connect a printer) + Test print + เปิด Print new orders automatically', chk_test: 'Test order จากเว็บไซต์: ร้านกดรับ (− / + 10 min › Confirm)',
   chk_booking: 'สอน Order control / Busy mode + ตั้งเมนูหมด (Sold out) + Order history' };
 const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en', FA_IOS = 'https://apps.apple.com/at/app/order-inbox-orders/id6813492152?l=en-GB&platform=ipad';
 const platOf = c => (c || {}).platform === 'FA' ? 'FA' : 'CW';
@@ -1354,7 +1354,7 @@ function activityModal(kind, a, pre) {
     <div id="fa_info" class="fainfo" style="${chk.platform === 'FA' ? '' : 'display:none'}"><b>🍽️ สิ่งที่ต้องทำใน Food Amigo</b>
       <ol><li>ร้านดาวน์โหลดแอป <b>Order Inbox</b> แล้ว Login ด้วยอีเมลร้าน + รหัส (ยังไม่มีรหัส: Restaurant portal › Order settings › Staff credentials)</li>
         <li>เชื่อมเครื่องปริ้น › Test print › เปิด Print new orders automatically</li>
-        <li>ส่ง Test order จากเว็บไซต์ (Preview › Pay on site) › ร้านกด Confirm order › Reject ออเดอร์ทดสอบ</li>
+        <li>ส่ง Test order จากเว็บไซต์ (Preview › Pay on site) › ร้านกด Confirm order</li>
         <li>สอน Order control / Busy mode / Sold out · ร้านใช้ FIRST: เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode</li>
         <li>เว็บไซต์ Food Amigo: Open editor › ปุ่ม Order Online › <b>Publish Website changes</b></li></ol>
       <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn s" data-cpy="${FA_PLAY}">📋 ลิงก์แอป Android</button><button type="button" class="btn s" data-cpy="${FA_IOS}">📋 ลิงก์แอป iPhone/iPad</button>
