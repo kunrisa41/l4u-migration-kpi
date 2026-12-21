@@ -1294,7 +1294,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         return `<div class="card amguide" id="amcreds"><h2>🔑 All Credentials</h2><p class="muted">${st.credErr ? 'โหลดไม่ได้: ' + esc(st.credErr) : 'กำลังโหลด…'}</p></div>`; }
       const sh = !!st.credShow; const mask = v => sh ? esc(v) : '•'.repeat(10);
       return `<div class="card amguide aud-internal" id="amcreds"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🔑 All Credentials <small>Food Amigos restaurant backend · admin login แยกตามประเทศ</small></h2>
-          <button class="btn s" data-amcshow="1">${sh ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>${C.length ? `<button class="btn s p" data-amsh="${esc(C.map(line).join('\n\n'))}">📋 Copy ทุกประเทศ (${C.length})</button>` : ''}</div>
+          <button class="btn s" data-amcshow="1">${sh ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>${C.length ? `<button class="btn s p" data-amsh="${esc((C[0] ? 'URL: ' + C[0].url + '\n\n' : '') + C.map(c => `${c.flag || ''} ${c.country}\nEmail: ${c.email}\nPassword: ${c.password}`).join('\n\n'))}">📋 Copy ทุกประเทศ (${C.length})</button>` : ''}</div>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ห้ามส่งให้ร้าน / ห้ามโพสต์ใน channel ที่มีคนนอก</span></div>
         ${C.length ? '' : '<p class="muted">ยังไม่มีข้อมูล หรือบัญชีนี้ไม่มีสิทธิ์ดู</p>'}
         <div class="credgrid">${C.map(c => `<div class="credc"><div class="row" style="align-items:center;gap:8px"><h3 style="flex:1;margin:0">${c.flag || ''} ${esc(c.country)}</h3><button class="btn s p" data-amsh="${esc(line(c))}">📋 Copy ทั้งประเทศ</button></div>
