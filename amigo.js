@@ -1605,52 +1605,70 @@ export const AMIGO_GUIDES = [
 "id": "table-reservation",
 "aud": "internal",
 "title": "How to turn on Table Reservation",
-"sub": "ภายใน · Reservations → Settings: ต้องกด Activate (Reservations active) · Auto confirm OFF · Receive in Orders Portal ON · ลิงก์จอง · เช็กหน้าเว็บ · เวลาเปิดจอง",
-"video": "amigo/table-reservation/video.mp4",
+"sub": "ภายใน · ต้องกด Activate (Reservations active) ไม่ใช่แค่เปิด Display · Auto confirm OFF · Receive in Orders Portal ON · ลิงก์จอง · ถ้าเปิดแล้วจองไม่ได้ให้ดูเวลาเปิดจอง",
+"video": "amigo/table-reservation-v2/video.mp4",
 "mins": 1,
 "sections": [
 {
 "t": "How to turn on Table Reservation",
 "from": 1,
-"to": 4
+"to": 6
 }
 ],
 "steps": [
 {
 "n": 1,
-"t": "Reservations (จองโต๊ะ)",
-"d": "Settings → ถ้าระบบเก่าเปิด Table Reservation: กด Activate ใต้ชื่อร้านจนขึ้น Reservations active (เปิดแค่ Display ลิงก์ยังขึ้น \"not available\") · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON → Save",
+"t": "Reservations › Settings",
+"d": "Reservations → Settings · มีลิงก์จองของตัวเอง · เปิด Display Reservations on Storefront → Save",
 "en": "Reservations",
-"ed": "In the restaurant portal, open Reservations, then Settings. Reservations has its own booking link. Turn on Display Reservations on Storefront, and press Save. Open the booking link. Reservations aren't available yet, because they haven't been activated for this store.",
-"img": "amigo/table-reservation/s01.jpg",
+"ed": "In the restaurant portal, open Reservations, then Settings. Reservations has its own booking link. Turn on Display Reservations on Storefront, and press Save.",
+"img": "amigo/table-reservation-v2/s01.jpg",
 "at": 2.5
 },
 {
 "n": 2,
-"t": "ดูหน้าเว็บร้าน",
-"d": "Website → Storefront → Preview → ปุ่ม Reserve",
-"en": "Website",
-"ed": "To check it on the website, open Website, Storefront, and Preview. The store's website opens. Click Reserve. The Reserve page also says reservations aren't available.",
-"img": "amigo/table-reservation/s02.jpg",
-"at": 19.0
+"t": "ยังใช้ไม่ได้",
+"d": "เปิดแค่ Display ยังไม่พอ · เปิดลิงก์จองจะขึ้น \"Reservations are not available\"",
+"en": "Not active yet",
+"ed": "But that alone is not enough. Open the booking link: it still says reservations are not available.",
+"img": "amigo/table-reservation-v2/s02.jpg",
+"at": 12.7
 },
 {
 "n": 3,
-"t": "Reservations (จองโต๊ะ)",
-"d": "Settings → ถ้าระบบเก่าเปิด Table Reservation: กด Activate ใต้ชื่อร้านจนขึ้น Reservations active (เปิดแค่ Display ลิงก์ยังขึ้น \"not available\") · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON → Save",
-"en": "Reservations",
-"ed": "Back to Reservations, Settings. Display on Storefront is on.",
-"img": "amigo/table-reservation/s03.jpg",
-"at": 29.7
+"t": "กด Activate",
+"d": "ใต้ชื่อร้านขึ้น Reservations inactive → กด Activate → ใส่อีเมลรับแจ้งเตือนการจอง → Activate reservations",
+"en": "Activate",
+"ed": "To open bookings, press Activate under the restaurant. Reservations inactive means guests cannot book yet. Enter the email that should get the booking notifications. Then press Activate reservations.",
+"img": "amigo/table-reservation-v2/s03.jpg",
+"at": 18.7
 },
 {
 "n": 4,
-"t": "เวลาเปิดร้าน",
-"d": "Opening hours & Location → Opening hours · Online Shop: timezone + เวลาแต่ละวัน · Reservations: เวลาจองแยก, Sync from Online Shop, Close/Amend availability",
-"en": "Opening hours",
-"ed": "Now open Opening hours and Location, then Opening hours. Online Shop shows the time zone, and the opening hours for each day. The Reservations tab has its own opening hours and schedule exceptions. You can sync them from the online shop, close availability, or amend it.",
-"img": "amigo/table-reservation/s04.jpg",
-"at": 33.6
+"t": "Reservations active + ตั้งค่าแจ้งเตือน",
+"d": "ต้องขึ้น Reservations active (ปุ่มเป็น Deactivate) · Automatically Confirm Reservations = OFF · Receive Reservations in Orders Portal = ON → Save · อันอื่นปล่อยตามระบบ",
+"en": "Reservations active",
+"ed": "Now it says Reservations active. Under Notifications and Confirmation, turn Automatically Confirm Reservations off, keep Receive Reservations in Orders Portal on, and press Save.",
+"img": "amigo/table-reservation-v2/s04.jpg",
+"at": 31.3
+},
+{
+"n": 5,
+"t": "เช็กลิงก์จอง",
+"d": "เปิดลิงก์จองอีกครั้ง → ต้องเลือกจำนวนคน / วัน / เวลาได้",
+"en": "Booking link",
+"ed": "Open the booking link again. Guests can now choose the party size, date and time.",
+"img": "amigo/table-reservation-v2/s05.jpg",
+"at": 43.0
+},
+{
+"n": 6,
+"t": "ถ้าเปิดแล้วจองไม่ได้ › ดูเวลาเปิดจอง",
+"d": "Active แล้วแต่ยังเลือกเวลาไม่ได้ → Opening hours & Location → Opening hours · แท็บ Reservations มีเวลาจองแยก · Sync from Online Shop / Close / Amend availability",
+"en": "Reservation hours",
+"ed": "If it is active, but guests still cannot book a time, check the reservation hours. Open Opening hours and Location, then Opening hours. Online Shop shows the time zone, and the opening hours for each day. The Reservations tab has its own opening hours and schedule exceptions. You can sync them from the online shop, close availability, or amend it.",
+"img": "amigo/table-reservation-v2/s06.jpg",
+"at": 47.8
 }
 ]
 },
