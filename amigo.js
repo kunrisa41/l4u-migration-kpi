@@ -1280,17 +1280,18 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const stepHits = x => !qw.length ? [] : (x.steps || []).filter(z => qw.every(w => qn([z.t, z.d, z.en, z.ed].join(' ')).includes(w)));
     const af = st.pub ? 'customer' : (st.aud || ''); const pick = a => x => (x.aud || 'internal') === a && hit(x);
     const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(x => x.id !== 'first-delivery').filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
-    const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const B = BILL_PAGES[0];
+    const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const cur = Math.min(+(st['bill-tab'] || 0), BILL_PAGES.length - 1); const B = BILL_PAGES[cur];
       const nest = fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest').replace(/<a class="btn s" data-amopen="[^"]*" href="#" target="_blank" rel="noopener">🔍[^<]*<\/a>/g, '') : '';
       return `<div class="card amguide aud-internal" id="amg-billing"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="flex:1;margin:0">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Onboarding · Flow ทั้งหมด · ราคาค่าส่ง</small></h2>
           <button class="btn s p" data-amdlall="1">⬇️ ดาวน์โหลดทุกหน้า (PDF ไฟล์เดียว)</button></div>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span><span class="small muted">กดที่รูปเพื่อดูเต็มจอ</span></div>
-        <div class="amextra"><h3 class="amsec" style="margin:8px 0 4px">💳 Billing flow process · ใครจ่ายเงินใคร <small>เพิ่ม 2026-12-21</small></h3>
-          <div class="small muted" style="margin-bottom:6px">รับเงิน (ขั้น 1–8) + คืนค่าส่ง (ขั้น 1–6) · ตัวอย่างออเดอร์ $40</div>
+        <div class="amextra"><h3 class="amsec" style="margin:8px 0 4px">💳 Billing flow process · Food Amigos × FIRST Delivery <small>เพิ่ม 2026-12-21</small></h3>
+          <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="bill-tab" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
+          <div class="small muted" style="margin-bottom:6px">${cur === 0 ? 'รับเงิน (ขั้น 1–8) + คืนค่าส่ง (ขั้น 1–6) · ตัวอย่างออเดอร์ $40 · ด้านล่าง: Onboarding · Flow ทั้งหมด · ราคาค่าส่ง' : 'เอกสาร FIRST: เทียบแบบเดิม (A) กับ FIRST ใน Food Amigos (B) · ตัวอย่างออเดอร์ $40'}</div>
           <div class="amdoc"><img data-amimg="${esc(B[1])}" alt="${esc(B[0])}" loading="lazy"></div></div>
-        ${nest}</div>`; };
+        ${cur === 0 ? nest : ''}</div>`; };
     // every image on the Billing page, in page order, for the one-file PDF download
-    const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = [BILL_PAGES[0][1]]; if (!fd) return L;
+    const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = BILL_PAGES.map(p => p[1]); if (!fd) return L;
       const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;
       ex.slice(0, nf).forEach(a => L.push(...a)); L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
     const credsCard = () => { const C = st.creds; const line = c => `${c.flag || ''} ${c.country}\nURL: ${c.url}\nEmail: ${c.email}\nPassword: ${c.password}`;
