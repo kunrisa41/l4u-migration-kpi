@@ -1151,6 +1151,12 @@ const ST = {
 const stBadge = s => badge((ST[s] || ST.Scheduled).icon + ' ' + (ST[s] || ST.Scheduled).th, (ST[s] || ST.Scheduled).cls);
 const apptDay = a => a.appt_at ? C.iso(new Date(a.appt_at)) : a.act_date;
 const hhmm = s => s ? new Date(s).toTimeString().slice(0, 5) : '';
+/* Food Amigo uses the same checklist keys (KPI logic unchanged); only the wording differs */
+const FA_STEP_T = { chk_install: 'ร้านดาวน์โหลดแอป Order Inbox + Login ด้วยอีเมลร้าน + รหัส', setup_app: 'แนะนำหน้ารับออเดอร์ (Prepare now / Future / Completed) + เปิดเสียง Volume',
+  chk_printer: 'เชื่อมเครื่องปริ้น (Printer settings › Connect a printer) + Test print + เปิด Print new orders automatically', chk_test: 'Test order จากเว็บไซต์: ร้านกดรับ (− / + 10 min › Confirm) + Reject ออเดอร์ทดสอบ',
+  chk_booking: 'สอน Order control / Busy mode + ตั้งเมนูหมด (Sold out) + Order history' };
+const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en', FA_IOS = 'https://apps.apple.com/at/app/order-inbox-orders/id6813492152?l=en-GB&platform=ipad';
+const platOf = c => (c || {}).platform === 'FA' ? 'FA' : 'CW';
 const LIVE_CHK = ['chk_install', 'chk_printer', 'chk_test', 'chk_booking'];
 const LIVE_STEPS = [{ k: 'chk_install', t: 'ร้านดาวน์โหลด PushPrinter Nitro + Login ด้วย pairing code' }, { k: 'setup_app', t: 'ตั้ง Light mode / ขนาดตัวหนังสือ / เสียง', opt: true },
   { k: 'chk_printer', t: 'Add printer (Bluetooth / Wi-Fi) + Test print + Save printer', na: true }, { k: 'chk_test', t: 'Test order: ร้านกดรับได้ + สอนปุ่ม − / + เวลา' },
@@ -1258,8 +1264,21 @@ function activityModal(kind, a, pre) {
     <div id="nschk" class="subbox" style="${a.status === 'No-show' ? '' : 'display:none'}"><div class="small"><b>❌ No-show: ติ๊กให้ครบก่อนบันทึก</b> <span class="req">*</span></div>
       ${NS_CALLS.map(([k, t]) => `<label class="ci"><input type="checkbox" data-ns="${k}" ${((a.checklist || {}).ns || {})[k] ? 'checked' : ''}> <span>${t}</span></label>`).join('')}</div>
     <p class="small muted">No-show / ติดปัญหา จะถูกบันทึกลง "ปัญหา & Followup" ให้อัตโนมัติ (ใช้ปรับเป้า KPI ให้ยุติธรรม) · ถ้าเลื่อนนัด ให้เปลี่ยนวันเวลานัดด้านบนแล้วเลือก "เลื่อนนัด"</p>` : ''}
+  ${!isAp ? `<div class="sec">ระบบที่ร้านใช้ *</div><div class="platpick">
+      <label class="plat cw"><input type="radio" name="a_plat" value="CW" ${chk.platform === 'CW' || (!isNew && !chk.platform) ? 'checked' : ''}><span><b>☁️ CloudWaitress</b><small>PushPrinter Nitro · Pairing code</small></span></label>
+      <label class="plat fa"><input type="radio" name="a_plat" value="FA" ${chk.platform === 'FA' ? 'checked' : ''}><span><b>🍽️ Food Amigo</b><small>แอป Order Inbox · Restaurant portal</small></span></label></div>
+    <div id="fa_info" class="fainfo" style="${chk.platform === 'FA' ? '' : 'display:none'}"><b>🍽️ สิ่งที่ต้องทำใน Food Amigo</b>
+      <ol><li>ร้านดาวน์โหลดแอป <b>Order Inbox</b> แล้ว Login ด้วยอีเมลร้าน + รหัส (ยังไม่มีรหัส: Restaurant portal › Order settings › Staff credentials)</li>
+        <li>เชื่อมเครื่องปริ้น › Test print › เปิด Print new orders automatically</li>
+        <li>ส่ง Test order จากเว็บไซต์ (Preview › Pay on site) › ร้านกด Confirm order › Reject ออเดอร์ทดสอบ</li>
+        <li>สอน Order control / Busy mode / Sold out · ร้านใช้ FIRST: เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode</li>
+        <li>เว็บไซต์ Food Amigo: Open editor › ปุ่ม Order Online › <b>Publish Website changes</b></li></ol>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn s" data-cpy="${FA_PLAY}">📋 ลิงก์แอป Android</button><button type="button" class="btn s" data-cpy="${FA_IOS}">📋 ลิงก์แอป iPhone/iPad</button>
+        <button type="button" class="btn s p" id="fa_go">📘 เปิดขั้นตอนเต็ม (Food Amigo › LIVE Process)</button></div></div>
+    <div id="plgate" class="small muted" style="${chk.platform || !isNew ? 'display:none' : ''};margin:8px 0">👆 เลือกระบบก่อน แล้วรายการที่ต้องทำจะขึ้นด้านล่าง</div>
+    <div id="plbody" style="${chk.platform || !isNew ? '' : 'display:none'}">` : ''}
   ${!isAp ? '<div id="a_pl"></div>' : ''}${!isAp ? `${quickCard(true)}<div class="sec">ระหว่างโทร (ต้องเป็น ✓ หรือ N/A ครบ ถึงจะนับเป็น LIVE ใน KPI)</div>
-    <div class="cl">${LIVE_STEPS.map(x => `<div class="ls"><span>${esc(x.t)}${x.opt ? ' <span class="small muted">(ไม่บังคับ)</span>' : ' <span class="req">*</span>'}</span>
+    <div class="cl">${LIVE_STEPS.map(x => `<div class="ls"><span><span data-lsk="${x.k}">${esc(platOf(chk) === 'FA' && FA_STEP_T[x.k] || x.t)}</span>${x.opt ? ' <span class="small muted">(ไม่บังคับ)</span>' : ' <span class="req">*</span>'}</span>
       <span class="seg">${(x.opt ? ['Yes', 'No'] : x.na ? ['Yes', 'N/A', 'No'] : ['Yes', 'No']).map(v => `<label><input type="radio" name="ck_${x.k}" data-ck="${x.k}" value="${v}" ${chk[x.k] === v ? 'checked' : ''}><b>${v === 'Yes' ? '✓' : v === 'No' ? '✗' : 'N/A'}</b></label>`).join('')}</span></div>`).join('')}</div>
     <div class="sec">หลังวางสาย</div>
     <div class="cl">
@@ -1268,9 +1287,9 @@ function activityModal(kind, a, pre) {
       <div class="afh">B · Create & Send Flyers ${content('flyer_url') ? `<a class="small" href="${esc(content('flyer_url'))}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}${content('flyers_folder_url') ? ` · <a class="small" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 Keeping Flyers</a>` : ''}${content('qr_folder_url') ? ` · <a class="small" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 Keeping QR Code</a>` : ''}</div>
       ${afc('af_fl1', 'fl1', 'สร้างใบปลิวแล้ว', 'e1')}${afc('af_fl5', 'fl5', 'สร้าง Dine-in QR Code แล้ว', 'e5')}${afc('af_fl2', 'fl2', 'ส่งใบปลิว + ข้อความให้ร้านทาง respond.io แล้ว', 'e2')}${afc('af_fl3', 'fl3', 'เตรียมข้อความโพสต์ (โดเมน + % ส่วนลด) แล้ว', 'e3')}${afc('af_fl4', 'fl4', 'เก็บใบปลิว + QR Code ใน Customer File ของร้านแล้ว', 'e4')}
       <div class="afh">C · เว็บไซต์ร้าน</div>
-      <div class="ls"><span>เว็บไซต์ร้านเป็นแบบไหน? *</span><span class="seg"><label><input type="radio" name="af_site" value="CW" ${chk.site === 'CW' ? 'checked' : ''}><b>🌐 CW</b></label><label><input type="radio" name="af_site" value="IT" ${chk.site === 'IT' ? 'checked' : ''}><b>🛠️ Template โดย IT</b></label><label><input type="radio" name="af_site" value="BTN" ${chk.site === 'BTN' ? 'checked' : ''}><b>🔘 Add button to other provider web</b></label><label><input type="radio" name="af_site" value="AREC" ${chk.site === 'AREC' ? 'checked' : ''}><b>📨 Send A record to shop's to update web</b></label></span></div>
-      <div id="af_cw" class="subbox" style="${chk.site === 'CW' ? '' : 'display:none'}">
-        <label class="ci"><input type="checkbox" id="af_ton" ${chk.ton ? 'checked' : ''}> <span>แจ้ง <b>คุณต้น</b> ให้ LIVE website แล้ว (Cloudflare DNS → 35.238.2.132 · Custom domain + SSL · Search Console)</span></label>
+      <div class="ls"><span>เว็บไซต์ร้านเป็นแบบไหน? *</span><span class="seg"><label><input type="radio" name="af_site" value="${platOf(chk)}" id="af_site1" ${chk.site === 'CW' || chk.site === 'FA' ? 'checked' : ''}><b id="af_site1l">${platOf(chk) === 'FA' ? '🌐 เว็บ Food Amigo' : '🌐 CW'}</b></label><label><input type="radio" name="af_site" value="IT" ${chk.site === 'IT' ? 'checked' : ''}><b>🛠️ Template โดย IT</b></label><label><input type="radio" name="af_site" value="BTN" ${chk.site === 'BTN' ? 'checked' : ''}><b>🔘 Add button to other provider web</b></label><label><input type="radio" name="af_site" value="AREC" ${chk.site === 'AREC' ? 'checked' : ''}><b>📨 Send A record to shop's to update web</b></label></span></div>
+      <div id="af_cw" class="subbox" style="${chk.site === 'CW' || chk.site === 'FA' ? '' : 'display:none'}">
+        <label class="ci"><input type="checkbox" id="af_ton" ${chk.ton ? 'checked' : ''}> <span id="af_tonl">${platOf(chk) === 'FA' ? 'แก้เว็บ Food Amigo + กด <b>Publish Website changes</b> แล้ว (ถ้าร้านมีโดเมน: เชื่อมโดเมนผ่าน Cloudflare DNS ตามคลิป How to Connect Domain)' : 'แจ้ง <b>คุณต้น</b> ให้ LIVE website แล้ว (Cloudflare DNS → 35.238.2.132 · Custom domain + SSL · Search Console)'}</span></label>
         <div class="row">${content('cloudflare_url') ? `<a class="btn s" href="${esc(content('cloudflare_url'))}" target="_blank" rel="noopener">☁️ Cloudflare</a>` : ''}${content('gsc_url') ? `<a class="btn s" href="${esc(content('gsc_url'))}" target="_blank" rel="noopener">🔎 Search Console</a>` : ''}</div>
         <label class="ci"><input type="checkbox" id="af_now" ${chk.told_now ? 'checked' : ''}> <span>บอกร้านแล้วว่า <b>ใช้ระบบใหม่ได้ทันที</b></span></label></div>
       <div id="af_it" class="subbox" style="${chk.site === 'IT' ? '' : 'display:none'}">
@@ -1292,7 +1311,7 @@ function activityModal(kind, a, pre) {
       ${afc('af_os1', 'os1', 'ปิดทุก service: Pickup · Delivery · Table reservation · On premise · Scheduled orders', 'd1')}${afc('af_os2', 'os2', 'PartnerNet: กด Cancel ที่ Sales Optimized Website และ Online Payments', 'd2')}
       ${afc('af_os3', 'os3', 'Notifications: ปิด toggle ทั้งหมดของอีเมลร้าน', 'd3')}${afc('af_os4', 'os4', 'Alert call: ลบเบอร์โทรออก', 'd4')}
       <div class="small muted" id="af_cnt"></div>
-    </div>` : ''}
+    </div></div>` : ''}
   <label>หมายเหตุ</label><textarea id="a_n">${esc(a.notes || '')}</textarea>
   ${isAp ? `<div class="sec">💬 ข้อความแจ้งร้าน (Before appointment) <span class="small muted">วัน-เวลาดึงจากช่องนัดด้านบน (เวลาของร้าน)</span></div>
     <div class="row" style="gap:6px;align-items:center"><input id="a_wl" placeholder="ลิงก์เว็บใหม่ของร้าน" value="${esc(chk.weblink || '')}" style="flex:1">
@@ -1312,7 +1331,13 @@ function activityModal(kind, a, pre) {
   const afn = () => { const e = $('#af_cnt'); if (!e) return; const all = document.querySelectorAll('[data-af]'); e.textContent = `หลังวางสาย A–E: ติ๊กแล้ว ${[...all].filter(x => x.checked).length} / ${all.length}`; };
   afn(); document.querySelectorAll('[data-af]').forEach(x => x.addEventListener('change', afn));
   if ($('#a_tz')) { const u = () => { const v = $('#a_at').value; $('#a_th').textContent = v ? '🇹🇭 ' + fmtTz(zonedToUtc(v, $('#a_tz').value).toISOString(), 'Asia/Bangkok') + ' น.' : '–'; }; u(); $('#a_at').oninput = u; $('#a_tz').onchange = u; }
-  document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { [['af_cw', 'CW'], ['af_it', 'IT'], ['af_btn', 'BTN'], ['af_arec', 'AREC']].forEach(([id, v]) => { if ($('#' + id)) $('#' + id).style.display = x.value === v ? '' : 'none'; }); });
+  const TON_T = { CW: 'แจ้ง <b>คุณต้น</b> ให้ LIVE website แล้ว (Cloudflare DNS → 35.238.2.132 · Custom domain + SSL · Search Console)', FA: 'แก้เว็บ Food Amigo + กด <b>Publish Website changes</b> แล้ว (ถ้าร้านมีโดเมน: เชื่อมโดเมนผ่าน Cloudflare DNS ตามคลิป How to Connect Domain)' };
+  document.querySelectorAll('[name="a_plat"]').forEach(x => x.onchange = () => { const pf = x.value;
+    $('#fa_info').style.display = pf === 'FA' ? '' : 'none'; $('#plgate').style.display = 'none'; $('#plbody').style.display = '';
+    LIVE_STEPS.forEach(st => { const el = document.querySelector(`[data-lsk="${st.k}"]`); if (el) el.textContent = pf === 'FA' && FA_STEP_T[st.k] || st.t; });
+    if ($('#af_site1')) { $('#af_site1').value = pf; $('#af_site1l').textContent = pf === 'FA' ? '🌐 เว็บ Food Amigo' : '🌐 CW'; $('#af_tonl').innerHTML = TON_T[pf]; } });
+  if ($('#fa_go')) $('#fa_go').onclick = () => { closeModal(); S.amg = Object.assign(S.amg || {}, { page: 'live' }); S.tab = 'amigo'; render(); window.scrollTo(0, 0); };
+  document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { [['af_cw', x.value === 'FA' ? 'FA' : 'CW'], ['af_it', 'IT'], ['af_btn', 'BTN'], ['af_arec', 'AREC']].forEach(([id, v]) => { if ($('#' + id)) $('#' + id).style.display = x.value === v ? '' : 'none'; }); });
   document.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
   if ($('#af_q')) $('#af_q').onchange = () => { $('#af_fu').style.display = $('#af_q').checked ? '' : 'none'; };
   document.querySelectorAll('[name="a_s"]').forEach(x => x.onchange = () => {
@@ -1377,13 +1402,16 @@ function activityModal(kind, a, pre) {
         return toast(`${ST[rec.status].th}: กรุณาเลือกปัญหา และพิมพ์รายละเอียด / สิ่งที่ต้องทำต่อ`, true); }
     } else {
       rec.act_date = $('#a_d').value; rec.status = 'LIVE Completed'; if (!rec.act_date) return toast('กรุณาใส่วันที่', true);
+      const plat = (document.querySelector('[name="a_plat"]:checked') || {}).value;
+      if (!plat) return toast('กรุณาเลือกระบบ: CloudWaitress หรือ Food Amigo', true);
+      rec.checklist.platform = plat;
       LIVE_STEPS.forEach(x => rec.checklist[x.k] = (document.querySelector(`[name="ck_${x.k}"]:checked`) || {}).value || null);
       if (LIVE_CHK.some(k => !rec.checklist[k])) return toast('กรุณาเลือก ✓ / N/A / ✗ ให้ครบทุกข้อที่มี *', true);
       const g = id => !!($('#' + id) && $('#' + id).checked);
       AF_KEYS.forEach(k => { const el = document.querySelector(`[data-af="${k}"]`); if (el) rec.checklist[k] = el.checked; });
       Object.assign(rec.checklist, { howto: g('af_howto'), ton: g('af_ton'), told_now: g('af_now'), told_24h: g('af_24'), monday_it: g('af_mit'), btn_done: g('af_btnd'), btn_told: g('af_btnt'), arec_sent: g('af_arecs'), arec_told: g('af_arect'),
         site: (document.querySelector('[name="af_site"]:checked') || {}).value || null, m486: $('#af_q') && $('#af_q').checked ? 'Queue' : 'Completed' });
-      if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW / Template โดย IT / Add button / A record)', true);
+      if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW / Food Amigo / Template โดย IT / Add button / A record)', true);
       rec.followup = rec.checklist.m486 === 'Queue' ? ($('#af_fut').value.trim() || null) : null;
       if (rec.checklist.m486 === 'Queue' && !rec.followup) return toast('กรุณาใส่ว่าต้องตามเรื่องอะไรต่อ', true);
       rec.followup_done_at = rec.checklist.m486 === 'Completed' && a.followup && !a.followup_done_at ? new Date().toISOString() : (rec.followup ? null : (a.followup_done_at || null));
@@ -2177,7 +2205,7 @@ function noticeBox(name, rid, scanAt) {
   return `<div class="noticebox ${after.length ? 'bad' : ''}">${after.length ? `<b>⚠️ มีแจ้งอัปเดตเมนู ${after.length} ข้อความ หลัง scan Recorder — ต้องแก้ในระบบใหม่ก่อน LIVE</b>` : `<b>✅ ไม่มีแจ้งหลัง scan</b> <span class="small muted">(ข้อความเก่าก่อน scan ${L.length} ข้อความ)</span>`}
     ${L.slice(0, 6).map(n => `<div class="nmsg ${scanAt && n.sent_at > scanAt ? 'aft' : ''}"><span class="small muted">${fmtDT(n.sent_at)}${n.sender ? ' · ' + esc(n.sender) : ''}${scanAt && n.sent_at > scanAt ? ' · <b>หลัง scan</b>' : ''}</span><div>${esc(n.body || '').replace(/\n/g, '<br>')}</div></div>`).join('')}</div>`;
 }
-const siteTag = v => ({ CW: '🌐 CW', IT: '🛠️ IT', BTN: '🔘 ปุ่มบนเว็บอื่น', AREC: '📨 A record' })[v] || '🌐 CW';
+const siteTag = v => ({ FA: '🍽️ เว็บ Food Amigo', CW: '🌐 CW', IT: '🛠️ IT', BTN: '🔘 ปุ่มบนเว็บอื่น', AREC: '📨 A record' })[v] || '🌐 CW';
 function liveTxt(a) { const c = a.checklist || {}; const ok = LIVE_CHK.every(k => c[k] === 'Yes' || c[k] === 'N/A');
   const pend = a.followup && !a.followup_done_at;
   return (ok ? badge('Checks ✓', 'good') : badge('Checks ไม่ครบ', 'warn')) + ' ' + (pend ? badge('⏳ Back to queue to go live', 'warn') : c.m486 ? badge('486 ✓', 'good') : '') + (c.site ? ` <span class="small">${siteTag(c.site)}</span>` : '') + (pend ? `<div class="small" style="color:var(--warnT)">ต้องตาม: ${esc(a.followup)}</div>` : ''); }
