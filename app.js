@@ -3516,20 +3516,37 @@ async function amShareBox(rotate) {
   $('#amrot').onclick = () => amShareBox(true);
 }
 function viewAudit() {
-  const q = (S.auQ || '').toLowerCase(); const list = (S.reports || []).filter(r => !q || (r.store_name || '').toLowerCase().includes(q));
+  const q = (S.auQ || '').toLowerCase(); const isFa = x => /food\s*amigo/i.test((x && x.mode) || '');
   const runOf = r => (S.runs || []).find(x => x.run_key && x.run_key === r.run_key);
+  const list = (S.reports || []).filter(r => (!q || (r.store_name || '').toLowerCase().includes(q)) && !isFa(runOf(r)));
+  const fa = (S.runs || []).filter(r => isFa(r) && (!q || (r.store_name || '').toLowerCase().includes(q)));
   const pc = v => v === null || v === undefined ? '–' : `<b style="color:${v >= 100 ? 'var(--goodT)' : v >= 90 ? 'var(--warnT)' : 'var(--badT)'}">${v}%</b>`;
+  const cnt = (r, st) => (r.checks || []).filter(c => c.status === st).length;
+  const faRow = r => { const open = S.auFa === r.id; const bad = (r.checks || []).filter(c => c.status !== 'PASS');
+    return `<tr><td class="small" style="white-space:nowrap">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b>${r.summary && r.summary.storeShown && rkey(r.summary.storeShown) !== rkey(r.store_name) ? `<div class="small muted">ใน Food Amigo: ${esc(r.summary.storeShown)}</div>` : ''}</td>
+      <td class="num">${pc(r.backend_percent)}</td><td class="small" style="white-space:nowrap"><span style="color:var(--goodT)">✅ ${cnt(r, 'PASS')}</span> · <span style="color:var(--badT)">❌ ${cnt(r, 'FAIL')}</span> · <span style="color:var(--warnT)">🔍 ${cnt(r, 'REVIEW')}</span></td>
+      <td class="small">🤖 ${esc(opName(r.operator))}</td><td><button class="btn s ${open ? '' : 'p'}" data-aufa="${r.id}">${open ? 'ซ่อน' : 'ดูผล'}</button></td></tr>
+      ${open ? `<tr><td colspan="6" style="background:#FFF7ED"><div class="small" style="margin-bottom:4px"><b>ข้อที่ต้องแก้ / ต้องเทียบกับ Gloria Food</b></div>${bad.length ? `<ul class="small" style="margin:0;padding-left:18px">${bad.map(c => `<li><b style="color:${c.status === 'FAIL' ? 'var(--badT)' : 'var(--warnT)'}">${c.status === 'FAIL' ? '❌' : '🔍'} ${esc(String(c.field || '').replace(/^\[i\d+\]\s*/, ''))}</b> · ตอนนี้: <code>${esc(c.new || '')}</code>${c.action ? `<div class="muted">→ ${esc(c.action)}</div>` : ''}</li>`).join('')}</ul>` : '<span class="small" style="color:var(--goodT)">ผ่านทุกข้อ 🎉</span>'}
+        <div class="small muted" style="margin-top:4px">✅ ผ่าน: ${esc((r.checks || []).filter(c => c.status === 'PASS').map(c => String(c.field || '').replace(/^\[i\d+\]\s*/, '').split(':')[0]).join(' · ') || '–')}</div></td></tr>` : ''}`; };
   $('#main').innerHTML = `${recorderCard(true)}
-  <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📄 Compare Report (PDF) ทุกร้าน <small>${list.length} ไฟล์ · LFY Recorder V18.29 ส่ง PDF มาเองทุกครั้งที่ตรวจเสร็จ ไม่ต้องอัปโหลด</small></h2>
+  <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📄 Audit Reports ทุกร้าน <small>แยกตามระบบ · ซ้าย CloudWaitress · ขวา Food Amigo</small></h2>
     <input id="auq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.auQ || '')}" style="width:220px">${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอ Final Proof (Drive)</a>` : ''}</div>
-    <div class="tw" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ตรวจโดย</th><th>ไฟล์</th><th></th></tr></thead><tbody>
+  <div class="ausplit">
+   <div class="aucol cw"><div class="auhead"><b>☁️ CloudWaitress</b> <span class="small">Compare Report (PDF) · OLD vs NEW · ${list.length} ไฟล์</span></div>
+    <div class="tw"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ตรวจโดย</th><th></th></tr></thead><tbody>
     ${list.map(r => { const run = runOf(r); return `<tr><td class="small" style="white-space:nowrap">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td>
       <td class="num">${run ? pc(run.menu_percent) : '–'}</td><td class="num">${run ? pc(run.backend_percent) : '–'}</td><td class="num">${run ? pc(run.overall_percent) : esc(r.score || '–')}</td>
-      <td class="small">${r.run_key ? '🤖 ' : ''}${r.run_key ? esc(opName(r.uploaded_by)) : esc(memberName(r.uploaded_by))}</td><td class="small">${esc(r.file_name)}</td>
-      <td style="white-space:nowrap"><button class="btn s p" data-dl="${r.id}">📄 เปิด</button> ${isMgr() ? `<button class="btn s r" data-rd="${r.id}">ลบ</button>` : ''}</td></tr>`; }).join('')
-      || '<tr><td colspan="8" class="muted">ยังไม่มี PDF — ติดตั้ง LFY Recorder V18.29 แล้วตรวจร้าน ไฟล์จะขึ้นที่นี่เอง</td></tr>'}</tbody></table></div></div>`;
+      <td class="small">${r.run_key ? '🤖 ' : ''}${r.run_key ? esc(opName(r.uploaded_by)) : esc(memberName(r.uploaded_by))}</td>
+      <td style="white-space:nowrap"><button class="btn s p" data-dl="${r.id}" title="${esc(r.file_name)}">📄 เปิด</button> ${isMgr() ? `<button class="btn s r" data-rd="${r.id}">ลบ</button>` : ''}</td></tr>`; }).join('')
+      || '<tr><td colspan="7" class="muted">ยังไม่มี PDF</td></tr>'}</tbody></table></div></div>
+   <div class="aucol fa"><div class="auhead"><b>🍽️ Food Amigo</b> <span class="small">Recorder โหมด Check Food Amigo — NEW · อ่านอย่างเดียว · ${fa.length} ครั้ง</span></div>
+    <div class="tw"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">ผ่าน</th><th>ผล</th><th>ตรวจโดย</th><th></th></tr></thead><tbody>
+    ${fa.map(faRow).join('') || '<tr><td colspan="6" class="muted">ยังไม่มีผลตรวจ Food Amigo · เปิด LFY Recorder (V18.73 ขึ้นไป) › Run mode <b>Check Food Amigo — NEW</b></td></tr>'}</tbody></table></div>
+    <div class="small muted" style="margin-top:6px">✅ ผ่าน · ❌ ต้องแก้ · 🔍 ต้องเทียบกับ Gloria Food เอง (Fees · Payment · Opening hours · Promo · ภาษี · ปุ่ม Online Ordering)</div></div>
+  </div></div>`;
   bindRecorder();
   $('#auq').onchange = e => { S.auQ = e.target.value; viewAudit(); };
+  document.querySelectorAll('[data-aufa]').forEach(b => b.onclick = () => { S.auFa = S.auFa === +b.dataset.aufa ? null : +b.dataset.aufa; viewAudit(); });
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
   document.querySelectorAll('[data-rd]').forEach(b => b.onclick = async () => {
     const r = S.reports.find(x => String(x.id) === b.dataset.rd); if (!confirm('ลบไฟล์ ' + r.file_name + '?')) return;
