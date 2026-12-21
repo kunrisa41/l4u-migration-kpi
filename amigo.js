@@ -2165,6 +2165,18 @@ const FA_LIVE = [
   { t: 'สอนตั้งเมนูหมด (Sold out)', d: ['☰ › Menu › เลือกหมวด › กดสวิตช์ของเมนูที่หมด (สีเทา = Out of stock ลูกค้าสั่งไม่ได้)', 'ของกลับมามี กดสวิตช์อีกครั้ง = In stock'], img: ['amigo/sold-out/s03.jpg', FAA(3)], guide: 'sold-out' },
   { t: 'จบสาย', d: ['แอป Order Inbox เปิดค้างไว้ และเปิดเสียงดัง', 'เครื่องปริ้น Test print ผ่าน + ปริ้นออเดอร์อัตโนมัติ', 'รับ Test order ได้ ✅'], img: [] },
 ];
+/* links IT needs for the Online Order + Table Reservation buttons (Food Amigo) */
+function faItLinks() {
+  const req = 'Please update the buttons on this restaurant\'s website to the new Food Amigo links:\nOnline Order: (paste link)\nTable Reservation: (paste link)';
+  return `<div class="ton faitl"><div class="spt">🔗 เอาลิงก์ Food Amigo ไปแนบให้ IT (2 ลิงก์)</div><ol>
+      <li><b>ลิงก์ Online Order:</b> Restaurant portal › Dashboard › กด <b>Preview ↗</b> ข้าง Home › หน้าร้านเปิดขึ้นมา › คัดลอก URL จากช่องบนสุด (แบบ <code>ชื่อร้าน.online-orders.com/ชื่อร้าน</code>)</li>
+      <li><b>ลิงก์ Table Reservation:</b> Restaurant portal › <b>Reservations › Settings</b> › ลิงก์อยู่บนสุด (แบบ <code>https://ชื่อร้าน.table-reserve.com</code>)</li>
+      <li><b>⚠️ ต้องกด Activate ด้วย ไม่ใช่แค่เปิด Toggle</b> · ใต้ชื่อร้านถ้าขึ้น <b>Reservations inactive</b> ลิงก์จะขึ้นว่า "Reservations are not available" › กด <b>Activate</b> › ใส่อีเมลรับแจ้งเตือนการจอง › <b>Activate reservations</b> › ต้องขึ้น <b>Reservations active</b> (ปุ่มเปลี่ยนเป็น Deactivate)</li>
+      <li>เปิดลิงก์จองโต๊ะเช็กอีกครั้ง: ต้องเลือกจำนวนคน / วัน / เวลาได้ (1. Find a table) แล้วค่อยส่งให้ IT</li>
+      <li>วาง 2 ลิงก์ใน sub item ของ Monday IT board</li></ol>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s" href="https://restaurant.orders-portal.com/reservations/settings" target="_blank" rel="noopener">🍽️ เปิด Reservations › Settings</a><button class="btn s" data-amsh="${esc(req)}">📋 Copy ข้อความ request (Food Amigo)</button></div>
+    <div class="falweb">${[['s01', 'Online Order: Preview › copy URL'], ['s02', 'Reservations › Settings: ลิงก์ + Activate'], ['s03', 'ใส่อีเมล › Activate reservations'], ['s04', 'ต้องขึ้น Reservations active'], ['s05', 'ลิงก์จองโต๊ะใช้ได้']].map(([n, t]) => `<figure><img data-amimg="amigo/it-links/${n}.jpg" class="falimg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>`;
+}
 function faLiveCard(share) {
   const cw = share && share.cwAfter ? share.cwAfter() : null;
   const custLink = id => { const u = share && share.get && share.get(id); return u ? `<button class="btn s" data-amsh="${esc(u)}">🔗 Copy ลิงก์</button>` : ''; };
@@ -2195,7 +2207,7 @@ function faLiveCard(share) {
             <li>กลับ Food Amigo กด <b>Refresh</b> ทั้ง 2 ช่อง จนขึ้น <b>Valid</b> · ถ้า Cloudflare ขึ้น pending ต้องเปลี่ยน Name Servers ที่ผู้ให้บริการโดเมนเดิมก่อน (เก็บ NS เดิมไว้) · DNS ใช้เวลาได้ถึง 24 ชม.</li></ol>
             <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s p" href="#" data-amto-guide="connect-domain">▶ ดูคลิป How to Connect Domain</a><button class="btn s" data-amsh="216.150.1.1">📋 Copy A record (216.150.1.1)</button><a class="btn s" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">☁️ Cloudflare</a><a class="btn s" href="#" data-amto-guide="store-website">✏️ แก้หน้าเว็บ (Store website)</a></div></div>
           <div class="falweb">${[['s03', 'ใส่โดเมน › ได้ A + CNAME'], ['s05', 'Cloudflare: A record'], ['s06', 'Cloudflare: CNAME www'], ['s07', 'ตรวจ A + CNAME › Refresh'], ['s08', 'Proxied (เมฆสีส้ม)'], ['s09', 'Valid · DNS ถึง 24 ชม.']].map(([n, t]) => `<figure><img data-amimg="amigo/connect-domain/${n}.jpg" class="falimg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>
-          ${cw ? cw.it + '</div>' : ''}</div></div></div>
+          ${cw ? cw.it + faItLinks() + '</div>' : ''}</div></div></div>
       <div class="ac"><div class="an">C+</div><div><b>ร้านใช้ Delivery กับ FIRST?</b> เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode <a class="btn s" href="#" data-ampage-go="billing">🚚 แท็บ FIRST Delivery</a></div></div>
       ${cw ? cw.d : ''}
       ${cw ? cw.e : ''}
