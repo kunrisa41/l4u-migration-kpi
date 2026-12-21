@@ -1352,7 +1352,7 @@ function activityModal(kind, a, pre) {
       <label class="plat cw"><input type="radio" name="a_plat" value="CW" ${chk.platform === 'CW' || (!isNew && !chk.platform) ? 'checked' : ''}><span><b>☁️ CloudWaitress</b><small>PushPrinter Nitro · Pairing code</small></span></label>
       <label class="plat fa"><input type="radio" name="a_plat" value="FA" ${chk.platform === 'FA' ? 'checked' : ''}><span><b>🍽️ Food Amigo</b><small>แอป Order Inbox · Restaurant portal</small></span></label></div>
     <div id="fa_info" class="fainfo" style="${chk.platform === 'FA' ? '' : 'display:none'}"><b>🍽️ สิ่งที่ต้องทำใน Food Amigo</b>
-      <ol><li>ร้านดาวน์โหลดแอป <b>Order Inbox</b> แล้ว Login ด้วยอีเมลร้าน + รหัส (ยังไม่มีรหัส: Restaurant portal › Order settings › Staff credentials)</li>
+      <ol><li>ร้านดาวน์โหลดแอป <b>Order Inbox</b> แล้ว Login ด้วย Username + Password จาก Order settings › Staff credentials · MIG เข้า Orders Portal ได้เลยจากไอคอน <b>Launch orders portal</b> ในแถบซ้ายของ Restaurant portal (login ให้อัตโนมัติ)</li>
         <li>เชื่อมเครื่องปริ้น › Test print › เปิด Print new orders automatically</li>
         <li>ส่ง Test order จากเว็บไซต์ (Preview › Pay on site) › ร้านกด Confirm order</li>
         <li>สอน Order control / Busy mode / Sold out · ร้านใช้ FIRST: เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode</li>
