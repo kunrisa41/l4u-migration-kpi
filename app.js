@@ -2061,7 +2061,9 @@ const PL_FA_ADD = [
   { n: 31, t: 'Tips: เปิด Allow tips · Pre-selected tip rate = 0% (ร้าน USA = 5%)' },
   { n: 32, t: 'Staff credentials: สร้าง Username (อีเมลร้าน) + Password แล้ว Save' },
   { n: 33, t: 'Receipt: เปิด 3 อัน: Hide modifier group names · Show restaurant details · Show discount names แล้ว Save' },
-  { n: 34, t: 'Table ordering: เปิด Table ordering visible + Table ordering และเพิ่มโต๊ะครบ' }];
+  { n: 34, t: 'Table ordering: เปิด Table ordering visible + Table ordering และเพิ่มโต๊ะครบ' },
+  { n: 35, t: 'Terminal: เปิด Keep alerting when the screen is locked + Hide revenue and tips in the orders portal (ขึ้น Successfully updated)' },
+  { n: 36, t: 'Reservations › Settings: เปิด Display Reservations on Storefront แล้วกด Save' }];
 function livePlSection(name, plat) {
   if (!name) return '';
   const p = plRecFor(name); const ck = (p && p.checks) || {}; const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(name));
