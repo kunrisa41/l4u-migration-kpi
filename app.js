@@ -1425,7 +1425,7 @@ function activityModal(kind, a, pre) {
     const r = await ensureRest(name); if (!r) { $('#sv').disabled = false; return; }
     rec.rid = r.rid;
     if (isAp) { const bid = await syncBlocker(Object.assign({}, a, rec), r.rid); if (bid) rec.checklist.blocker_id = bid; }
-    const plSnap = kind === 'live' && document.querySelector('#a_pl .plbox') ? { i: [...document.querySelectorAll('[data-lpi]')].filter(x => x.checked).map(x => +x.dataset.lpi),
+    const plSnap = kind === 'live' && document.querySelector('#a_pl .plbox') ? { all: [...document.querySelectorAll('#a_pl [data-lpi]')].map(x => +x.dataset.lpi), i: [...document.querySelectorAll('[data-lpi]')].filter(x => x.checked).map(x => +x.dataset.lpi),
       o: [...document.querySelectorAll('[data-lpo]:checked')].map(x => [+x.dataset.lpo, x.value]) } : null;
     closeModal();
     const res = isNew ? await sb.from('activities').insert(rec) : await sb.from('activities').update(rec).eq('id', a.id);
@@ -2055,16 +2055,24 @@ function recWhy(a) {
 }
 /* CW-only Pre-Live items (Recorder checks of CloudWaitress settings): hidden when the store is on Food Amigo */
 const PL_FA_SKIP = [2, 16, 5, 19];
+/* Food Amigo-only checks (Restaurant portal › Order settings) — stored as checks.i30… on the same Pre-Live record */
+const PL_FA_ADD = [
+  { n: 30, t: 'Missed orders: ใส่อีเมลร้านใน Missed order emails แล้วกด Save' },
+  { n: 31, t: 'Tips: เปิด Allow tips · Pre-selected tip rate = 0% (ร้าน USA = 5%)' },
+  { n: 32, t: 'Staff credentials: สร้าง Username (อีเมลร้าน) + Password แล้ว Save' },
+  { n: 33, t: 'Receipt: เปิด 3 อัน: Hide modifier group names · Show restaurant details · Show discount names แล้ว Save' },
+  { n: 34, t: 'Table ordering: เปิด Table ordering visible + Table ordering และเพิ่มโต๊ะครบ' }];
 function livePlSection(name, plat) {
   if (!name) return '';
   const p = plRecFor(name); const ck = (p && p.checks) || {}; const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(name));
   const rp = run && ((S.reports || []).find(x => x.run_key && x.run_key === run.run_key) || (S.reports || []).find(x => rkey(x.store_name) === rkey(name)));
-  const items = PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n) && !(plat === 'FA' && PL_FA_SKIP.includes(x.n)));
+  const items = PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n) && !(plat === 'FA' && PL_FA_SKIP.includes(x.n))).concat(plat === 'FA' ? PL_FA_ADD : []);
   const req = items.filter(x => !x.optional), done = req.filter(x => ck['i' + x.n]).length;
   return `<details class="plbox" ${done < req.length ? 'open' : ''}><summary><b>✅ Pre-Live System Check</b> <span class="small">${done} / ${req.length} ข้อ${done >= req.length ? ' · ครบแล้ว' : ''}</span>
-      ${run ? `<span class="small muted">· 🧪 Recorder ${fmtDT(run.created_at)} · เมนู ${run.menu_percent ?? '–'}% · หลังบ้าน ${run.backend_percent ?? '–'}%</span>` : '<span class="small" style="color:#B91C1C">· ยังไม่มีผล Recorder</span>'}</summary>
-    ${rp ? `<div style="margin:6px 0"><button class="btn s" type="button" data-dl="${rp.id}">📄 Compare Report (PDF)</button></div>` : ''}
-    <div class="small muted" style="margin:4px 0 6px">ข้อที่ Recorder ตรวจผ่านติ๊กให้แล้ว · ติ๊กที่นี่ที่เดียว บันทึกพร้อม LIVE (เว็บไซต์ · Cloudflare · Flyers · Queue to LIVE ติ๊กจากส่วน B / C ด้านล่างให้เอง)</div>
+      ${plat === 'FA' ? '<span class="small muted">· 🍽️ Food Amigo: ไม่ต้องใช้ Recorder · ตรวจ backend ใหม่ (Food Amigo) เทียบกับเก่า (Gloria Food) เอง</span>' : run ? `<span class="small muted">· 🧪 Recorder ${fmtDT(run.created_at)} · เมนู ${run.menu_percent ?? '–'}% · หลังบ้าน ${run.backend_percent ?? '–'}%</span>` : '<span class="small" style="color:#B91C1C">· ยังไม่มีผล Recorder</span>'}</summary>
+    ${plat === 'FA' ? `<div class="fabk"><b>🔎 เปิดตรวจ backend 2 ฝั่ง</b> <span class="small muted">login ด้วย username / password ของทีม แล้วเลือกร้าน</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+      <a class="btn s p" href="https://restaurant.orders-portal.com/" target="_blank" rel="noopener">🍽️ ใหม่: Food Amigo (Restaurant portal)</a>${[['pnet_au_url', '🇦🇺'], ['pnet_uk_url', '🇬🇧'], ['pnet_us_url', '🇺🇸']].map(([k, f]) => content(k) ? `<a class="btn s" href="${esc(content(k))}" target="_blank" rel="noopener">${f} เก่า: Gloria Food (PartnerNet)</a>` : '').join('')}</div></div>` : rp ? `<div style="margin:6px 0"><button class="btn s" type="button" data-dl="${rp.id}">📄 Compare Report (PDF)</button></div>` : ''}
+    <div class="small muted" style="margin:4px 0 6px">${plat === 'FA' ? 'ติ๊กเองหลังตรวจแต่ละข้อ ·' : 'ข้อที่ Recorder ตรวจผ่านติ๊กให้แล้ว ·'} ติ๊กที่นี่ที่เดียว บันทึกพร้อม LIVE (เว็บไซต์ · Cloudflare · Flyers · Queue to LIVE ติ๊กจากส่วน B / C ด้านล่างให้เอง)</div>
     <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>${recWhy(ck.auto && ck.auto['i' + x.n])}
       ${x.link && content(x.link) ? `<div style="margin:2px 0 0 24px"><a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a></div>` : ''}
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
@@ -2126,7 +2134,7 @@ function bindPlBox(box, getName, nt) {
   box.querySelectorAll('[data-lpi],[data-lpo]').forEach(x => x.onchange = () => { clearTimeout(flPlTimer); flPlTimer = setTimeout(async () => {
     const p = await plRecEnsure(getName()); if (!p) return; const checks = Object.assign({}, p.checks || {}); delete checks.draft;
     const on = [...box.querySelectorAll('[data-lpi]')].filter(c => c.checked).map(c => +c.dataset.lpi);
-    PRELIVE.filter(i => !PL_IN_LIVE_SKIP.includes(i.n)).forEach(i => { if (on.includes(i.n)) checks['i' + i.n] = true; else delete checks['i' + i.n]; });
+    [...box.querySelectorAll('[data-lpi]')].map(c => +c.dataset.lpi).forEach(n => { if (on.includes(n)) checks['i' + n] = true; else delete checks['i' + n]; });
     const os = {}; box.querySelectorAll('[data-lpo]:checked').forEach(c => (os['o' + c.dataset.lpo] = os['o' + c.dataset.lpo] || []).push(c.value));
     PRELIVE.filter(i => i.opts && !PL_IN_LIVE_SKIP.includes(i.n)).forEach(i => { if (os['o' + i.n]) checks['o' + i.n] = os['o' + i.n]; else delete checks['o' + i.n]; });
     const done = PRELIVE.filter(i => !i.optional && checks['i' + i.n]).length;
@@ -2147,7 +2155,7 @@ function bindPlBox(box, getName, nt) {
 }
 async function livePlSave(name, rid, rec, snap) {
   const p = plRecFor(name); const checks = Object.assign({}, (p && p.checks) || {}); delete checks.draft;
-  PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n)).forEach(x => { if (snap.i.includes(x.n)) checks['i' + x.n] = true; else delete checks['i' + x.n]; });
+  (snap.all || PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n)).map(x => x.n)).forEach(n => { if (snap.i.includes(n)) checks['i' + n] = true; else delete checks['i' + n]; });
   const os = {}; snap.o.forEach(([n, v]) => (os['o' + n] = os['o' + n] || []).push(v));
   PRELIVE.filter(x => x.opts && !PL_IN_LIVE_SKIP.includes(x.n)).forEach(x => { if (os['o' + x.n]) checks['o' + x.n] = os['o' + x.n]; else delete checks['o' + x.n]; });
   const c = rec.checklist || {};
