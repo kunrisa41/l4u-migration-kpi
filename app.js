@@ -231,6 +231,46 @@ setInterval(() => { if (S.mgrOn && Date.now() - (S.lastAct || 0) > MGR_IDLE) loc
 const TBL_TH = { activities: 'นัด / LIVE', blockers: 'ปัญหา & Followup', prelive: 'Pre-Live Checklist', restaurants: 'ร้าน', call_log: 'บันทึกการโทร', feedback: 'Feedback',
   content: 'ข้อความ / ลิงก์ / โน้ต', reports: 'Audit Report', members: 'ทีม', settings: 'KPI Settings', kpi_months: 'KPI รายเดือน' };
 const ACT_TH = { INSERT: ['เพิ่ม', 'good'], UPDATE: ['แก้ไข', 'blue'], DELETE: ['ลบ', 'bad'] };
+/* --- Access log: who opened which page, from which browser / device (Manager can read it in 🕵️ Log การเข้าใช้) --- */
+function devInfo() { let d = ''; try { d = localStorage.getItem('lfy_dev') || ''; if (!d) { d = Math.random().toString(16).slice(2, 10); localStorage.setItem('lfy_dev', d); } } catch { }
+  return { device_id: d, screen: `${screen.width}x${screen.height}`, tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '' }; }
+function accessLog(kind, page, detail) { try { if (!S.me) return; sb.functions.invoke('access-log', { body: Object.assign({ kind, page, detail, actor_code: S.me.via_team ? S.me.code : null }, devInfo()) }).catch(() => { }); } catch { } }
+function uaShort(ua) { ua = ua || ''; const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '?';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '?';
+  const v = (ua.match(/(?:Edg|OPR|Chrome|Firefox|Version)\/(\d+)/) || [])[1]; return `${br}${v ? ' ' + v : ''} · ${os}`; }
+const ALOG_PAGE = { home: 'Dashboard & Calendar', tools: 'Tools', audit: 'Audit Reports', flow: 'LIVE Process Flow', blockers: 'ปัญหา & Followup', howto: 'How-to', hbank: 'Hour Bank', perf: 'Team Performance', amigo: 'Food Amigo', health: 'Health Check',
+  score: 'Scorecard', tracker: 'รายชื่อร้าน', settings: 'KPI Settings', team: 'Team & Logins', chlog: 'Log การแก้ไข', alog: 'Log การเข้าใช้', gcal: 'Calendar & Chat', hres: 'Health Check ผล', fy27: 'FY2027', run: 'Recorder run' };
+const ALOG_KIND = { login: '🔑 เข้าระบบ', page: '📄 เปิดหน้า', share_open: '🔗 เปิดลิงก์แชร์', share_page: '🔗 หน้าในลิงก์แชร์', creds_unlock: '🔐 ดู Credentials' };
+async function viewAlog() {
+  $('#main').innerHTML = '<div class="card"><p class="muted">กำลังโหลด...</p></div>';
+  const { data, error } = await sb.rpc('access_log_list', { p_days: S.alDays || 30, p_limit: 5000 });
+  if (error) { $('#main').innerHTML = `<div class="card"><p>${esc(error.message)}</p></div>`; return; }
+  S.alData = data || []; drawAlog();
+}
+function drawAlog() {
+  const D = S.alData || [], F = S.alF = S.alF || {};
+  const who = r => r.via && r.via.startsWith('share') ? '🔗 ลิงก์แชร์ (ไม่ได้ login)' : (memberName(r.member_code) || r.email || '?') + (r.actor_code && r.actor_code !== r.member_code ? ` → เลือกเป็น ${memberName(r.actor_code)}` : '');
+  const pageT = p => { p = p || ''; const [a, b] = p.split('/'); return (ALOG_PAGE[a] || a) + (b ? ' › ' + b : ''); };
+  const people = [...new Set(D.map(who))].sort();
+  const rows = D.filter(r => (!F.who || who(r) === F.who) && (!F.kind || r.kind === F.kind) && (!F.q || [r.ip, r.ua, r.email, r.page, r.detail, r.device_id].join(' ').toLowerCase().includes(F.q.toLowerCase())));
+  // devices: one browser = one device_id → who used it
+  const dev = {}; D.forEach(r => { if (!r.device_id) return; const d = dev[r.device_id] = dev[r.device_id] || { ua: r.ua, ips: new Set(), who: new Set(), last: r.at, n: 0 }; d.ips.add(r.ip); d.who.add(who(r)); d.n++; });
+  const devRows = Object.entries(dev).sort((a, b) => String(b[1].last).localeCompare(String(a[1].last)));
+  $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🕵️ Log การเข้าใช้ <small>ใคร · เปิดหน้าไหน · เมื่อไหร่ · จากเบราว์เซอร์ / เครื่อง / IP ไหน (ดูได้เฉพาะ Manager · เก็บ 1 ปี)</small></h2>
+      <select id="al_d">${[1, 7, 30, 90, 365].map(d => `<option value="${d}" ${(S.alDays || 30) === d ? 'selected' : ''}>${d} วัน</option>`).join('')}</select></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><select id="al_w"><option value="">ทุกคน</option>${people.map(p => `<option ${F.who === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <select id="al_k"><option value="">ทุกการกระทำ</option>${Object.entries(ALOG_KIND).map(([k, t]) => `<option value="${k}" ${F.kind === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <input id="al_q" placeholder="ค้น IP / อีเมล / หน้า / รหัสเครื่อง" value="${esc(F.q || '')}" style="flex:1;min-width:200px"></div>
+    <p class="small muted" style="margin:6px 0 0">"รหัสเครื่อง" = เบราว์เซอร์นั้นในเครื่องนั้น (ล้างข้อมูลเบราว์เซอร์ / โหมดไม่ระบุตัวตน จะได้รหัสใหม่) · IP บอกเครือข่ายที่ใช้ (ออฟฟิศ / บ้าน / มือถือ)</p></div>
+  <div class="card"><h2>💻 เครื่องที่เข้าใช้ <small>${devRows.length} เครื่อง/เบราว์เซอร์ · ช่วง ${S.alDays || 30} วัน</small></h2><div class="tblwrap"><table><thead><tr><th>รหัสเครื่อง</th><th>เบราว์เซอร์ · ระบบ</th><th>ใช้โดย</th><th>IP</th><th>ล่าสุด</th><th>ครั้ง</th></tr></thead><tbody>
+    ${devRows.map(([id, d]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(uaShort(d.ua))}</td><td>${[...d.who].map(esc).join('<br>')}</td><td class="small">${[...d.ips].filter(Boolean).map(esc).join('<br>')}</td><td class="small">${esc(fmtDT(d.last))}</td><td>${d.n}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>
+  <div class="card"><h2>📜 รายการ <small>${rows.length} รายการ</small></h2><div class="tblwrap"><table><thead><tr><th>เวลา</th><th>ใคร</th><th>ทำอะไร</th><th>หน้า</th><th>เบราว์เซอร์ · ระบบ</th><th>รหัสเครื่อง</th><th>IP</th></tr></thead><tbody>
+    ${rows.slice(0, 1500).map(r => `<tr><td class="small">${esc(fmtDT(r.at))}</td><td>${esc(who(r))}${r.email && !(r.via || '').startsWith('share') ? `<div class="small muted">${esc(r.email)}</div>` : ''}</td><td>${ALOG_KIND[r.kind] || esc(r.kind)}${r.detail ? `<div class="small ${/wrong|blocked/.test(r.detail) ? '' : 'muted'}" style="${/wrong|blocked/.test(r.detail) ? 'color:#B91C1C' : ''}">${esc(r.detail)}</div>` : ''}</td><td>${esc(pageT(r.page))}</td><td class="small">${esc(uaShort(r.ua))}<div class="muted">${esc(r.screen || '')} ${esc(r.tz || '')}</div></td><td><code>${esc(r.device_id || '')}</code></td><td class="small">${esc(r.ip || '')}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>`;
+  $('#al_d').onchange = e => { S.alDays = +e.target.value; viewAlog(); };
+  $('#al_w').onchange = e => { F.who = e.target.value; drawAlog(); };
+  $('#al_k').onchange = e => { F.kind = e.target.value; drawAlog(); };
+  $('#al_q').onchange = e => { F.q = e.target.value.trim(); drawAlog(); };
+}
 async function viewChlog() {
   $('#main').innerHTML = '<div class="card"><p class="muted">กำลังโหลด...</p></div>';
   const { data, error } = await sb.from('audit_log').select('*').order('at', { ascending: false }).limit(S.clAll ? 3000 : 400);
@@ -451,9 +491,9 @@ function toolsEditor() {
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['audit', 'Audit Reports'], ['flow', 'LIVE Process Flow'],
   ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['hbank', '⏳ Hour Bank'], ['perf', 'Team Performance'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
-const KPI_TABS = [['score', '⭐ Scorecard & ประเมินเดือน'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
+const KPI_TABS = [['score', '⭐ Scorecard & ประเมินเดือน'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['alog', '🕵️ Log การเข้าใช้'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
-  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
+  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), alog: () => viewAlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
   S.charts.forEach(c => c.destroy()); S.charts = [];
   document.documentElement.classList.remove('noscroll');
@@ -498,6 +538,7 @@ function render() {
   if ($('#actor')) $('#actor').onclick = () => { S.needActor = true; render(); };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; if (/^#run=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); render(); });
   document.querySelectorAll('.top [data-new]').forEach(b => b.onclick = () => activityModal(b.dataset.new));
+  if (S.tab !== S.logTab) { accessLog(S.logTab === undefined ? 'login' : 'page', S.tab); S.logTab = S.tab; }
   VIEWS[S.tab]();
 }
 
@@ -3427,12 +3468,12 @@ function viewAmigo() {
       </ol></div></div><div id="amguides"></div>`;
   const shareMap = () => { try { return JSON.parse(content('amigo_share') || '{}'); } catch { return {}; } };
   mountGuides($('#amguides'), amigoUrls, S.amg, async () => { const { data, error } = await sb.functions.invoke('amigo-videos', { body: {} }); if (error) throw error; return data; },
-    { mgr: !!(S.me && S.me.is_manager), cwAfter: () => { S.noTk = true; try { return { a: afterA(), b: flyerBlock(), it: afterIT(), d: afterD(), e: oldSysBlock() }; } finally { S.noTk = false; } },
+    { mgr: !!(S.me && S.me.is_manager), onPage: pg => accessLog('page', 'amigo/' + pg), cwAfter: () => { S.noTk = true; try { return { a: afterA(), b: flyerBlock(), it: afterIT(), d: afterD(), e: oldSysBlock() }; } finally { S.noTk = false; } },
       bindCw: root => { bindFlyers(); root.querySelectorAll('[data-new]').forEach(b => b.onclick = () => activityModal(b.dataset.new));
         if (!document.getElementById('fbbox')) { const fw = document.createElement('div'); fw.className = 'card fbwrap'; fw.id = 'feedback'; fw.innerHTML = '<div class="row" style="align-items:center;gap:12px"><div class="an">G</div><div><b style="font-size:16px">Feedback & Tools</b> <span class="small muted">ข้อเสนอแนะจากร้าน (Online Order) และเครื่องมือที่ทีมอยากได้ — เจอระหว่าง LIVE ก็บันทึกที่นี่</span></div></div><div id="fbbox"></div>'; root.after(fw); viewFeedback(); } const cm = root.querySelector('#cpmsg'); if (cm) cm.onclick = () => navigator.clipboard.writeText(content('howto_msg')).then(() => toast('คัดลอกข้อความแล้ว'));
         root.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.cp).then(() => toast('คัดลอกแล้ว')));
         root.querySelectorAll('[data-zoom]').forEach(im => im.onclick = () => openModal(`<img src="${esc(im.dataset.zoom)}" style="width:100%;border-radius:10px"><div class="actions"><button class="btn" onclick="document.getElementById('modal').click()">ปิด</button></div>`)); },
-      creds: async pw => { const { data, error } = await sb.functions.invoke('amigo-creds-unlock', { body: { password: pw } });
+      creds: async pw => { const { data, error } = await sb.functions.invoke('amigo-creds-unlock', { body: Object.assign({ password: pw }, devInfo()) });
         if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { } throw new Error(m); } return data.creds; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
       const { error } = await sb.from('content').upsert({ key: 'amigo_share', body: JSON.stringify(m), updated_at: new Date().toISOString() }, { onConflict: 'key' });
       if (error) return toast(error.message, true); const c = (S.content || []).find(x => x.key === 'amigo_share'); if (c) c.body = JSON.stringify(m); else if (S.content) S.content.push({ key: 'amigo_share', body: JSON.stringify(m) }); toast('บันทึกลิงก์แล้ว'); } });
