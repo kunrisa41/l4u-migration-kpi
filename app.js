@@ -2063,7 +2063,12 @@ const PL_FA_ADD = [
   { n: 33, t: 'Receipt: เปิด 3 อัน: Hide modifier group names · Show restaurant details · Show discount names แล้ว Save' },
   { n: 34, t: 'Table ordering: เปิด Table ordering visible + Table ordering และเพิ่มโต๊ะครบ' },
   { n: 35, t: 'Terminal: เปิด Keep alerting when the screen is locked + Hide revenue and tips in the orders portal (ขึ้น Successfully updated)' },
-  { n: 36, t: 'Reservations › Settings: เปิด Display Reservations on Storefront แล้วกด Save' }];
+  { n: 36, t: 'Reservations › Settings: เปิด Display Reservations on Storefront แล้วกด Save' },
+  { n: 37, t: 'Order Methods: เปิด Live orders · ASAP orders · Scheduled orders · Pickup ทั้งหมด' },
+  { n: 38, t: 'เว็บไซต์ › Theme › Navigation Bar: ต้องมีปุ่ม Online Ordering (Online Ordering Button เปิด)' }];
+/* where to check the shared items in Food Amigo (compare with the old system) */
+const PL_FA_NOTE = { 0: 'Food Amigo: Order settings › Fees · ตามระบบเก่า', 18: 'Food Amigo: Marketing › Promo codes · ตามระบบเก่า', 8: 'Food Amigo: Order settings › Payment methods · ตามระบบเก่า',
+  15: 'Food Amigo: Opening hours › Schedule Exceptions · การปิดร้านพิเศษดูจากระบบเก่า (Close Availability)' };
 function livePlSection(name, plat) {
   if (!name) return '';
   const p = plRecFor(name); const ck = (p && p.checks) || {}; const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(name));
@@ -2075,7 +2080,7 @@ function livePlSection(name, plat) {
     ${plat === 'FA' ? `<div class="fabk"><b>🔎 เปิดตรวจ backend 2 ฝั่ง</b> <span class="small muted">login ด้วย username / password ของทีม แล้วเลือกร้าน</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
       <a class="btn s p" href="https://restaurant.orders-portal.com/" target="_blank" rel="noopener">🍽️ ใหม่: Food Amigo (Restaurant portal)</a>${[['pnet_au_url', '🇦🇺'], ['pnet_uk_url', '🇬🇧'], ['pnet_us_url', '🇺🇸']].map(([k, f]) => content(k) ? `<a class="btn s" href="${esc(content(k))}" target="_blank" rel="noopener">${f} เก่า: Gloria Food (PartnerNet)</a>` : '').join('')}</div></div>` : rp ? `<div style="margin:6px 0"><button class="btn s" type="button" data-dl="${rp.id}">📄 Compare Report (PDF)</button></div>` : ''}
     <div class="small muted" style="margin:4px 0 6px">${plat === 'FA' ? 'ติ๊กเองหลังตรวจแต่ละข้อ ·' : 'ข้อที่ Recorder ตรวจผ่านติ๊กให้แล้ว ·'} ติ๊กที่นี่ที่เดียว บันทึกพร้อม LIVE (เว็บไซต์ · Cloudflare · Flyers · Queue to LIVE ติ๊กจากส่วน B / C ด้านล่างให้เอง)</div>
-    <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>${recWhy(ck.auto && ck.auto['i' + x.n])}
+    <div class="cl">${items.map((x, i) => `<div class="ci2"><label class="ci"><input type="checkbox" data-lpi="${x.n}" ${ck['i' + x.n] ? 'checked' : ''}> <span><b>${i + 1}.</b> ${esc(x.t)}${plat === 'FA' && PL_FA_NOTE[x.n] ? ` <span class="small" style="color:#B91C1C">· ${esc(PL_FA_NOTE[x.n])}</span>` : ''}${x.optional ? '' : ' <span class="req">*</span>'}${ck.auto && ck.auto['i' + x.n] ? (ck.auto['i' + x.n].status === 'PASS' ? ' <span class="small" style="color:#047857">🤖 Recorder ผ่าน</span>' : ' <span class="small" style="color:#B91C1C">🤖 Recorder: ต้องดู</span>') : ''}</span></label>${recWhy(ck.auto && ck.auto['i' + x.n])}
       ${x.link && content(x.link) ? `<div style="margin:2px 0 0 24px"><a class="btn s" href="${esc(content(x.link))}" target="_blank" rel="noopener">🔗 เปิด ${esc(x.linkT)}</a></div>` : ''}
       ${x.opts ? `<div class="chips">${x.opts.map(o => `<label class="chip"><input type="${x.one ? 'radio' : 'checkbox'}" name="lpo${x.n}" data-lpo="${x.n}" value="${esc(o)}" ${(ck['o' + x.n] || []).includes(o) ? 'checked' : ''}> ${esc(o)}</label>`).join('')}</div>` : ''}
       ${x.scanDate ? `<div style="margin:4px 0 0 24px">${noticeBox(name, (S.rests.find(r => rkey(r.name) === rkey(name)) || {}).rid, run && run.created_at)}</div>` : ''}
