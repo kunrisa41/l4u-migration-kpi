@@ -1335,6 +1335,7 @@ function activityModal(kind, a, pre) {
   document.querySelectorAll('[name="a_plat"]').forEach(x => x.onchange = () => { const pf = x.value;
     $('#fa_info').style.display = pf === 'FA' ? '' : 'none'; $('#plgate').style.display = 'none'; $('#plbody').style.display = '';
     LIVE_STEPS.forEach(st => { const el = document.querySelector(`[data-lsk="${st.k}"]`); if (el) el.textContent = pf === 'FA' && FA_STEP_T[st.k] || st.t; });
+    if (S.updPl && $('#a_pl')) S.updPl();
     if ($('#af_site1')) { $('#af_site1').value = pf; $('#af_site1l').textContent = pf === 'FA' ? '🌐 เว็บ Food Amigo' : '🌐 CW'; $('#af_tonl').innerHTML = TON_T[pf]; } });
   if ($('#fa_go')) $('#fa_go').onclick = () => { closeModal(); S.amg = Object.assign(S.amg || {}, { page: 'live' }); S.tab = 'amigo'; render(); window.scrollTo(0, 0); };
   document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { [['af_cw', x.value === 'FA' ? 'FA' : 'CW'], ['af_it', 'IT'], ['af_btn', 'BTN'], ['af_arec', 'AREC']].forEach(([id, v]) => { if ($('#' + id)) $('#' + id).style.display = x.value === v ? '' : 'none'; }); });
@@ -1354,9 +1355,9 @@ function activityModal(kind, a, pre) {
     const { error } = await sb.from('activities').update({ live_agent: who || null, checklist: ck }).eq('id', a.id);
     if (error) return toast(error.message, true);
     closeModal(); toast(who ? `🔁 ${memberName(who)} เปิด LIVE ร้านนี้ · คิวถัดไปเรียงใหม่แล้ว` : '🔄 กลับไปตามคิวแล้ว'); await loadAll(); const y = window.scrollY; render(); window.scrollTo(0, y); });
-  if ($('#a_pl') && $('#a_r')) { const updPl = () => { const nm = $('#a_r').value; const pr = nm ? plRecFor(nm) : null;
+  if ($('#a_pl') && $('#a_r')) { const updPl = S.updPl = () => { const nm = $('#a_r').value; const pr = nm ? plRecFor(nm) : null;
       const cdbMiss = nm && S.custdbAt && !custDbFind(nm).length;
-      $('#a_pl').innerHTML = (cdbMiss ? `<div class="mubanner">⚠️ <b>ยังไม่มีไฟล์ Customer Database ของร้านนี้</b> ในโฟลเดอร์ Customer Database (Migration) — อย่าลืม export (ดูข้อ 14)</div>` : '') + livePlSection(nm) + (nm ? `<label style="margin-top:8px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="a_plnote" style="width:100%;min-height:54px" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc((pr && pr.notes) || '')}</textarea>` : '');
+      $('#a_pl').innerHTML = (cdbMiss ? `<div class="mubanner">⚠️ <b>ยังไม่มีไฟล์ Customer Database ของร้านนี้</b> ในโฟลเดอร์ Customer Database (Migration) — อย่าลืม export (ดูข้อ 14)</div>` : '') + livePlSection(nm, (document.querySelector('[name="a_plat"]:checked') || {}).value) + (nm ? `<label style="margin-top:8px">📝 Inspection Notes (หมายเหตุ) <span class="small muted">บันทึกเองเมื่อพิมพ์เสร็จ</span></label><textarea id="a_plnote" style="width:100%;min-height:54px" placeholder="เช่น ร้านขอเปลี่ยนราคา 2 เมนู รอยืนยัน">${esc((pr && pr.notes) || '')}</textarea>` : '');
       bindPlBox($('#a_pl'), () => $('#a_r').value, $('#a_plnote'));
       document.querySelectorAll('#modal-box [data-lvgo]').forEach(b => b.classList.toggle('on', rkey(b.dataset.lvgo) === rkey(nm))); };
     { const md = $('#modal-box'); bindWording(md);
@@ -2052,11 +2053,13 @@ function recWhy(a) {
   const row = z => `<li><b>${esc(String(z.field || '').replace(/\s*\(.*?\)\s*$/, ''))}</b>${z.area ? ` <span class="muted">(${esc(String(z.area).replace(/^Default ›\s*/, ''))})</span>` : ''}: ตอนนี้ <code>${esc(String(z.new ?? ''))}</code> → ควรเป็น <code>${esc(String(z.old ?? '').replace(/^(Default|DEFAULT|REQUIRED):\s*/, ''))}</code>${z.status === 'REVIEW' ? ' <span class="muted">(ให้คนดู)</span>' : ''}</li>`;
   return `<details class="recwhy"><summary class="small">🤖 ดูว่า Recorder เจออะไร — ${L.length} จุด${ok}</summary><ul class="small">${L.slice(0, 12).map(row).join('')}${L.length > 12 ? `<li class="muted">… อีก ${L.length - 12} จุด ดูใน Compare Report</li>` : ''}</ul></details>`;
 }
-function livePlSection(name) {
+/* CW-only Pre-Live items (Recorder checks of CloudWaitress settings): hidden when the store is on Food Amigo */
+const PL_FA_SKIP = [2, 16, 5, 19];
+function livePlSection(name, plat) {
   if (!name) return '';
   const p = plRecFor(name); const ck = (p && p.checks) || {}; const run = (S.runs || []).find(x => rkey(x.store_name) === rkey(name));
   const rp = run && ((S.reports || []).find(x => x.run_key && x.run_key === run.run_key) || (S.reports || []).find(x => rkey(x.store_name) === rkey(name)));
-  const items = PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n));
+  const items = PRELIVE.filter(x => !PL_IN_LIVE_SKIP.includes(x.n) && !(plat === 'FA' && PL_FA_SKIP.includes(x.n)));
   const req = items.filter(x => !x.optional), done = req.filter(x => ck['i' + x.n]).length;
   return `<details class="plbox" ${done < req.length ? 'open' : ''}><summary><b>✅ Pre-Live System Check</b> <span class="small">${done} / ${req.length} ข้อ${done >= req.length ? ' · ครบแล้ว' : ''}</span>
       ${run ? `<span class="small muted">· 🧪 Recorder ${fmtDT(run.created_at)} · เมนู ${run.menu_percent ?? '–'}% · หลังบ้าน ${run.backend_percent ?? '–'}%</span>` : '<span class="small" style="color:#B91C1C">· ยังไม่มีผล Recorder</span>'}</summary>
