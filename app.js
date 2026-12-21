@@ -3389,7 +3389,7 @@ async function amShareBox(rotate) {
   if (rotate && !confirm('สร้างลิงก์ใหม่? ลิงก์เดิมที่ส่งไปแล้วจะเปิดไม่ได้อีก')) return;
   const { data, error } = await sb.rpc(rotate ? 'amigo_share_rotate' : 'amigo_share_get'); if (error || !data) { toast('สร้างลิงก์ไม่ได้'); return; }
   const url = location.origin + '/amigo.html#t=' + data;
-  box.innerHTML = `<div class="amshare"><div class="small" style="font-weight:700">🔗 ลิงก์สำหรับคนนอกทีม — เปิดดูคู่มือได้โดยไม่ต้องล็อกอิน (ไม่มีกล่อง Goal และข้อมูลอื่นของแอป)</div>
+  box.innerHTML = `<div class="amshare"><div class="small" style="font-weight:700">🔗 ลิงก์สำหรับทีมที่ไม่มี login — เปิดได้ทุกหน้า (For customer / Internal / Billing Flow / All Credentials) โดยไม่ต้องล็อกอิน · ⚠️ มีรหัส admin: ห้ามส่งให้ร้านหรือคนนอก · ถ้าลิงก์หลุดให้กด 🔄 สร้างลิงก์ใหม่</div>
     <div class="row" style="gap:8px;margin-top:6px"><input id="amurl" readonly value="${esc(url)}" style="flex:1"><button class="btn s" id="amcopy">📋 คัดลอก</button><a class="btn s" href="${esc(url)}" target="_blank" rel="noopener">เปิดดู</a><button class="btn s" id="amrot" title="ลิงก์เดิมจะใช้ไม่ได้">🔄 สร้างลิงก์ใหม่</button></div></div>`;
   $('#amcopy').onclick = async () => { try { await navigator.clipboard.writeText(url); } catch { $('#amurl').select(); document.execCommand('copy'); } toast('คัดลอกลิงก์แล้ว 📋'); };
   $('#amrot').onclick = () => amShareBox(true);

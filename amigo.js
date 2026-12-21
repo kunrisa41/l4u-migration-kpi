@@ -1301,7 +1301,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
             <div class="credr"><span class="credl">URL</span><a class="credv" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url.replace(/^https:\/\//, ''))}</a><button class="btn s" data-amsh="${esc(c.url)}">📋</button></div>
             <div class="credr"><span class="credl">Email</span><code class="credv">${esc(c.email)}</code><button class="btn s" data-amsh="${esc(c.email)}">📋 Email</button></div>
             <div class="credr"><span class="credl">Password</span><code class="credv">${mask(c.password)}</code><button class="btn s" data-amsh="${esc(c.password)}">📋 Password</button></div></div>`).join('')}</div>
-        <div class="small muted" style="margin-top:8px">ข้อมูลเก็บในฐานข้อมูลส่วนตัว (ไม่อยู่ในโค้ด) · บัญชี Visitor มองไม่เห็นหน้านี้</div></div>`; };
+        <div class="small muted" style="margin-top:8px">ข้อมูลเก็บในฐานข้อมูลส่วนตัว (ไม่อยู่ในโค้ด) · บัญชี Visitor มองไม่เห็น · ⚠️ คนที่มีลิงก์แชร์ (ไม่ต้องล็อกอิน) เห็นหน้านี้ด้วย</div></div>`; };
     const allHits = [...AMIGO_DOCS, ...AMIGO_GUIDES].filter(x => (!st.pub || x.aud === 'customer') && hit(x));
     const results = qw.length ? `<div class="card amres"><b>🔎 พบ ${allHits.length} หัวข้อ</b> สำหรับ “${esc(st.q)}”${allHits.length ? '' : ' — ลองคำอื่น เช่น printer, busy, domain, delivery, Stripe, เมนู'}
         ${allHits.map(x => { const sh = stepHits(x).slice(0, 6); return `<div class="amrow"><a href="#" data-amto-guide="${esc(x.id)}">${x.steps ? '📘' : x.icon || '📑'} <b>${esc(x.title)}</b></a> <span class="audmini ${x.aud === 'customer' ? 'c' : 'i'}">${x.aud === 'customer' ? '🤝 customer' : '🔒 internal'}</span>
