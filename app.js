@@ -234,7 +234,17 @@ const ACT_TH = { INSERT: ['เพิ่ม', 'good'], UPDATE: ['แก้ไข'
 /* --- Access log: who opened which page, from which browser / device (Manager can read it in 🕵️ Log การเข้าใช้) --- */
 function devInfo() { let d = ''; try { d = localStorage.getItem('lfy_dev') || ''; if (!d) { d = Math.random().toString(16).slice(2, 10); localStorage.setItem('lfy_dev', d); } } catch { }
   return { device_id: d, screen: `${screen.width}x${screen.height}`, tz: (Intl.DateTimeFormat().resolvedOptions() || {}).timeZone || '' }; }
-function accessLog(kind, page, detail) { try { if (!S.me) return; sb.functions.invoke('access-log', { body: Object.assign({ kind, page, detail, actor_code: S.me.via_team ? S.me.code : null }, devInfo()) }).catch(() => { }); } catch { } }
+/* Visitor accounts are shared by several people: also send the device position (browser asks once; refreshed every 10 min) */
+function visitorGps() {
+  if (!S.me || !S.me.is_visitor) return Promise.resolve(null);
+  if (!S.gpsP || Date.now() - (S.gpsAt || 0) > 10 * 60000) { S.gpsAt = Date.now();
+    S.gpsP = new Promise(res => { if (!navigator.geolocation) return res({ status: 'unsupported' });
+      navigator.geolocation.getCurrentPosition(p => res({ gps: { lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) } }),
+        e => res({ status: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable' }), { enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 }); }); }
+  return S.gpsP;
+}
+async function accessLog(kind, page, detail) { try { if (!S.me) return; const g = await visitorGps();
+  sb.functions.invoke('access-log', { body: Object.assign({ kind, page, detail, actor_code: S.me.via_team ? S.me.code : null, gps: g && g.gps, gps_status: g && g.status }, devInfo()) }).catch(() => { }); } catch { } }
 function uaShort(ua) { ua = ua || ''; const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '?';
   const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : '?';
   const v = (ua.match(/(?:Edg|OPR|Chrome|Firefox|Version)\/(\d+)/) || [])[1]; return `${br}${v ? ' ' + v : ''} · ${os}`; }
@@ -248,15 +258,17 @@ async function viewAlog() {
   S.alData = data || []; drawAlog();
 }
 const placeOf = r => [r.city, r.region, r.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+const GPS_ST = { denied: '❌ ไม่อนุญาตตำแหน่ง', timeout: '⏱️ หาตำแหน่งไม่ทัน', unavailable: '⚠️ หาตำแหน่งไม่ได้', unsupported: '⚠️ เบราว์เซอร์ไม่รองรับ', none: '–' };
+const gpsCell = r => r.address ? `📍 ${esc(r.address)}${r.gps_acc ? ` <span class="muted">(±${Math.round(r.gps_acc)} ม.)</span>` : ''} <a class="small" href="https://www.google.com/maps?q=${r.gps_lat},${r.gps_lon}" target="_blank" rel="noopener">🗺️</a>` : r.gps_lat != null ? `📍 ${r.gps_lat.toFixed(5)}, ${r.gps_lon.toFixed(5)} <a class="small" href="https://www.google.com/maps?q=${r.gps_lat},${r.gps_lon}" target="_blank" rel="noopener">🗺️</a>` : r.gps_status ? `<span style="color:#B91C1C">${GPS_ST[r.gps_status] || esc(r.gps_status)}</span>` : '';
 const mapLink = r => r.lat != null && r.lon != null ? ` <a class="small" href="https://www.google.com/maps?q=${r.lat},${r.lon}" target="_blank" rel="noopener">🗺️</a>` : '';
 function drawAlog() {
   const D = S.alData || [], F = S.alF = S.alF || {};
   const who = r => r.via && r.via.startsWith('share') ? '🔗 ลิงก์แชร์ (ไม่ได้ login)' : (memberName(r.member_code) || r.email || '?') + (r.actor_code && r.actor_code !== r.member_code ? ` → เลือกเป็น ${memberName(r.actor_code)}` : '');
   const pageT = p => { p = p || ''; const [a, b] = p.split('/'); return (ALOG_PAGE[a] || a) + (b ? ' › ' + b : ''); };
   const people = [...new Set(D.map(who))].sort();
-  const rows = D.filter(r => (!F.who || who(r) === F.who) && (!F.kind || r.kind === F.kind) && (!F.q || [r.ip, r.ua, r.email, r.page, r.detail, r.device_id, r.country, r.region, r.city, r.isp].join(' ').toLowerCase().includes(F.q.toLowerCase())));
+  const rows = D.filter(r => (!F.who || who(r) === F.who) && (!F.kind || r.kind === F.kind) && (!F.q || [r.ip, r.ua, r.email, r.page, r.detail, r.device_id, r.country, r.region, r.city, r.isp, r.address].join(' ').toLowerCase().includes(F.q.toLowerCase())));
   // devices: one browser = one device_id → who used it
-  const dev = {}; D.forEach(r => { if (!r.device_id) return; const d = dev[r.device_id] = dev[r.device_id] || { ua: r.ua, ips: new Set(), places: new Set(), who: new Set(), last: r.at, n: 0 }; d.ips.add(r.ip); if (placeOf(r)) d.places.add(placeOf(r)); d.who.add(who(r)); d.n++; });
+  const dev = {}; D.forEach(r => { if (!r.device_id) return; const d = dev[r.device_id] = dev[r.device_id] || { ua: r.ua, ips: new Set(), places: new Set(), who: new Set(), last: r.at, n: 0 }; d.ips.add(r.ip); if (r.address) d.places.add('📍 ' + r.address); else if (placeOf(r)) d.places.add(placeOf(r)); d.who.add(who(r)); d.n++; });
   const devRows = Object.entries(dev).sort((a, b) => String(b[1].last).localeCompare(String(a[1].last)));
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><h2 style="flex:1;margin:0">🕵️ Log การเข้าใช้ <small>ใคร · เปิดหน้าไหน · เมื่อไหร่ · จากเบราว์เซอร์ / เครื่อง / IP ไหน (ดูได้เฉพาะ Manager · เก็บ 1 ปี)</small></h2>
       <select id="al_d">${[1, 7, 30, 90, 365].map(d => `<option value="${d}" ${(S.alDays || 30) === d ? 'selected' : ''}>${d} วัน</option>`).join('')}</select></div>
@@ -266,8 +278,8 @@ function drawAlog() {
     <p class="small muted" style="margin:6px 0 0">"รหัสเครื่อง" = เบราว์เซอร์นั้นในเครื่องนั้น (ล้างข้อมูลเบราว์เซอร์ / โหมดไม่ระบุตัวตน จะได้รหัสใหม่) · IP บอกเครือข่ายที่ใช้ (ออฟฟิศ / บ้าน / มือถือ) · สถานที่คำนวณจาก IP: ระดับประเทศ / จังหวัด / เมือง โดยประมาณ (ไม่ใช่บ้านเลขที่)</p></div>
   <div class="card"><h2>💻 เครื่องที่เข้าใช้ <small>${devRows.length} เครื่อง/เบราว์เซอร์ · ช่วง ${S.alDays || 30} วัน</small></h2><div class="tblwrap"><table><thead><tr><th>รหัสเครื่อง</th><th>เบราว์เซอร์ · ระบบ</th><th>ใช้โดย</th><th>สถานที่ (จาก IP)</th><th>IP</th><th>ล่าสุด</th><th>ครั้ง</th></tr></thead><tbody>
     ${devRows.map(([id, d]) => `<tr><td><code>${esc(id)}</code></td><td>${esc(uaShort(d.ua))}</td><td>${[...d.who].map(esc).join('<br>')}</td><td class="small">${[...d.places].map(esc).join('<br>')}</td><td class="small">${[...d.ips].filter(Boolean).map(esc).join('<br>')}</td><td class="small">${esc(fmtDT(d.last))}</td><td>${d.n}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>
-  <div class="card"><h2>📜 รายการ <small>${rows.length} รายการ</small></h2><div class="tblwrap"><table><thead><tr><th>เวลา</th><th>ใคร</th><th>ทำอะไร</th><th>หน้า</th><th>เบราว์เซอร์ · ระบบ</th><th>รหัสเครื่อง</th><th>สถานที่ (จาก IP)</th><th>IP · เครือข่าย</th></tr></thead><tbody>
-    ${rows.slice(0, 1500).map(r => `<tr><td class="small">${esc(fmtDT(r.at))}</td><td>${esc(who(r))}${r.email && !(r.via || '').startsWith('share') ? `<div class="small muted">${esc(r.email)}</div>` : ''}</td><td>${ALOG_KIND[r.kind] || esc(r.kind)}${r.detail ? `<div class="small ${/wrong|blocked/.test(r.detail) ? '' : 'muted'}" style="${/wrong|blocked/.test(r.detail) ? 'color:#B91C1C' : ''}">${esc(r.detail)}</div>` : ''}</td><td>${esc(pageT(r.page))}</td><td class="small">${esc(uaShort(r.ua))}<div class="muted">${esc(r.screen || '')} ${esc(r.tz || '')}</div></td><td><code>${esc(r.device_id || '')}</code></td><td class="small">${esc(placeOf(r))}${r.postal ? ' ' + esc(r.postal) : ''}${mapLink(r)}</td><td class="small">${esc(r.ip || '')}${r.isp ? `<div class="muted">${esc(r.isp)}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>`;
+  <div class="card"><h2>📜 รายการ <small>${rows.length} รายการ</small></h2><div class="tblwrap"><table><thead><tr><th>เวลา</th><th>ใคร</th><th>ทำอะไร</th><th>หน้า</th><th>เบราว์เซอร์ · ระบบ</th><th>รหัสเครื่อง</th><th>สถานที่ <span class="small muted">(📍 GPS เฉพาะ Visitor · อื่นๆ จาก IP)</span></th><th>IP · เครือข่าย</th></tr></thead><tbody>
+    ${rows.slice(0, 1500).map(r => `<tr><td class="small">${esc(fmtDT(r.at))}</td><td>${esc(who(r))}${r.email && !(r.via || '').startsWith('share') ? `<div class="small muted">${esc(r.email)}</div>` : ''}</td><td>${ALOG_KIND[r.kind] || esc(r.kind)}${r.detail ? `<div class="small ${/wrong|blocked/.test(r.detail) ? '' : 'muted'}" style="${/wrong|blocked/.test(r.detail) ? 'color:#B91C1C' : ''}">${esc(r.detail)}</div>` : ''}</td><td>${esc(pageT(r.page))}</td><td class="small">${esc(uaShort(r.ua))}<div class="muted">${esc(r.screen || '')} ${esc(r.tz || '')}</div></td><td><code>${esc(r.device_id || '')}</code></td><td class="small">${gpsCell(r) ? `<div>${gpsCell(r)}</div><div class="muted">IP: ${esc(placeOf(r))}</div>` : `${esc(placeOf(r))}${r.postal ? ' ' + esc(r.postal) : ''}${mapLink(r)}`}</td><td class="small">${esc(r.ip || '')}${r.isp ? `<div class="muted">${esc(r.isp)}</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">ยังไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>`;
   $('#al_d').onchange = e => { S.alDays = +e.target.value; viewAlog(); };
   $('#al_w').onchange = e => { F.who = e.target.value; drawAlog(); };
   $('#al_k').onchange = e => { F.kind = e.target.value; drawAlog(); };
@@ -517,7 +529,7 @@ function render() {
   const override = kpiOn && S.settings.asof ? `<span class="badge b-warn">As-of override: ${fd(S.settings.asof)}</span>` : '';
   const vis = !!S.me.is_visitor; document.body.classList.toggle('visitor', vis);
   if (vis && ['hbank', 'health'].includes(S.tab)) S.tab = 'home';
-  $('#app').innerHTML = `${vis ? '<div class="visbar">👀 บัญชี <b>Visitor</b> — เข้ามาดูข้อมูลได้อย่างเดียว ไม่ได้อยู่ในคิว LIVE และบันทึก/แก้ไขอะไรไม่ได้</div>' : ''}<div class="top"><div><div class="brand">LOCAL FOR YOU</div><h1>Restaurant Migration Tracker</h1></div>${override}<div class="sp"></div>
+  $('#app').innerHTML = `${vis ? '<div class="visbar">👀 บัญชี <b>Visitor</b> — เข้ามาดูข้อมูลได้อย่างเดียว ไม่ได้อยู่ในคิว LIVE และบันทึก/แก้ไขอะไรไม่ได้ · 📍 บัญชีนี้บันทึกตำแหน่งที่เข้าใช้ (กดอนุญาตตำแหน่งในเบราว์เซอร์)</div>' : ''}<div class="top"><div><div class="brand">LOCAL FOR YOU</div><h1>Restaurant Migration Tracker</h1></div>${override}<div class="sp"></div>
     <div class="who">${S.me.via_team ? `<button class="btn s" id="actor" title="เปลี่ยนคนที่ใช้งาน">👤 ${esc(S.me.name)} ▾</button>` : `${esc(S.me.name)} · ${esc(S.me.role)}`}${isMgr() ? ' ⭐' : ''}</div>
     ${S.mgrOn ? '<button class="btn s r" id="mlock">🔒 ล็อก Manager</button>' : `${S.me.via_team ? '' : '<button class="btn s" id="chpw">🔑 เปลี่ยนรหัส</button>'}<button class="btn s" id="out">Sign out</button>`}</div>
     <nav class="tabs">${STAFF_TABS.filter(t => !vis || !['hbank', 'health'].includes(t[0])).map(t => `<button data-tab="${t[0]}" class="${S.tab === t[0] ? 'on' : ''}">${t[1]}</button>`).join('')}
