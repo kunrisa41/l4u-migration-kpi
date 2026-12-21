@@ -850,197 +850,351 @@ export const AMIGO_GUIDES = [
 "id": "first-dashboard",
 "aud": "internal",
 "title": "FIRST Delivery Dashboard: Tracking · Order info · Refund",
-"sub": "ภายใน · dispatch.firstdelivery.com · ดูสถานะคนขับ, ข้อมูลออเดอร์, Refund, Proof, Settings",
-"video": "amigo/first-dashboard/video.mp4",
-"mins": 3,
+"sub": "ภายใน · dispatch.firstdelivery.com · ทุกหน้าที่เปิดจริง: ร้าน, ออเดอร์, Tracking, Reorder/Reassign/Refund, Proof, Settings",
+"video": "amigo/first-dashboard/video2.mp4",
+"mins": 6,
 "sections": [
 {
-"t": "ร้าน & ออเดอร์",
+"t": "เปิด FIRST & ร้าน",
 "from": 1,
-"to": 8
+"to": 4
 },
 {
-"t": "Dispatch, Metrics & Proof",
-"from": 9,
+"t": "ออเดอร์ & Tracking",
+"from": 5,
+"to": 10
+},
+{
+"t": "Refund & การจัดการออเดอร์",
+"from": 11,
 "to": 14
 },
 {
-"t": "Settings & ช่วยเหลือ",
+"t": "หมวดอื่นใน FIRST",
 "from": 15,
-"to": 19
+"to": 24
+},
+{
+"t": "Settings & ช่วยเหลือ",
+"from": 25,
+"to": 35
 }
 ],
 "steps": [
 {
 "n": 1,
-"t": "หน้า Merchants",
-"d": "เปิด FIRST Dispatch จาก Tools หรือแท็บ FIRST Delivery ใน Food Amigo · หน้า Merchants มีทุกร้านที่เชื่อมกับ FIRST: territory, เบอร์, วันที่สร้าง, ออเดอร์ล่าสุด, ที่อยู่ · กดชื่อร้านเพื่อเปิด",
-"en": "Merchants",
-"ed": "Open FIRST Dispatch from Tools, or from the FIRST Delivery tab in Food Amigo. The Merchants page lists every shop connected to FIRST: territory, phone, created date, last order and address. Click a shop to open it.",
-"img": "amigo/first-dashboard/s01.jpg",
-"at": 5.4
+"t": "เปิด FIRST Dispatch",
+"d": "เปิดจาก bookmark FIRST Delivery หรือปุ่ม FIRST Dispatch ใน Tools / แท็บ FIRST Delivery ใน Food Amigo",
+"en": "Open FIRST",
+"ed": "We start in FIRST Dispatch, on a shop's order list. To open the dashboard, use the FIRST Delivery bookmark, or the FIRST Dispatch button in Tools, or in the Food Amigo FIRST Delivery tab.",
+"img": "amigo/first-dashboard/v2-s01.jpg",
+"at": 2.5
 },
 {
 "n": 2,
-"t": "ข้อมูลร้าน (Info)",
-"d": "แท็บ Info: ชื่อร้าน, เบอร์, ที่อยู่ และอีเมลล็อกอิน merchant app",
-"en": "Shop info",
-"ed": "The Info tab holds the shop's details: name, phone, address and the merchant app login email.",
-"img": "amigo/first-dashboard/s02.jpg",
-"at": 20.0
+"t": "หน้า Merchants",
+"d": "รายชื่อร้านที่เชื่อมกับ FIRST · สลับ operator USA / AUS ได้ที่ด้านบน · กดชื่อร้านเพื่อเปิด",
+"en": "Merchants",
+"ed": "FIRST opens on the Merchants page. At the top you can switch operator, Local4You USA or Local4You AUS. Pick the country you need. Each row is a shop, with territory, phone, created date, last order and address. Click a shop to open it.",
+"img": "amigo/first-dashboard/v2-s02.jpg",
+"at": 13.8
 },
 {
 "n": 3,
-"t": "ออเดอร์ทั้งหมด (Orders)",
-"d": "แท็บ Orders: เวลารับ/ส่ง, เลขออเดอร์, DSP fee, ทิป, ยอดรวม, fleet ที่ส่ง และสถานะ",
-"en": "Orders",
-"ed": "The Orders tab lists every delivery: pickup and drop-off times, order number, the DSP fee, tip and total, the fleet that delivered it, and the status.",
-"img": "amigo/first-dashboard/s03.jpg",
-"at": 26.8
+"t": "ข้อมูลร้าน (Info)",
+"d": "ชื่อร้าน เบอร์ ที่อยู่ และอีเมลล็อกอิน merchant app",
+"en": "Shop info",
+"ed": "The Info tab shows the shop's name, phone, address and merchant app login email.",
+"img": "amigo/first-dashboard/v2-s03.jpg",
+"at": 30.0
 },
 {
 "n": 4,
-"t": "ดูออเดอร์ + Tracking",
-"d": "กดออเดอร์เพื่อเปิด · Order Info: ร้าน, คนขับ + fleet, ลูกค้า · ด้านขวาคือ timeline: requested → assigned → arrived at merchant → picked up → arrived at drop · แผนที่แสดงเส้นทาง",
-"en": "Order info & tracking",
-"ed": "Click an order to open it. Order Info shows the merchant, the driver and their fleet, and the customer. The timeline on the right tracks each step: requested, assigned, arrived at merchant, picked up, and arrived at drop. The map shows the route.",
-"img": "amigo/first-dashboard/s04.jpg",
-"at": 36.9
+"t": "ออเดอร์ทั้งหมด (Orders)",
+"d": "เวลารับ/ส่ง เลขออเดอร์ DSP fee ทิป ยอดรวม fleet/คนขับ ลูกค้า สถานะ · เลื่อนลงดูออเดอร์เก่า",
+"en": "Orders",
+"ed": "The Orders tab lists every delivery: pickup and drop-off times, order number, DSP fee, tip and total, the fleet and driver, the customer, and the status. Scroll down for older orders.",
+"img": "amigo/first-dashboard/v2-s04.jpg",
+"at": 35.3
 },
 {
 "n": 5,
-"t": "เวลา & รายการอาหาร",
-"d": "Timing: เวลาสั่ง/รับ/ส่ง · Contents: รายการอาหารในออเดอร์",
-"en": "Timing & contents",
-"ed": "Timing shows when the order was requested, picked up and delivered. Contents lists the items in the order.",
-"img": "amigo/first-dashboard/s05.jpg",
-"at": 52.5
+"t": "ข้อมูลออเดอร์ (Order Info)",
+"d": "กดออเดอร์ → แผงขวา: ร้าน+เบอร์, order source, External ID (ชี้เพื่อ copy), คนขับ+fleet และเบอร์ติดต่อ",
+"en": "Order info",
+"ed": "Click an order to open its details on the right. Order Info starts with the merchant and its phone, the order source and the external ID. Hover the ID to copy it. Next is the driver and their fleet, Grubhub here, with the phone numbers for the driver and the diner.",
+"img": "amigo/first-dashboard/v2-s05.jpg",
+"at": 47.4
 },
 {
 "n": 6,
-"t": "ค่าใช้จ่าย & รูปยืนยัน",
-"d": "Payment: billable merchant fee, subtotal, ทิป, ยอดรวม · ด้านล่างมี Proof image = รูปที่คนขับถ่ายตอนส่ง",
-"en": "Payment & proof",
-"ed": "Payment shows the billable merchant fee, subtotal, tip and total. Below it is the proof image: the photo the driver took at drop-off.",
-"img": "amigo/first-dashboard/s06.jpg",
-"at": 59.2
+"t": "Tracking สถานะคนขับ",
+"d": "ลูกค้า + คำแนะนำการส่ง · timeline: requested → auto-route → assigned → arrived at merchant → picked up → arrived at drop → dropped off · ลากแถบเพื่อขยายแผนที่",
+"en": "Tracking",
+"ed": "Then the customer and the delivery instructions. On the right, the timeline tracks every step: requested, auto-route, assigned, arrived at merchant, picked up, arrived at drop, and dropped off. Drag the bar to make the map bigger and see the route.",
+"img": "amigo/first-dashboard/v2-s06.jpg",
+"at": 63.2
 },
 {
 "n": 7,
-"t": "Refund & เมนูจัดการออเดอร์",
-"d": "ไอคอน $ ด้านบนออเดอร์ = Refund · เมนู ⋯ มี Change status, Report issue, Refresh fleet status, Tracker link, Copy order ID",
-"en": "Refund & actions",
-"ed": "Use the icons at the top of the order to act on it. The dollar icon is Refund. The menu gives you Change status, Report issue, Refresh fleet status, the tracker links, and Copy order ID.",
-"img": "amigo/first-dashboard/s07.jpg",
-"at": 68.2
+"t": "เวลา (Timing)",
+"d": "เวลาสั่ง/รับ/ส่ง, Tracker ETA และ fleet quote",
+"en": "Timing",
+"ed": "Timing shows the requested, pickup and delivery times, the tracker ETA, and the fleet quote.",
+"img": "amigo/first-dashboard/v2-s07.jpg",
+"at": 78.0
 },
 {
 "n": 8,
-"t": "Invoices & Integrations ของร้าน",
-"d": "Invoices: บิลของร้านนี้ · Integrations: partner ที่เชื่อมอยู่",
-"en": "Invoices & integrations",
-"ed": "Back on the shop, Invoices lists what was billed for this merchant, and Integrations shows the connected partners.",
-"img": "amigo/first-dashboard/s08.jpg",
-"at": 80.9
+"t": "รายการอาหาร (Contents)",
+"d": "รายการในออเดอร์ พร้อมตัวเลือกและราคา",
+"en": "Contents",
+"ed": "Contents lists the items in the order, with options and prices.",
+"img": "amigo/first-dashboard/v2-s08.jpg",
+"at": 83.5
 },
 {
 "n": 9,
-"t": "Dispatch board",
-"d": "ออเดอร์สด: Scheduled, Pending merchant, Pending dispatch, Pending external driver พร้อมแผนที่",
-"en": "Dispatch board",
-"ed": "The Dispatch board shows live orders: scheduled, pending merchant, pending dispatch, and pending external driver, on a map.",
-"img": "amigo/first-dashboard/s09.jpg",
-"at": 88.1
+"t": "ค่าใช้จ่าย (Payment)",
+"d": "billable merchant fee, subtotal, tax, ค่าส่ง, ทิป, ยอดรวม",
+"en": "Payment",
+"ed": "Payment shows the billable merchant fee, subtotal, tax, delivery fee, tip and total.",
+"img": "amigo/first-dashboard/v2-s09.jpg",
+"at": 87.6
 },
 {
 "n": 10,
-"t": "Metrics",
-"d": "ผลงานร้าน + ข้อมูลลูกค้า เช่น ยอดเฉลี่ยต่อออเดอร์ และ LTV ต่อลูกค้า",
-"en": "Metrics",
-"ed": "Metrics shows merchant performance and customer insights, such as average order value and lifetime value per customer.",
-"img": "amigo/first-dashboard/s10.jpg",
-"at": 96.3
+"t": "รูปยืนยันการส่ง",
+"d": "กดรูป Proof image เพื่อดูรูปที่คนขับถ่ายตอนส่ง",
+"en": "Proof photo",
+"ed": "Click the proof image to see the photo the driver took at drop-off.",
+"img": "amigo/first-dashboard/v2-s10.jpg",
+"at": 92.9
 },
 {
 "n": 11,
-"t": "เมนูทั้งหมด",
-"d": "กด ☰ เพื่อดูทุกหมวด: Dispatch, Metrics, Blocks, Fleet, Merchants, Proof, Invoices, DSP Refunds, Alerts, Settings",
-"en": "All sections",
-"ed": "Open the menu to see every section: Dispatch, Metrics, Blocks, Fleet, Merchants, Proof, Invoices, DSP Refunds, Alerts and Settings.",
-"img": "amigo/first-dashboard/s11.jpg",
-"at": 104.1
+"t": "ไอคอนด้านบนออเดอร์",
+"d": "ซ้าย→ขวา: Reorder (สั่งซ้ำ), Reassign (เปลี่ยนคนขับ/fleet)",
+"en": "Order actions",
+"ed": "Now the action icons at the top of the order, from left to right. The first one is Reorder. The second is Reassign, to give the order to another driver or fleet.",
+"img": "amigo/first-dashboard/v2-s11.jpg",
+"at": 96.9
 },
 {
 "n": 12,
-"t": "Proof (รูปยืนยันการส่ง)",
-"d": "รายการรูปส่งของที่รอตรวจ · เปิดดูออเดอร์/ที่อยู่/รูป แล้วกด Approve หรือ Flag · โทรหาคนขับ/ร้าน/ลูกค้าได้จากหน้านี้",
-"en": "Proof",
-"ed": "Proof lists drop-off photos to review. Open one to see the order, address and photo, then approve or flag it. You can also call the driver, merchant or customer from here.",
-"img": "amigo/first-dashboard/s12.jpg",
-"at": 113.5
+"t": "Refund (ไอคอน $)",
+"d": "กดไอคอน $ เพื่อ Refund ค่าส่ง",
+"en": "Refund",
+"ed": "The dollar icon is Refund. Use it to refund the delivery.",
+"img": "amigo/first-dashboard/v2-s12.jpg",
+"at": 107.1
 },
 {
 "n": 13,
-"t": "Invoices & DSP Refunds",
-"d": "Invoices: ค้นบิลที่ FIRST เรียกเก็บด้วยเลข invoice · DSP Refunds: รายการขอคืนเงินจากผู้ให้บริการส่ง พร้อมสถานะ",
-"en": "Invoices & DSP refunds",
-"ed": "Invoices lets you search what FIRST billed, by invoice number. DSP Refunds lists refunds requested from the delivery partners, with their status.",
-"img": "amigo/first-dashboard/s13.jpg",
-"at": 125.0
+"t": "เมนู ⋯ เพิ่มเติม",
+"d": "Change status (ตั้งสถานะเอง), Cancel, Report issue (แจ้งปัญหาให้ FIRST), Mark ready, Reassign fleet, Refresh fleet status, Tracker links, Copy order ID",
+"en": "More actions",
+"ed": "The three dots open more actions: Change status, Cancel, Report issue, Mark ready, and Reassign fleet. Report issue tells FIRST about a problem with this delivery. Refresh fleet status pulls the latest update from the fleet. Below are the FIRST and fleet tracker links, and Copy order ID. Change status sets the step by hand, for example picked up, or dropped off.",
+"img": "amigo/first-dashboard/v2-s13.jpg",
+"at": 111.1
 },
 {
 "n": 14,
-"t": "Alerts",
-"d": "ปัญหาการส่ง เช่น dispatch ไม่สำเร็จ หรือรอนาน",
-"en": "Alerts",
-"ed": "Alerts shows delivery problems, such as a failed dispatch or a long wait.",
-"img": "amigo/first-dashboard/s14.jpg",
-"at": 134.8
+"t": "แท็บอื่นของร้าน",
+"d": "Invoices · Banned drivers (แบนคนขับ) · Integrations (การเชื่อมต่อ partner/fleet)",
+"en": "Shop tabs",
+"ed": "Close the order to go back to the shop. Invoices shows this shop's invoices. There are none yet. Banned drivers lists drivers this shop doesn't want. You can ban a runner here. Integrations shows the partner and fleet connections for this shop.",
+"img": "amigo/first-dashboard/v2-s14.jpg",
+"at": 134.2
 },
 {
 "n": 15,
-"t": "Settings: หน้า Tracking & SMS",
-"d": "General: ข้อมูล operator · Diner Experience: หน้า tracking ที่ลูกค้าเห็น และ SMS ที่ส่งหาลูกค้า",
-"en": "Settings: tracking page & SMS",
-"ed": "In Settings, General holds the operator details. Diner Experience sets the customer tracking page and the text updates sent to diners.",
-"img": "amigo/first-dashboard/s15.jpg",
-"at": 139.9
+"t": "เมนูซ้ายบน",
+"d": "กด ☰ เพื่อสลับหมวด",
+"en": "Menu",
+"ed": "Open the menu at the top left to move between sections.",
+"img": "amigo/first-dashboard/v2-s15.jpg",
+"at": 148.6
 },
 {
 "n": 16,
-"t": "Fleets & Dispatch strategy",
-"d": "Fleets: ผู้ให้บริการส่งที่ใช้ได้ · Dispatch Strategies: เลือกผู้ให้บริการต่อออเดอร์ (ค่าเริ่มต้น = ถูกที่สุด)",
-"en": "Fleets & dispatch strategy",
-"ed": "Fleets lists the delivery providers you can use. Dispatch Strategies picks the provider for each order; the default is the cheapest.",
-"img": "amigo/first-dashboard/s16.jpg",
-"at": 149.1
+"t": "Dispatch board",
+"d": "ออเดอร์สด: Scheduled, Pending merchant, Pending dispatch, Pending external driver พร้อมแผนที่",
+"en": "Dispatch",
+"ed": "Dispatch is the live board: scheduled, pending merchant, pending dispatch, and pending external driver, with a map.",
+"img": "amigo/first-dashboard/v2-s16.jpg",
+"at": 152.1
 },
 {
 "n": 17,
-"t": "Auto-dispatch",
-"d": "ในแต่ละ territory · Auto-Dispatch ส่งออเดอร์ใหม่ไป External Fleets อัตโนมัติ",
-"en": "Auto-dispatch",
-"ed": "Under each territory, Auto-Dispatch sends new orders straight to the external fleets.",
-"img": "amigo/first-dashboard/s17.jpg",
-"at": 157.6
+"t": "Metrics",
+"d": "Global / Territory / Operator metrics · Merchants: ผลงานร้าน · Customers: ยอดเฉลี่ย, LTV, ลูกค้าใหม่, ลูกค้าประจำ",
+"en": "Metrics",
+"ed": "Metrics has global, territory and operator metrics. The Merchants tab shows merchant performance and deliveries per merchant. The Customers tab shows average order value, lifetime value per customer, new customers per month, top customers, and every delivery by customer.",
+"img": "amigo/first-dashboard/v2-s17.jpg",
+"at": 159.2
 },
 {
 "n": 18,
-"t": "Merchant billing",
-"d": "ตั้งค่าส่งที่เก็บจากร้าน (ตัวอย่าง $5.99)",
-"en": "Merchant billing",
-"ed": "Merchant Billing sets the delivery fee charged to the shop, here five ninety-nine.",
-"img": "amigo/first-dashboard/s18.jpg",
-"at": 163.0
+"t": "Blocks",
+"d": "วางกะคนขับรายวัน",
+"en": "Blocks",
+"ed": "Blocks plans driver shifts, day by day.",
+"img": "amigo/first-dashboard/v2-s18.jpg",
+"at": 176.5
 },
 {
 "n": 19,
+"t": "Fleet",
+"d": "คนขับของเราเอง (ตอนนี้ไม่มี เพราะใช้ external fleets)",
+"en": "Fleet",
+"ed": "Fleet lists your own drivers. There are none, because we use external fleets.",
+"img": "amigo/first-dashboard/v2-s19.jpg",
+"at": 179.1
+},
+{
+"n": 20,
+"t": "หน้า Merchants",
+"d": "รายชื่อร้านที่เชื่อมกับ FIRST · สลับ operator USA / AUS ได้ที่ด้านบน · กดชื่อร้านเพื่อเปิด",
+"en": "Merchants",
+"ed": "Merchants takes you back to the shop list.",
+"img": "amigo/first-dashboard/v2-s20.jpg",
+"at": 183.7
+},
+{
+"n": 21,
+"t": "Proof (ตรวจรูปส่งของ)",
+"d": "Unviewed / Flagged / Approved · เปิดดูออเดอร์ ที่อยู่ ลูกค้า ทิป รูป แล้ว Approve หรือ Flag · โทรหาคนขับ/ร้าน/ลูกค้าได้",
+"en": "Proof",
+"ed": "Proof lists drop-off photos to review: unviewed, flagged, and approved. Click a row to see the order, address, customer, tip and the photo. Then approve it or flag it. You can also call the driver, the merchant or the customer. Here is the other order, with its proof photo.",
+"img": "amigo/first-dashboard/v2-s21.jpg",
+"at": 186.2
+},
+{
+"n": 22,
+"t": "Invoices",
+"d": "ค้นบิลที่ FIRST เรียกเก็บด้วยเลข invoice และจ่าย invoice",
+"en": "Invoices",
+"ed": "Invoices: search what FIRST billed, by invoice number, and pay invoices.",
+"img": "amigo/first-dashboard/v2-s22.jpg",
+"at": 202.8
+},
+{
+"n": 23,
+"t": "DSP Refunds",
+"d": "รายการขอคืนเงินจากผู้ให้บริการส่ง ยอดที่ขอ/ได้คืน และสถานะ",
+"en": "DSP refunds",
+"ed": "DSP Refunds lists refunds requested from the delivery partners, with the requested and refunded amounts and the status.",
+"img": "amigo/first-dashboard/v2-s23.jpg",
+"at": 207.3
+},
+{
+"n": 24,
+"t": "Alerts",
+"d": "ปัญหาการส่ง เช่น คนขับมาช้า หรือ dispatch ไม่สำเร็จ",
+"en": "Alerts",
+"ed": "Alerts shows delivery problems, such as a driver running late or a failed dispatch.",
+"img": "amigo/first-dashboard/v2-s24.jpg",
+"at": 215.0
+},
+{
+"n": 25,
+"t": "Settings",
+"d": "General · Diner Experience (หน้า tracking) · Diner SMS · Team · Driver Experience · Developers/API Keys · Partner Access · Fleets · Dispatch Strategies",
+"en": "Settings",
+"ed": "Settings. General holds the operator name, the owner email, driver app rules, and billing. Diner Experience sets the tracking page customers see: the logo, brand color, and what to show. Diner SMS sets the text updates sent to customers at each step. Team lists who can sign in to Dispatch. Driver Experience controls the driver payout screens. Developers, API Keys, holds the key Food Amigos uses to connect to FIRST. Partner Access lists other operators allowed to use our FIRST API. Fleets lists the delivery providers. Uber Direct is active, and DoorDash, Grubhub and others are managed centrally. Dispatch Strategies: the default strategy picks the cheapest provider.",
+"img": "amigo/first-dashboard/v2-s25.jpg",
+"at": 220.1
+},
+{
+"n": 26,
+"t": "ตั้งค่า Territory",
+"d": "ชื่อ, เวลาเปิด, พื้นที่ให้บริการ, Audit Logs, Territory bounds, Retreat points, Order automation, In-flight changes",
+"en": "Territory",
+"ed": "Each territory, Eastern here, has a name, operating hours, and a service area on the map. Scroll down for driver and merchant settings. Audit Logs shows every change to this territory, who made it, and when. Back on Info: territory bounds, retreat points, and cohorts. Territory Bounds: draw the delivery area on the map. Order Automation moves orders along automatically after a set time. Operating Hours: always open, always closed, or set hours. Territory bounds again, and retreat points.",
+"img": "amigo/first-dashboard/v2-s26.jpg",
+"at": 264.4
+},
+{
+"n": 27,
+"t": "Auto-Dispatch",
+"d": "ตั้งเป็น External Fleets → ทุกออเดอร์ใหม่ส่งไป fleet ภายนอกตามกลยุทธ์ถูกที่สุด",
+"en": "Auto-dispatch",
+"ed": "Auto-Dispatch is set to External Fleets, so every new order goes to the external fleets, using the cheapest strategy.",
+"img": "amigo/first-dashboard/v2-s27.jpg",
+"at": 296.6
+},
+{
+"n": 28,
+"t": "ตั้งค่า Territory",
+"d": "ชื่อ, เวลาเปิด, พื้นที่ให้บริการ, Audit Logs, Territory bounds, Retreat points, Order automation, In-flight changes",
+"en": "Territory",
+"ed": "Order Automation, and In-flight changes, such as a zero-tip subsidy.",
+"img": "amigo/first-dashboard/v2-s28.jpg",
+"at": 303.9
+},
+{
+"n": 29,
+"t": "ตั้งค่าคนขับ",
+"d": "Driver Experience, Delivery Task, Self-Assign, Driver Payments",
+"en": "Drivers",
+"ed": "Driver Experience sets driver rules, such as geolocation and the check-in time. Delivery Task sets what drivers see and which steps they can skip. Self-Assign lets drivers claim orders. Driver Payments sets tips and commission.",
+"img": "amigo/first-dashboard/v2-s29.jpg",
+"at": 308.5
+},
+{
+"n": 30,
+"t": "Merchant App",
+"d": "ตั้ง delay และช่วงเวลาเตรียมอาหาร",
+"en": "Merchant settings",
+"ed": "Merchant App sets delays and fulfilment time windows.",
+"img": "amigo/first-dashboard/v2-s30.jpg",
+"at": 322.9
+},
+{
+"n": 31,
+"t": "Merchant Billing",
+"d": "ค่าส่งที่เก็บจากร้าน ($5.99)",
+"en": "Merchant billing",
+"ed": "Merchant Billing sets the delivery fee charged to the shop: five ninety-nine.",
+"img": "amigo/first-dashboard/v2-s31.jpg",
+"at": 326.1
+},
+{
+"n": 32,
+"t": "Global",
+"d": "ดูทั้ง 2 operator (USA / AUS) และสถานะการตั้งค่า",
+"en": "Global",
+"ed": "Global shows both operators, Local4You USA and AUS, with their setup status.",
+"img": "amigo/first-dashboard/v2-s32.jpg",
+"at": 330.8
+},
+{
+"n": 33,
+"t": "หน้า Merchants",
+"d": "รายชื่อร้านที่เชื่อมกับ FIRST · สลับ operator USA / AUS ได้ที่ด้านบน · กดชื่อร้านเพื่อเปิด",
+"en": "Merchants",
+"ed": "Back on Merchants.",
+"img": "amigo/first-dashboard/v2-s33.jpg",
+"at": 336.6
+},
+{
+"n": 34,
+"t": "Setup checklist",
+"d": "สิ่งที่ตั้งค่าแล้ว/ยังไม่ได้ทำของ operator",
+"en": "Setup checklist",
+"ed": "The setup checklist shows what's done for this operator.",
+"img": "amigo/first-dashboard/v2-s34.jpg",
+"at": 338.1
+},
+{
+"n": 35,
 "t": "ต้องการความช่วยเหลือ",
 "d": "กด Tracker Support มุมขวาล่าง เพื่อแชทกับทีม FIRST",
-"en": "Need help?",
-"ed": "Need help? Open Tracker Support at the bottom right to chat with the FIRST team.",
-"img": "amigo/first-dashboard/s19.jpg",
-"at": 168.4
+"en": "Help",
+"ed": "Need help? Click Tracker Support at the bottom right to chat with the FIRST team.",
+"img": "amigo/first-dashboard/v2-s35.jpg",
+"at": 341.5
 }
 ]
 },
