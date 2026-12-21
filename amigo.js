@@ -116,6 +116,7 @@ export const AMIGO_GUIDES = [
 {
 "id": "create-store",
 "aud": "internal",
+"page": "building",
 "title": "How to Create Account",
 "sub": "สร้างร้านใหม่ใน Restaurant Portal (ตัวอย่าง: Charng Thai Restaurant, Hackensack)",
 "video": "amigo/create-store/video.mp4",
@@ -517,6 +518,7 @@ export const AMIGO_GUIDES = [
 {
 "id": "connect-domain",
 "aud": "internal",
+"page": "building",
 "title": "How to Connect Domain",
 "sub": "เชื่อมโดเมนของร้านกับเว็บไซต์ Food Amigo ผ่าน Cloudflare DNS (ตัวอย่าง: bowlandbasil.com.au)",
 "video": "amigo/connect-domain/video.mp4",
@@ -2022,8 +2024,9 @@ function faLiveCard(share) {
       <div class="ac"><div class="an">E</div><div><b>อัปเดต 486 Monday + บันทึก LIVE</b> เหมือนร้าน CW: เปลี่ยน Status เป็น Completed (หรือ Back to queue to go live) แล้วกด 🔴 Record LIVE ในหน้า LIVE Process Flow</div></div>
     </div></div>`;
 }
+const BUILD_ORDER = ['create-store', 'connect-domain', 'customer-db'];
 const AMPAGES = [['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91'], ['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
-  ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['building', '🏗️', 'Building Process', 'เตรียมร้านก่อน LIVE · ย้ายข้อมูลลูกค้า', '#6D28D9'], ['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C']];
+  ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['building', '🏗️', 'Building Process', 'สร้างร้าน · โดเมน · ย้ายข้อมูลลูกค้า', '#6D28D9'], ['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C']];
 const pageOf = id => { if (id === 'live') return 'live'; const pg0 = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id && z.page); if (pg0) return pg0.page; if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
 export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
@@ -2120,7 +2123,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
       const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`)
-        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building').map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
+        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building').sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-dashboard').map(guide).join('') : credsCard();
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; }
