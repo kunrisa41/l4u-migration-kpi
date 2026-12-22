@@ -945,3 +945,4 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .tqr > .row:first-child h2 { margin: 0 !important; }
 .tqr > .row:first-child .btn, #dnsbox .card > .row:first-child .btn { background: #fff; color: #1E40AF; border-color: #fff; }
 .tzt #tzdir,.tzt #tzdate{width:auto;display:inline-block}.tzt label.btn{display:inline-block;width:auto}
+.tqrrec{margin-top:16px;padding:12px;border:1px solid #BFDBFE;background:#EFF6FF;border-radius:10px}

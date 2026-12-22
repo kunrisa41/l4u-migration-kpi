@@ -60,6 +60,16 @@ function csv() { const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') +
 const VID = 'amigo/table-qr-csv/video.mp4';
 export function mountTableQr(host, opt = {}) {
   if (!host) return;
+  /* 📋 table links the LFY Recorder kept during the Food Amigo check — newest run per store */
+  const recList = () => { if (!opt.recorderTables) return '';
+    if (!ST.rec && !ST.recLoading) { ST.recLoading = true; opt.recorderTables().then(r => { ST.rec = r || []; }).catch(e => { ST.rec = []; ST.recErr = e.message || String(e); }).finally(() => { ST.recLoading = false; draw(); }); }
+    const L = (ST.rec || []).filter(x => !ST.recQ || x.store.toLowerCase().includes(ST.recQ.toLowerCase()));
+    return `<div class="tqrrec"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1">📋 ดึงจาก LFY Recorder อัตโนมัติ <span class="small muted" style="font-weight:400">ร้านที่รัน Final check (Check Food Amigo) แล้วเจอโต๊ะ · ใช้ผลตรวจล่าสุดของแต่ละร้าน</span></b><input id="tqrrq" type="search" placeholder="🔎 ค้นชื่อร้าน" value="${esc(ST.recQ || '')}" style="max-width:220px"></div>
+      ${!ST.rec ? '<p class="small muted">กำลังโหลด…</p>' : !ST.rec.length ? `<p class="small muted">ยังไม่มี — รัน Final check ด้วย Team Pack V18.91 ขึ้นไป แล้วรายชื่อโต๊ะจะขึ้นที่นี่เอง${ST.recErr ? ' · ' + esc(ST.recErr) : ''}</p>` :
+        `<table class="tqrt"><thead><tr><th>ร้าน</th><th>ตรวจเมื่อ</th><th>โต๊ะ</th><th></th></tr></thead><tbody>${L.map((x, i) => `<tr><td><b>${esc(x.store)}</b>${x.shown && x.shown !== x.store ? `<div class="small muted">ใน Food Amigo: ${esc(x.shown)}</div>` : ''}</td><td class="small">${esc(x.at)}</td><td>${x.tables.length}</td>
+          <td style="white-space:nowrap"><button class="btn s p" data-tqrx="${i}">⬇ Export CSV</button> <button class="btn s" data-tqrv="${i}">${ST.recOpen === i ? 'ซ่อน' : 'ดู'}</button></td></tr>
+          ${ST.recOpen === i ? `<tr><td colspan="4" class="small">${x.tables.map(t => `${esc(padNo(t.name, ST.pad))} · <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url)}</a>${t.active === false ? ' <span class="muted">(ปิดอยู่)</span>' : ''}`).join('<br>')}</td></tr>` : ''}`).join('')}</tbody></table>`}</div>`; };
+  const recCsv = x => { const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; return 'TableNo,URL\n' + x.tables.map(t => q(padNo(t.name, ST.pad)) + ',' + q(t.url)).join('\n') + '\n'; };
   const draw = () => { const R = finalRows(); const odd = R.filter(r => r.odd).length;
     host.innerHTML = `<div class="card tqr"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0 0 4px;flex:1">🧾 Table QR → CSV <small>copy หน้า Tables (หรือโยน screenshot) แล้วได้ไฟล์ CSV (TableNo, URL)</small></h2>${opt.getUrls ? `<button class="btn s ${ST.vid ? 'p' : ''}" id="tqrvid">▶ วิดีโอสอน (1:19)</button>` : ''}</div>
       ${ST.vid ? '<video id="tqrv" controls playsinline style="width:100%;max-width:960px;border-radius:10px;background:#0F172A;margin:6px 0 10px"></video>' : ''}
@@ -78,7 +88,11 @@ export function mountTableQr(host, opt = {}) {
           <td><input data-tqn="${i}" value="${esc(r.name)}" style="width:110px"></td>
           <td><span class="small muted">https://${esc(r.url.slice(8, r.url.lastIndexOf('/') + 1))}</span><input data-tqc="${i}" value="${esc(r.code)}" style="width:110px;font-family:monospace"> <a href="${esc(r.url)}" target="_blank" rel="noopener" class="small">ลองเปิด ↗</a>${r.odd ? ` <button class="btn s" data-tqok="${i}" title="เปิดแล้วเห็น Table ${esc(r.name)} ตรงกัน">✓ เปิดแล้วเห็น Table ${esc(r.name)}</button>` : ''}</td>
           <td><button class="btn s" data-tqd="${i}" title="ลบแถว">🗑</button></td></tr>`).join('')}</tbody></table>
-        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn p" id="tqrdl">⬇ Download CSV</button><button class="btn" id="tqrcp">📋 Copy CSV</button><button class="btn" id="tqradd">➕ เพิ่มแถว</button><button class="btn" id="tqrclr">🗑 ล้างทั้งหมด</button></div>` : ''}</div>`;
+        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn p" id="tqrdl">⬇ Download CSV</button><button class="btn" id="tqrcp">📋 Copy CSV</button><button class="btn" id="tqradd">➕ เพิ่มแถว</button><button class="btn" id="tqrclr">🗑 ล้างทั้งหมด</button></div>` : ''}${recList()}</div>`;
+    host.querySelectorAll('[data-tqrx]').forEach(b => b.onclick = () => { const L = (ST.rec || []).filter(x => !ST.recQ || x.store.toLowerCase().includes(ST.recQ.toLowerCase())); const x = L[+b.dataset.tqrx]; if (!x) return;
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([recCsv(x)], { type: 'text/csv' })); a.download = 'table_qr_' + x.store.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); });
+    host.querySelectorAll('[data-tqrv]').forEach(b => b.onclick = () => { ST.recOpen = ST.recOpen === +b.dataset.tqrv ? null : +b.dataset.tqrv; draw(); });
+    { const rq = host.querySelector('#tqrrq'); if (rq) rq.oninput = () => { ST.recQ = rq.value; ST.recOpen = null; const pos = rq.selectionStart; draw(); const n = host.querySelector('#tqrrq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch { } } }; }
     const vb = host.querySelector('#tqrvid'); if (vb) vb.onclick = () => { ST.vid = !ST.vid; draw(); };
     const ve = host.querySelector('#tqrv'); if (ve && opt.getUrls) opt.getUrls([VID]).then(U => { if (U && U[VID]) ve.src = U[VID]; }).catch(() => { });
     const drop = host.querySelector('#tqrdrop'), inp = host.querySelector('#tqrf');
