@@ -3578,10 +3578,10 @@ function viewAudit() {
       <td class="small">${r.run_key ? '🤖 ' : ''}${r.run_key ? esc(opName(r.uploaded_by)) : esc(memberName(r.uploaded_by))}</td>
       <td style="white-space:nowrap"><button class="btn s p" data-dl="${r.id}" title="${esc(r.file_name)}">📄 เปิด</button> ${isMgr() ? `<button class="btn s r" data-rd="${r.id}">ลบ</button>` : ''}</td></tr>`; }).join('')
       || '<tr><td colspan="7" class="muted">ยังไม่มี PDF</td></tr>'}</tbody></table></div></div>
-   <div class="aucol fa"><div class="auhead"><b>🍽️ Food Amigo</b> <span class="small">Recorder โหมด Check Food Amigo — NEW · อ่านอย่างเดียว · ${fa.length} ครั้ง</span></div>
+   <div class="aucol fa"><div class="auhead"><b>🍽️ Food Amigo</b> <span class="small">Recorder โหมด Check Food Amigo — OLD + NEW · เทียบกับระบบเก่าให้เอง · ${fa.length} ครั้ง</span></div>
     <div class="tw"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">ผ่าน</th><th>ผล</th><th>ตรวจโดย</th><th></th></tr></thead><tbody>
     ${fa.map(faRow).join('') || '<tr><td colspan="6" class="muted">ยังไม่มีผลตรวจ Food Amigo · เปิด LFY Recorder (V18.73 ขึ้นไป) › Run mode <b>Check Food Amigo — NEW</b></td></tr>'}</tbody></table></div>
-    <div class="small muted" style="margin-top:6px">✅ ผ่าน · ❌ ต้องแก้ · 🔍 ต้องเทียบกับ Gloria Food เอง (Fees · Payment · Opening hours · Promo · ภาษี · ปุ่ม Online Ordering)</div></div>
+    <div class="small muted" style="margin-top:6px">✅ ผ่าน · ❌ ต้องแก้ · 🔍 Recorder อ่านเองไม่ได้ ต้องเปิดดูเอง (เช่น หน้า Website editor) หรือต้องคุยกับร้านก่อน</div></div>
   </div></div>`;
   bindRecorder();
   $('#auq').onchange = e => { S.auQ = e.target.value; viewAudit(); };
