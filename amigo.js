@@ -10,174 +10,66 @@ export const AMIGO_GUIDES = [
 "billing"
 ],
 "title": "How to connect FIRST Delivery to Food Amigo",
-"sub": "ภายใน · สร้าง Merchant ใน FIRST Dispatch → Copy merchant ID → Food Amigo › Integrations › Add integration › FIRST DELIVERY → วาง ID → Order Methods เปิด FIRST + Delivery zones",
-"video": "amigo/first-connect/video.mp4",
-"mins": 2,
+"sub": "ภายใน · แบบใหม่ ไม่ต้องสร้างบัญชีใน FIRST dashboard · Brands › Switch on FIRST → รอ Ready → Order Methods › Delivery: External drivers fleet (FIRST) + เปิด FIRST → Save",
+"video": "amigo/first-connect/video2.mp4",
+"mins": 1,
 "sections": [
 {
-"t": "สร้าง Merchant ใน FIRST",
+"t": "เปิด FIRST ที่ Brands",
 "from": 1,
-"to": 12
+"to": 2
 },
 {
-"t": "เชื่อมใน Food Amigo",
-"from": 13,
-"to": 17
+"t": "ตั้ง Delivery mode",
+"from": 3,
+"to": 5
 }
 ],
 "steps": [
 {
 "n": 1,
-"t": "FIRST Dispatch › Merchants",
-"d": "เปิด FIRST Dispatch → Merchants → กดปุ่ม + สีเขียว เพื่อสร้าง Merchant ใหม่",
-"en": "FIRST Dispatch · Merchants",
-"ed": "FIRST Dispatch · Merchants",
-"img": "amigo/first-connect/s01.jpg",
-"at": 2.5
+"t": "เปิด FIRST ที่ Brands",
+"d": "เมนู Brands หาแถวของร้าน กดจุด 3 จุดท้ายแถว แล้วกด Switch on FIRST",
+"en": "Switch on FIRST",
+"ed": "In Brands, find the restaurant. Click the three dots at the end of its row, then click Switch on FIRST.",
+"img": "amigo/first-connect/v2/s01.jpg",
+"at": 4.9
 },
 {
 "n": 2,
-"t": "Create Merchant",
-"d": "แผง Create Merchant เปิดด้านขวา · เตรียมข้อมูลร้านจาก GloriaFood",
-"en": "Create Merchant",
-"ed": "Create Merchant",
-"img": "amigo/first-connect/s02.jpg",
-"at": 8.47
+"t": "รอจนขึ้น Ready",
+"d": "จะมีแถบสีฟ้าบอกว่าเปิดแล้ว รอจนคอลัมน์ FIRST ของร้านขึ้น Ready ไม่ต้องสร้างบัญชีใน FIRST dashboard",
+"en": "Wait for Ready",
+"ed": "A blue note says the restaurant is switched on. Wait until the FIRST column shows Ready. You do not need to create anything in the FIRST dashboard.",
+"img": "amigo/first-connect/v2/s02.jpg",
+"at": 11.9
 },
 {
 "n": 3,
-"t": "ข้อมูลร้านจาก GloriaFood",
-"d": "PartnerNet → ร้าน → Restaurant basics › Name & address: ชื่อร้าน, เบอร์โทร, ที่อยู่",
-"en": "Store details from GloriaFood",
-"ed": "Store details from GloriaFood",
-"img": "amigo/first-connect/s03.jpg",
-"at": 14.3
+"t": "Delivery mode: FIRST",
+"d": "Order settings › Order Methods › แท็บ Delivery · ที่ Delivery mode เลือก External drivers fleet (FIRST)",
+"en": "Delivery mode: FIRST",
+"ed": "Open Order settings, then Order Methods, then the Delivery tab. In Delivery mode, choose External drivers fleet, FIRST.",
+"img": "amigo/first-connect/v2/s03.jpg",
+"at": 21.2
 },
 {
 "n": 4,
-"t": "ชื่อร้าน · เบอร์ · อีเมล",
-"d": "Company Name = ชื่อร้าน · Company Phone = เบอร์ร้าน · Company Email = admin+ชื่อร้าน@localforyou.com",
-"en": "Company name, phone and email",
-"ed": "Company name, phone and email",
-"img": "amigo/first-connect/s04.jpg",
-"at": 21.9
+"t": "เปิดสวิตช์ FIRST",
+"d": "เปิดสวิตช์ FIRST ในการ์ดเดียวกัน",
+"en": "Turn on the FIRST toggle",
+"ed": "Turn on the FIRST toggle in the same card.",
+"img": "amigo/first-connect/v2/s04.jpg",
+"at": 29.5
 },
 {
 "n": 5,
-"t": "ที่อยู่ร้าน",
-"d": "พิมพ์ที่อยู่ใน Company Address แล้วเลือกจากรายการที่ขึ้นมา (เช็กกับ GloriaFood)",
-"en": "Company address",
-"ed": "Company address",
-"img": "amigo/first-connect/s05.jpg",
-"at": 29.77
-},
-{
-"n": 6,
-"t": "Prep Time + Delivery Price",
-"d": "Prep Time = 30 นาที · Delivery Price = 5.5",
-"en": "Prep time and delivery price",
-"ed": "Prep time and delivery price",
-"img": "amigo/first-connect/s06.jpg",
-"at": 36.53
-},
-{
-"n": 7,
-"t": "Password แล้ว Submit",
-"d": "ใส่ Password และ Confirm Password ให้เหมือนกัน (ต้องติ๊กเขียวครบ) · เช็ก Habitat → SUBMIT",
-"en": "Password",
-"ed": "Password",
-"img": "amigo/first-connect/s07.jpg",
-"at": 41.07
-},
-{
-"n": 8,
-"t": "สร้าง Merchant สำเร็จ",
-"d": "ขึ้น Merchant created successfully → เปิด Profile · แท็บ Info มีชื่อ เบอร์ ที่อยู่ อีเมลล็อกอิน",
-"en": "Merchant created",
-"ed": "Merchant created",
-"img": "amigo/first-connect/s08.jpg",
-"at": 49.6
-},
-{
-"n": 9,
-"t": "Pricing / Order Defaults / Merchant App",
-"d": "ไม่ต้องแก้ ใช้ค่าตั้งต้น (Auto-Accept เปิดอยู่)",
-"en": "Pricing and Order Defaults",
-"ed": "Pricing and Order Defaults",
-"img": "amigo/first-connect/s09.jpg",
-"at": 57.63
-},
-{
-"n": 10,
-"t": "Zone",
-"d": "แผนที่ร้าน · ตั้ง Drive time แล้ว Generate drive-time draft ได้",
-"en": "Zone",
-"ed": "Zone",
-"img": "amigo/first-connect/s10.jpg",
-"at": 69.5
-},
-{
-"n": 11,
-"t": "แท็บ Orders / Integrations",
-"d": "ร้านใหม่ยังไม่มีออเดอร์ · Integrations = 0",
-"en": "Orders and Integrations",
-"ed": "Orders and Integrations",
-"img": "amigo/first-connect/s11.jpg",
-"at": 74.7
-},
-{
-"n": 12,
-"t": "Copy merchant ID",
-"d": "กลับแท็บ Info → กด Copy merchant ID มุมขวาบน (ใช้ใส่ใน Food Amigo)",
-"en": "Copy merchant ID",
-"ed": "Copy merchant ID",
-"img": "amigo/first-connect/s12.jpg",
-"at": 81.67
-},
-{
-"n": 13,
-"t": "Food Amigo › Integrations",
-"d": "เปิด Restaurant portal ร้านเดียวกัน → Order settings › Integrations",
-"en": "Food Amigo",
-"ed": "Food Amigo",
-"img": "amigo/first-connect/s13.jpg",
-"at": 88.67
-},
-{
-"n": 14,
-"t": "Add integration → FIRST DELIVERY",
-"d": "กด Add integration มุมขวาบน → ที่ถูกต้อง: ในรายการต้องมี FIRST DELIVERY ให้เลือก → วาง merchant ID ที่ Copy มา · (ในคลิปนี้ยังไม่มี FIRST ในรายการ)",
-"en": "Integrations · Add integration",
-"ed": "Integrations · Add integration",
-"img": "amigo/first-connect/s14.jpg",
-"at": 94.83
-},
-{
-"n": 15,
-"t": "Order Methods › Delivery",
-"d": "Order Methods แท็บ Delivery → Delivery mode: External drivers fleet (FIRST)",
-"en": "Order Methods · Delivery",
-"ed": "Order Methods · Delivery",
-"img": "amigo/first-connect/s15.jpg",
-"at": 106.03
-},
-{
-"n": 16,
-"t": "Delivery zones",
-"d": "เลื่อนลง Delivery zones → Add zone → ตั้งรัศมีวงกลมรอบร้าน (ตัวอย่าง ~9 km) → Save",
-"en": "Delivery zones",
-"ed": "Delivery zones",
-"img": "amigo/first-connect/s16.jpg",
-"at": 112.63
-},
-{
-"n": 17,
-"t": "เปิด FIRST",
-"d": "Delivery mode: เปิดสวิตช์ FIRST → Save · ออเดอร์ Delivery จะส่งให้คนขับ FIRST",
-"en": "Turn on FIRST",
-"ed": "Turn on FIRST",
-"img": "amigo/first-connect/s17.jpg",
-"at": 120.67
+"t": "กด Save แล้วรอ",
+"d": "กด Save แล้วรอสักครู่จนเสร็จ ผลสำเร็จหรือไม่จะขึ้นในการ์ดเดียวกัน",
+"en": "Save and wait",
+"ed": "Click Save, and wait a few seconds until it finishes. You see if it succeeded in the same card.",
+"img": "amigo/first-connect/v2/s05.jpg",
+"at": 33.0
 }
 ]
 },
