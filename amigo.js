@@ -1676,7 +1676,7 @@ export const AMIGO_GUIDES = [
 "page": "building",
 "title": "How to transfer Delivery Area from Gloria Food",
 "sub": "ภายใน · คลิปเดียวกับ Final check · copy โซนส่ง (วงกลม / วาดเอง · ค่าส่ง · ขั้นต่ำ) จากระบบเก่าเข้า Food Amigo แล้วเช็กว่าโซนขึ้นครบ · กดขั้นตอนเพื่อข้ามไปช่วงนั้น",
-"video": "amigo/final-check-v2/video.mp4",
+"video": "amigo/final-check-v3/video.mp4",
 "mins": 2,
 "sections": [
 {
@@ -1692,16 +1692,16 @@ export const AMIGO_GUIDES = [
 "d": "เปิด localhost:3210 › พิมพ์ชื่อร้าน › Run mode: Check Food Amigo — OLD + NEW › กด START AUDIT",
 "en": "Start the Recorder",
 "ed": "Open localhost:3210, type the restaurant name, choose Run mode Check Food Amigo — OLD + NEW, then press Start Audit.",
-"img": "amigo/final-check-v2/s01.jpg",
+"img": "amigo/final-check-v3/s01.jpg",
 "at": 4.8
 },
 {
 "n": 2,
 "t": "เปิดร้านในระบบเก่า",
-"d": "login › PartnerNet › เปิดร้าน › Recorder อ่านโซนเอง (วงกลม / วาดเอง · ค่าส่ง · ขั้นต่ำ)",
+"d": "login › PartnerNet › เปิดร้าน › Recorder ดึงโซนจากระบบเก่าเอง (วงกลม / วาดเอง · ค่าส่ง · ขั้นต่ำ) ไม่ต้องเปิดหน้า Delivery ของระบบเก่า",
 "en": "Open the restaurant",
 "ed": "In PartnerNet, go to Restaurants, Management, search the restaurant name and open it.",
-"img": "amigo/final-check-v2/s03.jpg",
+"img": "amigo/final-check-v3/s03.jpg",
 "at": 21.3
 },
 {
@@ -1710,35 +1710,35 @@ export const AMIGO_GUIDES = [
 "d": "ใช้ login admin ของประเทศนั้น จากแท็บ All Credentials ใน Tracker",
 "en": "Sign in to Food Amigo",
 "ed": "Use the country admin login from All Credentials in the Tracker.",
-"img": "amigo/final-check-v2/s05.jpg",
-"at": 35.5
+"img": "amigo/final-check-v3/s05.jpg",
+"at": 38.4
 },
 {
 "n": 4,
 "t": "Popup Delivery zones",
-"d": "ถึงขั้น Delivery › กด Copy zones from OLD › เช็กตาราง › Create (ดูคลิป How to transfer Delivery Area)",
+"d": "ถึงขั้น Delivery › popup บอกว่า Food Amigo มีโซนกี่โซน › กด Copy zones from OLD",
 "en": "Delivery zones popup",
 "ed": "Press Copy zones from OLD, check the table, then Create.",
-"img": "amigo/final-check-v2/s08.jpg",
-"at": 56.9
+"img": "amigo/final-check-v3/s08.jpg",
+"at": 59.7
 },
 {
 "t": "เช็กตาราง แล้วกด Create",
 "d": "ชื่อร้านตรงกันไหม · ชื่อโซน รูปโซน ค่าส่ง ขั้นต่ำ › Create · โซนเดิมใน Food Amigo ไม่ถูกแก้",
 "en": "Check the table, then Create",
 "ed": "Same restaurant? Check zone name, shape, delivery fee and minimum order, then Create.",
-"at": 60.8,
+"at": 63.6,
 "n": 5,
-"img": "amigo/final-check-v2/s09.jpg"
+"img": "amigo/final-check-v3/s09.jpg"
 },
 {
-"t": "เช็กว่า Delivery zones มาแล้ว",
-"d": "Food Amigo › Order settings › Order Methods › Delivery › Delivery zones: โซนขึ้นบนแผนที่ครบ · เช็กค่าส่ง (Delivery fee) และยอดขั้นต่ำ (Minimum order amount) ให้ตรงระบบเก่า",
-"en": "Check the delivery zones arrived",
-"ed": "Open Order Methods, Delivery. Every zone is on the map. Check the delivery fee and minimum order.",
-"at": 87.5,
+"t": "เสร็จแล้ว — โซนขึ้นใน Food Amigo เลย",
+"d": "กด Create แล้วโซนถูกสร้างใน Food Amigo ทันที ไม่ต้องทำอะไรเพิ่ม · ชื่อโซน รูปโซน ค่าส่ง ยอดขั้นต่ำ มาครบ · ถ้าแผนที่ยังว่างให้รีเฟรชหน้า",
+"en": "Done — the zones are in Food Amigo",
+"ed": "Nothing else to do. Every zone is created with its fee and minimum order. If the map is still empty, reload the page.",
+"at": 69.9,
 "n": 6,
-"img": "amigo/final-check-v2/s12.jpg"
+"img": "amigo/final-check-v3/s10.jpg"
 }
 ]
 },
@@ -1748,7 +1748,7 @@ export const AMIGO_GUIDES = [
 "page": "building",
 "title": "Final check — Food Amigo (OLD + NEW)",
 "sub": "ภายใน · ตรวจร้านก่อน LIVE ด้วย LFY Recorder: Check Food Amigo — OLD + NEW · copy Delivery zones จากระบบเก่า · รายงาน PASS / FAIL / REVIEW · ตรวจซ้ำใน Tracker",
-"video": "amigo/final-check-v2/video.mp4",
+"video": "amigo/final-check-v3/video.mp4",
 "mins": 2,
 "sections": [
 {
@@ -1764,7 +1764,7 @@ export const AMIGO_GUIDES = [
 "d": "เปิด localhost:3210 › พิมพ์ชื่อร้าน › Run mode: Check Food Amigo — OLD + NEW › กด START AUDIT",
 "en": "Start the Recorder",
 "ed": "Open localhost:3210, type the restaurant name, choose Run mode Check Food Amigo — OLD + NEW, then press Start Audit.",
-"img": "amigo/final-check-v2/s01.jpg",
+"img": "amigo/final-check-v3/s01.jpg",
 "at": 4.8
 },
 {
@@ -1773,7 +1773,7 @@ export const AMIGO_GUIDES = [
 "d": "จะเปิด Gloria Food admin พร้อมแถบน้ำเงินของ Recorder › login (ระบบเก่าอ่านอย่างเดียว ไม่แก้อะไร)",
 "en": "Log in to the OLD system",
 "ed": "A browser opens the old Gloria Food admin with a blue Recorder bar. Log in. The old system is read only.",
-"img": "amigo/final-check-v2/s02.jpg",
+"img": "amigo/final-check-v3/s02.jpg",
 "at": 13.9
 },
 {
@@ -1782,16 +1782,16 @@ export const AMIGO_GUIDES = [
 "d": "PartnerNet › Restaurants › Management › ค้นชื่อร้าน › คลิกร้าน",
 "en": "Open the restaurant",
 "ed": "In PartnerNet, go to Restaurants, Management, search the restaurant name and open it.",
-"img": "amigo/final-check-v2/s03.jpg",
+"img": "amigo/final-check-v3/s03.jpg",
 "at": 21.3
 },
 {
 "n": 4,
 "t": "ระบบเก่าเริ่มตรวจเอง",
-"d": "ร้านเปิดในแท็บใหม่ได้ · แถบน้ำเงินขึ้นชื่อร้าน › เริ่มเองใน 2–3 วิ (หรือกด Start OLD check) › อ่านเวลาเปิด วันปิด โซน ค่าธรรมเนียม โปร",
+"d": "ร้านเปิดในแท็บใหม่ได้ · แถบน้ำเงินขึ้นชื่อร้าน › เริ่มเองใน 2–3 วิ (หรือกด Start OLD check) · Recorder ดึงข้อมูลระบบเก่าผ่านหลังบ้าน (API) เอง ไม่ต้องเปิดทีละหน้า: เวลาเปิด วันปิด โซนส่ง ค่าธรรมเนียม โปร ภาษี การชำระเงิน",
 "en": "OLD check starts by itself",
-"ed": "The restaurant can open in a new tab. The bar shows its name and the check starts by itself, or press Start OLD check.",
-"img": "amigo/final-check-v2/s04.jpg",
+"ed": "The bar shows the restaurant name and the check starts by itself. Recorder reads the OLD settings in the background, no need to open each page.",
+"img": "amigo/final-check-v3/s04.jpg",
 "at": 28.0
 },
 {
@@ -1800,8 +1800,8 @@ export const AMIGO_GUIDES = [
 "d": "ใช้ login admin ของประเทศนั้น จากแท็บ All Credentials ใน Tracker",
 "en": "Sign in to Food Amigo",
 "ed": "Use the country admin login from All Credentials in the Tracker.",
-"img": "amigo/final-check-v2/s05.jpg",
-"at": 35.5
+"img": "amigo/final-check-v3/s05.jpg",
+"at": 38.4
 },
 {
 "n": 6,
@@ -1809,8 +1809,8 @@ export const AMIGO_GUIDES = [
 "d": "มุมซ้ายบน › Search restaurant › เลือกร้าน › ระบบตรวจต่อเอง",
 "en": "Pick the same restaurant",
 "ed": "Top left, search and pick the restaurant. The check continues by itself.",
-"img": "amigo/final-check-v2/s06.jpg",
-"at": 40.1
+"img": "amigo/final-check-v3/s06.jpg",
+"at": 42.9
 },
 {
 "n": 7,
@@ -1818,62 +1818,62 @@ export const AMIGO_GUIDES = [
 "d": "Recorder เปิดทีละหน้าเอง อ่านอย่างเดียว ไม่กด Save · ไม่ต้องคลิกอะไร",
 "en": "Wait while Recorder reads each page",
 "ed": "Recorder opens each Food Amigo page and reads the settings. Nothing is saved.",
-"img": "amigo/final-check-v2/s07.jpg",
-"at": 48.1
+"img": "amigo/final-check-v3/s07.jpg",
+"at": 50.9
 },
 {
 "n": 8,
 "t": "Popup Delivery zones",
-"d": "ถึงขั้น Delivery › กด Copy zones from OLD › เช็กตาราง › Create (ดูคลิป How to transfer Delivery Area)",
+"d": "ถึงขั้น Delivery › popup บอกว่า Food Amigo มีโซนกี่โซน › กด Copy zones from OLD",
 "en": "Delivery zones popup",
 "ed": "Press Copy zones from OLD, check the table, then Create.",
-"img": "amigo/final-check-v2/s08.jpg",
-"at": 56.9
+"img": "amigo/final-check-v3/s08.jpg",
+"at": 59.7
 },
 {
 "t": "เช็กตาราง แล้วกด Create",
 "d": "ชื่อร้านตรงกันไหม · ชื่อโซน รูปโซน ค่าส่ง ขั้นต่ำ › Create · โซนเดิมใน Food Amigo ไม่ถูกแก้",
 "en": "Check the table, then Create",
 "ed": "Same restaurant? Check zone name, shape, delivery fee and minimum order, then Create.",
-"at": 60.8,
+"at": 63.6,
 "n": 9,
-"img": "amigo/final-check-v2/s09.jpg"
+"img": "amigo/final-check-v3/s09.jpg"
 },
 {
+"t": "เสร็จแล้ว — โซนขึ้นใน Food Amigo เลย",
+"d": "กด Create แล้วโซนถูกสร้างใน Food Amigo ทันที ไม่ต้องทำอะไรเพิ่ม · ชื่อโซน รูปโซน ค่าส่ง ยอดขั้นต่ำ มาครบ · ถ้าแผนที่ยังว่างให้รีเฟรชหน้า",
+"en": "Done — the zones are in Food Amigo",
+"ed": "Nothing else to do. Every zone is created with its fee and minimum order. If the map is still empty, reload the page.",
+"at": 69.9,
 "n": 10,
+"img": "amigo/final-check-v3/s10.jpg"
+},
+{
+"n": 11,
 "t": "ตรวจหน้าที่เหลือ",
 "d": "Terminal · Reservations · Fees · Opening hours · Promo codes",
 "en": "The rest of the check",
 "ed": "Terminal, reservations, fees, opening hours and promo codes.",
-"img": "amigo/final-check-v2/s10.jpg",
-"at": 67.5
+"img": "amigo/final-check-v3/s11.jpg",
+"at": 83.1
 },
 {
-"n": 11,
+"n": 12,
 "t": "อ่านรายงาน",
 "d": "PASS = ผ่าน · FAIL / REVIEW = ต้องแก้ + บอกว่าแก้ที่ไหน · ผลขึ้นใน Migration Tracker ด้วย",
 "en": "Read the report",
 "ed": "Pass is done. Fail and Review show what to fix and where. Results also go to the Migration Tracker.",
-"img": "amigo/final-check-v2/s11.jpg",
-"at": 76.5
-},
-{
-"t": "เช็กว่า Delivery zones มาแล้ว",
-"d": "Food Amigo › Order settings › Order Methods › Delivery › Delivery zones: โซนขึ้นบนแผนที่ครบ · เช็กค่าส่ง (Delivery fee) และยอดขั้นต่ำ (Minimum order amount) ให้ตรงระบบเก่า",
-"en": "Check the delivery zones arrived",
-"ed": "Open Order Methods, Delivery. Every zone is on the map. Check the delivery fee and minimum order.",
-"at": 87.5,
-"n": 12,
-"img": "amigo/final-check-v2/s12.jpg"
+"img": "amigo/final-check-v3/s12.jpg",
+"at": 92.1
 },
 {
 "t": "ตรวจซ้ำทีหลังใน Migration Tracker",
 "d": "Dashboard › Log การตรวจเช็ค (LFY Recorder) › กดเปิดรอบที่ตรวจ: เห็นสิ่งที่ผิดและต้องทำอะไร · แก้เสร็จกด Recheck",
 "en": "Check again later in the Migration Tracker",
 "ed": "In the Tracker dashboard, open the run in the Recorder check log to see what to fix. Press Recheck after fixing.",
-"at": 102.7,
+"at": 103.1,
 "n": 13,
-"img": "amigo/final-check-v2/s13.jpg"
+"img": "amigo/final-check-v3/s13.jpg"
 }
 ]
 },
