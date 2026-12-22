@@ -54,16 +54,17 @@ export function mountTableQr(host) {
   if (!host) return;
   const draw = () => { const R = finalRows(); const odd = R.filter(r => r.odd).length;
     host.innerHTML = `<div class="card tqr"><h2 style="margin:0 0 4px">🧾 Table QR → CSV <small>โยน screenshot หน้า Tables แล้วได้ไฟล์ CSV (TableNo, URL)</small></h2>
-      <p class="small muted" style="margin:0 0 10px">Food Amigo › Order settings › Order Methods › <b>Table ordering</b> › Tables · ร้านมีหลายโต๊ะให้เลื่อนแคปทีละหน้า แล้วโยนลงมาพร้อมกันได้ (โต๊ะซ้ำจะถูกรวมให้) · อ่านในเครื่องนี้ ไม่อัปโหลดรูปไปไหน</p>
+      <p class="small muted" style="margin:0 0 6px">Food Amigo › Order settings › Order Methods › <b>Table ordering</b> › Tables · ร้านมีหลายโต๊ะให้เลื่อนแคปทีละหน้า แล้วโยนลงมาพร้อมกันได้ (โต๊ะซ้ำจะถูกรวมให้) · อ่านในเครื่องนี้ ไม่อัปโหลดรูปไปไหน</p>
+      <p class="small" style="margin:0 0 10px;color:#9A3412">⚠️ ลิงก์ที่ผิดจะ<b>ไม่ขึ้น error</b> แต่จะโชว์ Table ล่าสุดที่เคยเปิดค้างไว้ — ต้องดูว่าเลข Table ตรงกับแถว และรอให้หน้าโหลดเสร็จก่อน (ระหว่างโหลดจะเห็นเลขโต๊ะเก่าแวบหนึ่ง) · ตัวพิมพ์เล็ก/ใหญ่ในลิงก์ใช้ได้เหมือนกัน</p>
       <label class="tqrdrop" id="tqrdrop"><input type="file" id="tqrf" accept="image/*" multiple hidden>
         <b>${ST.busy ? '⏳ ' + esc(ST.msg) : '📥 ลากรูปมาวาง · กด Ctrl/⌘+V วางรูป · หรือคลิกเพื่อเลือกไฟล์'}</b>
         <span class="small muted">${ST.busy ? 'ครั้งแรกจะช้าหน่อย (โหลดตัวอ่านตัวอักษร ~10 วินาที)' : 'PNG / JPG · หลายรูปได้'}</span></label>
       ${R.length ? `<div class="row" style="align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap"><b>${R.length} โต๊ะ</b>
-          ${odd ? `<span class="tqrwarn">⚠️ ${odd} แถวสีเหลือง: ช่วยเทียบกับ screenshot (แก้ในช่องได้เลย)</span>` : '<span class="small" style="color:#15803D">✅ อ่านชัดทุกแถว — ยังแนะนำให้กดลองเปิดลิงก์ 1–2 อัน</span>'}
+          ${odd ? `<span class="tqrwarn">⚠️ ${odd} แถวสีเหลือง: กด “ลองเปิด ↗” รอหน้าโหลดเสร็จ แล้วดูว่าขึ้น <b>Table เลขเดียวกับแถว</b> ไหม · ถูก = กด ✓ · ผิด = กด Copy link ใน Food Amigo มาวางทับ</span>` : '<span class="small" style="color:#15803D">✅ อ่านชัดทุกแถว — ยังแนะนำให้กดลองเปิดลิงก์ 1–2 อัน</span>'}
           <label class="small" style="margin-left:auto"><input type="checkbox" id="tqrpad" ${ST.pad ? 'checked' : ''}> เลขโต๊ะหลักเดียวใส่ 0 ข้างหน้า (01, 02 …)</label></div>
         <table class="tqrt"><thead><tr><th>TableNo</th><th>URL</th><th></th></tr></thead><tbody>${R.map((r, i) => `<tr class="${r.odd ? 'odd' : ''}">
           <td><input data-tqn="${i}" value="${esc(r.name)}" style="width:110px"></td>
-          <td><span class="small muted">https://${esc(r.url.slice(8, r.url.lastIndexOf('/') + 1))}</span><input data-tqc="${i}" value="${esc(r.code)}" style="width:110px;font-family:monospace"> <a href="${esc(r.url)}" target="_blank" rel="noopener" class="small">ลองเปิด ↗</a></td>
+          <td><span class="small muted">https://${esc(r.url.slice(8, r.url.lastIndexOf('/') + 1))}</span><input data-tqc="${i}" value="${esc(r.code)}" style="width:110px;font-family:monospace"> <a href="${esc(r.url)}" target="_blank" rel="noopener" class="small">ลองเปิด ↗</a>${r.odd ? ` <button class="btn s" data-tqok="${i}" title="เปิดแล้วเห็น Table ${esc(r.name)} ตรงกัน">✓ เปิดแล้วเห็น Table ${esc(r.name)}</button>` : ''}</td>
           <td><button class="btn s" data-tqd="${i}" title="ลบแถว">🗑</button></td></tr>`).join('')}</tbody></table>
         <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn p" id="tqrdl">⬇ Download CSV</button><button class="btn" id="tqrcp">📋 Copy CSV</button><button class="btn" id="tqradd">➕ เพิ่มแถว</button><button class="btn" id="tqrclr">🗑 ล้างทั้งหมด</button></div>` : ''}</div>`;
     const drop = host.querySelector('#tqrdrop'), inp = host.querySelector('#tqrf');
@@ -72,6 +73,7 @@ export function mountTableQr(host) {
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); run([...e.dataTransfer.files]); };
     host.querySelectorAll('[data-tqn]').forEach(x => x.onchange = () => { ST.rows[+x.dataset.tqn].name = x.value.trim(); ST.rows[+x.dataset.tqn].odd = false; draw(); });
     host.querySelectorAll('[data-tqc]').forEach(x => x.onchange = () => { ST.rows[+x.dataset.tqc].code = x.value.trim().toUpperCase(); ST.rows[+x.dataset.tqc].odd = false; draw(); });
+    host.querySelectorAll('[data-tqok]').forEach(x => x.onclick = () => { ST.rows[+x.dataset.tqok].odd = false; draw(); });
     host.querySelectorAll('[data-tqd]').forEach(x => x.onclick = () => { ST.rows.splice(+x.dataset.tqd, 1); draw(); });
     const g = id => host.querySelector(id);
     if (g('#tqrpad')) g('#tqrpad').onchange = e => { ST.pad = e.target.checked; draw(); };
