@@ -938,3 +938,10 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 #amfas .fas small{color:#9A3412;opacity:.8}#amfas .fasx{border:0;background:none;color:#9A3412;cursor:pointer;font-size:15px;padding:0 0 0 4px;line-height:1}
 #amfas .fasadd{margin-top:12px}#amfas .fasadd summary{cursor:pointer;color:#1D4ED8;font-weight:600}
 .tzt textarea{width:100%}.tzres{margin-top:12px;padding:12px;border-radius:10px;background:#F0FDF4;border:1px solid #86EFAC}.tzbig{font-size:20px;margin:4px 0}
+/* Tools: blue title bar so each tool stands out */
+.tzt > h2, .tqr > .row:first-child, #dnsbox .card > .row:first-child, .emocard > summary { background: #1E40AF; color: #fff; padding: 10px 14px; border-radius: 10px; margin: -4px -4px 12px; }
+.tzt > h2 small, .tqr > .row:first-child h2 small, #dnsbox .card > .row:first-child small, .emocard > summary small, .tqr > .row:first-child h2, #dnsbox .card > .row:first-child h2, .emocard > summary h2 { color: #fff !important; }
+.tzt > h2 small, .tqr > .row:first-child small, #dnsbox .card > .row:first-child small, .emocard > summary small { opacity: .85; font-weight: 400; }
+.tqr > .row:first-child h2 { margin: 0 !important; }
+.tqr > .row:first-child .btn, #dnsbox .card > .row:first-child .btn { background: #fff; color: #1E40AF; border-color: #fff; }
+.tzt #tzdir,.tzt #tzdate{width:auto;display:inline-block}.tzt label.btn{display:inline-block;width:auto}
