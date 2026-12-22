@@ -116,3 +116,6 @@ export function mountTableQr(host, opt = {}) {
       const fs = [...(e.clipboardData || {}).items || []].filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean); if (fs.length) { e.preventDefault(); curRun(fs); return; } const tx = (e.clipboardData || { getData: () => '' }).getData('text/plain'); if (/\/t\//.test(tx)) { e.preventDefault(); curText(tx); } }); }
   draw();
 }
+
+/* shared OCR for other tools (address screenshots etc.) — read in this browser, nothing uploaded */
+export async function ocrText(file) { const w = await getWorker(); const img = await imgOf(file); await w.setParameters({ tessedit_pageseg_mode: '3' }); return (await w.recognize(scaled(img, 2))).data.text || ''; }
