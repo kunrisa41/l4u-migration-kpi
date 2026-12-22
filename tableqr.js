@@ -31,7 +31,7 @@ async function readShot(file, onStep) {
     const c1 = cleanCode(m[2]), c2 = twin ? cleanCode(twin.text.match(CODERE)[1]) : null;
     let code = c1.code, odd = c1.odd; if (c2 && c2.code !== c1.code) { odd = true; if (c1.odd && !c2.odd) code = c2.code; }
     /* table name = the line just above the link */
-    const r = { left: Math.max(0, b.x0 - 4), top: Math.max(0, b.y0 - Math.round(h * 2.6)), width: Math.min(big.width - Math.max(0, b.x0 - 4), Math.round(h * 25)), height: Math.round(h * 2.2) };
+    const r = { left: Math.max(0, b.x0 - 4), top: Math.max(0, b.y0 - Math.round(h * 2.6)), width: Math.min(big.width - Math.max(0, b.x0 - 4), Math.round(h * 25)), height: Math.round(h * 2.5) };
     let name = r.top >= 0 && r.width > 0 ? (await w.recognize(crop(big, r))).data.text.replace(/\s+/g, ' ').trim() : '';
     name = name.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9)]+$/g, '');
     rows.push({ name, dom: m[1], code, odd, y: b.y0 }); }
