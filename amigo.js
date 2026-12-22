@@ -2423,7 +2423,7 @@ export const AMIGO_DOCS = [
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th-v3.png', en: 'amigo/first-delivery/flow-en-v3.png' }, extrasFirst: 1,
     extras: [{ title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
       pages: ['amigo/first-delivery/onboarding-p1.png', 'amigo/first-delivery/onboarding-p2.png'],
-      note: 'หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
+      note: '⚠️ ตั้งแต่ 22 ธ.ค. 2026 ไม่ต้องสร้าง Merchant / บัญชีใน FIRST dashboard แล้ว — ใช้คลิป How to connect FIRST Delivery แบบใหม่ (Brands › Switch on FIRST → Order Methods › Delivery) · ข้อมูลด้านล่างเป็นแบบเดิม — หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
     { title: '💰 ราคาค่าส่ง FIRST Delivery (Pricing proposal · 16 Nov 2026)', added: '2026-12-15', tabs: true,
       pages: [['🇦🇺 Australia (AUD · ราคาตาม km)', 'amigo/first-delivery/pricing-au.png'], ['🇬🇧 United Kingdom (GBP · ราคาตาม mile)', 'amigo/first-delivery/pricing-uk.png'],
         ['🇺🇸 United States (USD · ราคาตาม mile)', 'amigo/first-delivery/pricing-us-1.png'], ['🇺🇸 United States · Catering', 'amigo/first-delivery/pricing-us-2.png']],
