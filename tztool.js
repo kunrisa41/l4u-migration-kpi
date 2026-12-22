@@ -15,6 +15,8 @@ export function detectTz(txt) {
   if (/UNITED KINGDOM|\bUK\b|ENGLAND|SCOTLAND|WALES|LONDON/.test(U) || /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/.test(U)) return { tz: 'Europe/London', why: 'UK' };
   m = U.match(/\b([A-Z]{2})\s+\d{5}(-\d{4})?\b/); if (m && US[m[1]]) return { tz: US[m[1]], why: m[1] + ' (US)' };
   m = U.match(/,\s*([A-Z]{2})\s*(,|$| USA| UNITED)/); if (m && US[m[1]] && /USA|UNITED STATES/.test(U)) return { tz: US[m[1]], why: m[1] + ' (US)' };
+  const CITY = [['SYDNEY|PARRAMATTA|NEWCASTLE|WOLLONGONG|CANBERRA', 'Australia/Sydney', 'NSW'], ['MELBOURNE|GEELONG|BALLARAT|BENDIGO', 'Australia/Melbourne', 'VIC'], ['BRISBANE|GOLD COAST|SUNSHINE COAST|CAIRNS|TOWNSVILLE|TOOWOOMBA|NOOSA', 'Australia/Brisbane', 'QLD'], ['ADELAIDE', 'Australia/Adelaide', 'SA'], ['PERTH|FREMANTLE', 'Australia/Perth', 'WA'], ['HOBART|LAUNCESTON', 'Australia/Hobart', 'TAS'], ['DARWIN', 'Australia/Darwin', 'NT']];
+  for (const [re, tz, st] of CITY) if (new RegExp('\\b(' + re + ')\\b').test(U) && !/USA|UNITED STATES/.test(U)) return { tz, why: 'city · ' + st };
   if (/AUSTRALIA/.test(U)) { m = U.match(/\b(\d{4})\b/g); if (m) for (const p of m) { const c = auByPost(p); if (c) return { tz: AU[c], why: 'postcode ' + p }; } }
   return null;
 }
@@ -42,21 +44,17 @@ export function mountTzTool(host) {
       <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-start">
         <div style="flex:2;min-width:260px"><textarea id="tzad" rows="3" placeholder="พิมพ์ / วางที่อยู่ เช่น 3/7 Potter St, Waterloo NSW 2017, Australia — หรือกด ⌘V วางรูป screenshot ที่เห็นที่อยู่">${esc(ST.txt)}</textarea>
           <label class="btn s" style="margin-top:4px">🖼 เลือกรูป screenshot<input type="file" id="tzimg" accept="image/*" hidden></label> <span class="small muted">${ST.busy ? '⏳ กำลังอ่านที่อยู่จากรูป…' : 'รูปอ่านในเครื่องนี้ ไม่อัปโหลด'}</span></div>
-        <div style="flex:1;min-width:220px">
-          <div class="small"><b>เขตเวลาร้าน</b></div>
-          <select id="tzsel"><option value="">— เลือก / ให้ระบบหาจากที่อยู่ —</option>${Object.entries(ZL).map(([k, v]) => `<option value="${k}" ${k === tz ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
-          ${tz ? `<div class="small" style="color:#15803D;margin-top:4px">✓ ${esc(ZL[tz] || tz)}${ST.why ? ' · จาก ' + esc(ST.why) : ''}</div>` : (ST.txt ? '<div class="small" style="color:#B91C1C;margin-top:4px">หาเขตเวลาจากที่อยู่ไม่เจอ — เลือกเองด้านบน</div>' : '')}</div></div>
+        <div style="flex:1;min-width:220px">${tz ? `<div style="color:#15803D;font-weight:600">✓ ร้านอยู่เขตเวลา ${esc(ZL[tz] || tz)}</div><div class="small muted">หาเจอจาก ${esc(ST.why)}</div>` : (ST.txt ? '<div class="small" style="color:#B91C1C">หาเขตเวลาจากที่อยู่นี้ไม่เจอ — ใส่ที่อยู่เต็มที่มีรัฐ / postcode หรือชื่อเมือง เช่น “Waterloo NSW 2017”</div>' : '<div class="small muted">ระบบหาเขตเวลาให้เองจากรัฐ / postcode / เมือง</div>')}</div></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
         <select id="tzdir"><option value="s2t" ${ST.dir === 's2t' ? 'selected' : ''}>เวลาร้าน → เวลาไทย</option><option value="t2s" ${ST.dir === 't2s' ? 'selected' : ''}>เวลาไทย → เวลาร้าน</option></select>
         <input type="date" id="tzdate" value="${esc(ST.date)}"> <input id="tztime" value="${esc(ST.time)}" placeholder="13:00 / 4pm" style="width:110px">
         ${['9:00', '10:00', '11:00', '13:00', '15:00', '16:00'].map(x => `<button class="btn s" data-tzq="${x}">${x}</button>`).join('')}</div>
       ${res}</div>`;
     const g = s => host.querySelector(s);
-    const setTxt = v => { ST.txt = v; const r = detectTz(v); if (r) { ST.tz = r.tz; ST.why = r.why; } else if (!ST.tzManual) { ST.tz = ''; ST.why = ''; } draw(); };
+    const setTxt = v => { ST.txt = v; const r = detectTz(v); if (r) { ST.tz = r.tz; ST.why = r.why; } else { ST.tz = ''; ST.why = ''; ST.date = ''; } draw(); };
     g('#tzad').onchange = e => setTxt(e.target.value);
     g('#tzad').onpaste = e => { const f = [...(e.clipboardData || {}).items || []].find(i => i.kind === 'file'); if (f) { e.preventDefault(); e.stopPropagation(); readImg(f.getAsFile()); } else setTimeout(() => setTxt(g('#tzad').value), 0); };
     g('#tzimg').onchange = e => { const f = e.target.files[0]; if (f) readImg(f); };
-    g('#tzsel').onchange = e => { ST.tz = e.target.value; ST.why = ''; ST.tzManual = !!e.target.value; draw(); };
     g('#tzdir').onchange = e => { ST.dir = e.target.value; draw(); };
     g('#tzdate').onchange = e => { ST.date = e.target.value; draw(); };
     g('#tztime').onchange = e => { ST.time = e.target.value; draw(); };
