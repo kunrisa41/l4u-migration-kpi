@@ -2621,8 +2621,8 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           <button class="btn s" data-amclock="1">🔒 ล็อก</button><button class="btn s" data-amcshow="1">${sh ? '🙈 ซ่อนรหัส' : '👁 แสดงรหัส'}</button>${C.length ? `<button class="btn s p" data-amsh="${esc((C[0] ? 'URL: ' + C[0].url + '\n\n' : '') + C.map(c => `${c.flag || ''} ${c.country}${C[0] && c.url !== C[0].url ? '\nURL: ' + c.url : ''}\nEmail: ${c.email}\nPassword: ${c.password}`).join('\n\n'))}">📋 Copy ทั้งหมด (${C.length})</button>` : ''}</div>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ห้ามส่งให้ร้าน / ห้ามโพสต์ใน channel ที่มีคนนอก</span></div>
         ${C.length ? '' : '<p class="muted">ยังไม่มีข้อมูล หรือบัญชีนี้ไม่มีสิทธิ์ดู</p>'}
-        <div class="credgrid">${C.map(c => `<div class="credc"><div class="row" style="align-items:center;gap:8px"><h3 style="flex:1;margin:0">${c.flag || ''} ${esc(c.country)}</h3><button class="btn s p" data-amsh="${esc(line(c))}">📋 Copy ทั้งชุด</button></div>
-            <div class="credr"><span class="credl">URL</span><a class="credv" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url.replace(/^https:\/\//, ''))}</a><button class="btn s" data-amsh="${esc(c.url)}">📋</button></div>
+        <div class="credgrid">${C.map(c => `<div class="credc"><div class="row" style="align-items:center;gap:8px"><h3 style="flex:1;margin:0">${c.flag || ''} ${esc(c.country)}</h3><button class="btn s" data-amside="${C.indexOf(c)}" title="เปิดเว็บทางซ้าย + กล่อง Email/Password เล็กๆ ทางขวา">🪟 เปิดคู่กัน</button><button class="btn s p" data-amsh="${esc(line(c))}">📋 Copy ทั้งชุด</button></div>
+            <div class="credr"><span class="credl">URL</span><a class="credv" href="${esc(c.url)}" target="_blank" rel="noopener" data-amside="${C.indexOf(c)}">${esc(c.url.replace(/^https:\/\//, ''))}</a><button class="btn s" data-amsh="${esc(c.url)}">📋</button></div>
             <div class="credr"><span class="credl">Email</span><code class="credv">${esc(c.email)}</code><button class="btn s" data-amsh="${esc(c.email)}">📋 Email</button></div>
             <div class="credr"><span class="credl">Password</span><code class="credv">${mask(c.password)}</code><button class="btn s" data-amsh="${esc(c.password)}">📋 Password</button></div></div>`).join('')}</div>
         <div class="small muted" style="margin-top:8px">ข้อมูลเก็บในฐานข้อมูลส่วนตัว (ไม่อยู่ในโค้ด) · ต้องใส่รหัส Visitor ทุกครั้งถึงจะเห็น · ทุกครั้งที่ปลดล็อกถูกบันทึกใน Log การเข้าใช้</div></div>`; };
@@ -2671,6 +2671,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-ampage-go]').forEach(a => a.onclick = e => { e.preventDefault(); st.page = a.dataset.ampageGo; draw(); });
     el.querySelectorAll('.falimg').forEach(im => im.onclick = () => { if (im.src) window.open(im.src, '_blank', 'noopener'); });
     el.querySelectorAll('[data-amcshow]').forEach(b => b.onclick = () => { st.credShow = !st.credShow; draw(); });
+    el.querySelectorAll('[data-amside]').forEach(b => b.onclick = e => { const c = (st.creds || [])[+b.dataset.amside]; if (!c) return; e.preventDefault(); credSide(c, st.creds); });
     { const fq = el.querySelector('#fasq'); if (fq) fq.oninput = () => { st.faQ = fq.value; const pos = fq.selectionStart; draw(); const n = el.querySelector('#fasq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch { } } }; }
     el.querySelectorAll('[data-fasadd]').forEach(b => b.onclick = async () => { const names = [...new Set(el.querySelector('#fasn').value.split(/\n/).map(x => x.trim()).filter(Boolean))]; if (!names.length) return;
       const c = el.querySelector('#fasc').value, note = el.querySelector('#fasnote').value.trim(); st.faC = c; b.disabled = true;
@@ -2698,4 +2699,38 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
   };
   draw();
   if (getLib && !st.libData) getLib().then(d => { if (d && Array.isArray(d.rows)) st.libData = d; else st.libErr = (d && d.error) || 'ไม่มีข้อมูล'; const y = window.scrollY; draw(); window.scrollTo(0, y); }).catch(e => { st.libErr = String(e && e.message || e); draw(); });
+}
+
+/* Credentials side by side: the site opens on the left, a small window with Email / Password copy buttons on the right */
+function credSide(c, all) {
+  const sw = screen.availWidth || 1440, sh = screen.availHeight || 900, pw = Math.min(380, Math.round(sw * 0.28)), left = (screen.availLeft || 0), top = (screen.availTop || 0);
+  const pop = window.open('', 'lfycreds', `popup=yes,width=${pw},height=${sh},left=${left + sw - pw},top=${top}`);
+  let site = null; try { site = window.open(c.url, 'lfyfa', `popup=yes,width=${sw - pw},height=${sh},left=${left},top=${top}`); } catch { }
+  if (!pop) { alert('เบราว์เซอร์บล็อกหน้าต่าง popup — กดไอคอน popup ที่ช่อง URL ด้านบน แล้วเลือก "อนุญาตเสมอ" จากนั้นกดอีกครั้ง'); return; }
+  const E = v => String(v || '').replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+  const card = (x, main) => `<div class="c${main ? ' m' : ''}"><h3>${E(x.flag || '')} ${E(x.country)}</h3>
+    <button data-v="${E(x.email)}"><span>Email</span><code>${E(x.email)}</code><b>📋</b></button>
+    <button data-v="${E(x.password)}"><span>Password</span><code>••••••••••</code><b>📋</b></button>
+    ${main ? '' : `<button data-v="${E(x.url)}"><span>URL</span><code>${E(x.url.replace(/^https:\/\//, ''))}</code><b>📋</b></button>`}</div>`;
+  const others = (all || []).filter(x => x !== c);
+  pop.document.open();
+  pop.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>🔑 ${E(c.country)} · LFY Tracker</title><style>
+    body{margin:0;font:14px -apple-system,Segoe UI,Arial;background:#F1F5F9;color:#0F172A}
+    .top{background:#1E40AF;color:#fff;padding:10px 12px;font-weight:700}.top small{display:block;font-weight:400;opacity:.85;font-size:12px}
+    .w{padding:10px}.c{background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:10px;margin-bottom:10px}.c.m{border:2px solid #1E40AF}
+    h3{margin:0 0 8px;font-size:15px}button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;padding:9px 10px;margin:6px 0;cursor:pointer;font:inherit}
+    button:hover{background:#EFF6FF;border-color:#1E40AF}button span{width:68px;color:#64748B;font-size:12px}button code{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+    button.ok{background:#DCFCE7;border-color:#16A34A}.go{background:#1E40AF;color:#fff;border:0;justify-content:center;font-weight:700}
+    details summary{cursor:pointer;color:#475569;margin:4px 0 8px}.n{font-size:12px;color:#B91C1C;margin-top:6px}</style></head><body>
+    <div class="top">🔑 ${E(c.flag || '')} ${E(c.country)} — กดเพื่อ Copy แล้ววางในหน้า login<small>🔒 INTERNAL · ห้ามส่งให้ร้าน</small></div><div class="w">
+    ${card(c, true)}<button class="go" id="go">↗ เปิด ${E(c.url.replace(/^https:\/\//, ''))} ทางซ้าย</button>
+    ${others.length ? `<details><summary>บัญชีอื่น (${others.length})</summary>${others.map(x => card(x, false)).join('')}</details>` : ''}
+    <div class="n">ปิดหน้าต่างนี้เมื่อ login เสร็จ</div></div></body></html>`);
+  pop.document.close();
+  const d = pop.document;
+  d.querySelectorAll('button[data-v]').forEach(b => b.onclick = async () => { const v = b.getAttribute('data-v'); try { await pop.navigator.clipboard.writeText(v); } catch { try { const t = d.createElement('textarea'); t.value = v; d.body.appendChild(t); t.select(); d.execCommand('copy'); t.remove(); } catch { } }
+    b.classList.add('ok'); const k = b.querySelector('b'); k.textContent = '✓'; setTimeout(() => { b.classList.remove('ok'); k.textContent = '📋'; }, 1500); });
+  d.getElementById('go').onclick = () => { const w = pop.opener ? pop.opener.open(c.url, 'lfyfa', `popup=yes,width=${sw - pw},height=${sh},left=${left},top=${top}`) : null; if (!w) pop.open(c.url, '_blank'); };
+  if (!site) d.getElementById('go').style.outline = '3px solid #F59E0B';
+  try { pop.focus(); } catch { }
 }
