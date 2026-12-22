@@ -299,400 +299,496 @@ export const AMIGO_GUIDES = [
 "aud": "internal",
 "page": "building",
 "title": "How to Create Account",
-"sub": "สร้างร้านใหม่ใน Restaurant Portal (ตัวอย่าง: Charng Thai Restaurant, Hackensack)",
-"video": "amigo/create-store/video-c1.mp4",
+"sub": "สร้างร้านใหม่ด้วย Launch แบบใหม่ (Bring your next restaurant over) · ตัวอย่าง: Pho Time, Wetherill Park",
+"video": "amigo/create-store/video-c2.mp4",
 "mins": 8,
 "sections": [
 {
-"t": "เตรียมข้อมูล",
+"t": "สร้างร้านใหม่ (Launch แบบใหม่)",
 "from": 1,
 "to": 6
 },
 {
-"t": "สร้างร้าน & Launch 8 ขั้น",
+"t": "Restaurant basics & Ordering methods",
 "from": 7,
-"to": 23
+"to": 17
 },
 {
-"t": "ตั้งค่าร้านเพิ่มเติม",
-"from": 24,
-"to": 33
+"t": "เมนู",
+"from": 18,
+"to": 21
+},
+{
+"t": "Taking orders · ข้อมูลร้าน · Stripe",
+"from": 22,
+"to": 27
+},
+{
+"t": "Offers & Go live",
+"from": 28,
+"to": 32
+},
+{
+"t": "ตั้งค่าหลัง Go live",
+"from": 33,
+"to": 42
 },
 {
 "t": "สร้างเว็บไซต์",
-"from": 34,
-"to": 41
+"from": 43,
+"to": 50
 }
 ],
 "steps": [
 {
 "n": 1,
-"t": "เปิดเครื่องมือที่ต้องใช้",
-"d": "เปิด Chrome › All Bookmarks › โฟลเดอร์ Restaurant Migration เปิด 2 อย่าง: ชีต 4 shop a week และ Restaurant Portal",
-"en": "Open the tools",
-"ed": "First, open Chrome. In All Bookmarks, go to Restaurant Migration. You need the 4 shop a week sheet and the restaurant portal.",
-"img": "amigo/create-store/s01.jpg",
-"at": 11
+"t": "เริ่มสร้างร้านใหม่",
+"d": "ใน Restaurant Portal เปิด Dashboard แล้วกด New Restaurant",
+"en": "Start a new restaurant",
+"ed": "In the restaurant portal, open the dashboard, then click New Restaurant.",
+"img": "amigo/create-store/v2/s01.jpg",
+"at": 5
 },
 {
 "n": 2,
-"t": "Restaurant Portal",
-"d": "ใน Restaurant Portal กด + New Restaurant ที่เมนูซ้าย",
-"en": "Restaurant portal",
-"ed": "On the restaurant portal, click New Restaurant in the left menu.",
-"img": "amigo/create-store/s02.jpg",
-"at": 21
+"t": "เอาติ๊กออก",
+"d": "หน้า Bring your next restaurant over เอาติ๊ก Launch offers และ Loyalty points ออก (ไปตั้งตามระบบเก่าทีหลัง) และไม่ต้องติ๊ก Same brand เพราะจะใช้เมนู โลโก้ และเว็บร่วมกับร้านอื่น",
+"en": "Untick the extras",
+"ed": "On Bring your next restaurant over, untick Launch offers and Loyalty points. You set them later, from the OLD system. Leave Same brand off: it shares another store's menu, logo and web address.",
+"img": "amigo/create-store/v2/s02.jpg",
+"at": 10
 },
 {
 "n": 3,
-"t": "เลือกร้านจากชีต",
-"d": "ในชีตเปิดแท็บ USA แล้วหาร้านที่จะตั้งค่า (ตัวอย่าง: Charng Thai Restaurant, Hackensack)",
-"en": "Pick the restaurant from the sheet",
-"ed": "In the sheet, open the USA tab and find the restaurant you will set up. Here, it's Charng Thai Restaurant in Hackensack.",
-"img": "amigo/create-store/s03.jpg",
-"at": 27
+"t": "ค้นหาร้าน",
+"d": "พิมพ์ชื่อร้าน แล้วเลือกร้านที่ที่อยู่ตรง ข้อมูลดึงมาจาก Google",
+"en": "Find the restaurant",
+"ed": "Type the restaurant name, and pick the one with the right address. The details come from Google.",
+"img": "amigo/create-store/v2/s03.jpg",
+"at": 22
 },
 {
 "n": 4,
-"t": "New restaurant: ข้อมูลพื้นฐาน",
-"d": "พิมพ์ชื่อร้านแล้วเลือกจากรายการของ Google ที่อยู่จะขึ้นเอง ตรวจถนน เมือง รัฐ และรหัสไปรษณีย์ให้ถูก",
-"en": "New restaurant: basic information",
-"ed": "Type the restaurant name and pick it from the Google list. The address fills in by itself. Check the street, city, state and postal code.",
-"img": "amigo/create-store/s04.jpg",
-"at": 37
+"t": "ระบบนำเข้าข้อมูลเอง",
+"d": "ระบบดึงที่อยู่ เวลาเปิด เบอร์โทร รูป และเมนูให้เอง รอประมาณ 1 นาที",
+"en": "Import runs by itself",
+"ed": "Food Amigo imports the address, opening hours, phone, photos and menu. Wait about one minute.",
+"img": "amigo/create-store/v2/s04.jpg",
+"at": 31
 },
 {
 "n": 5,
-"t": "หาร้านเดิมใน Admin",
-"d": "เปิด Admin Panel › Admin USA ค้นชื่อร้านแล้วเปิด นี่คือร้านเดิมที่เราจะลอกข้อมูลมา",
-"en": "Find the old store in Admin",
-"ed": "Now open Admin Panel, then Admin USA. Search for the restaurant name and open it. This is the old store, where we copy the information from.",
-"img": "amigo/create-store/s05.jpg",
-"at": 48
+"t": "หน้าสั่งอาหารพร้อมแล้ว",
+"d": "กด Take me to my ordering page ดูหน้าร้าน แล้วกด Looks good, take me to the dashboard",
+"en": "Ordering page is ready",
+"ed": "Click Take me to my ordering page. Have a look, then click Looks good, take me to the dashboard.",
+"img": "amigo/create-store/v2/s05.jpg",
+"at": 41
 },
 {
 "n": 6,
-"t": "คัดลอกลิงก์ Smart Menu Order",
-"d": "ไปที่ Publishing › Smart links แล้วกดคัดลอกลิงก์ Smart Menu Order เก็บไว้ใช้นำเข้าเมนูตอน Step 5",
-"en": "Copy the Smart Menu Order link",
-"ed": "Go to Publishing, Smart links, and copy the Smart Menu Order link. We will use it later to import the menu.",
-"img": "amigo/create-store/s06.jpg",
-"at": 66
+"t": "เปิด Launch checklist",
+"d": "เข้า Dashboard แล้วไปที่ Launch จะเห็นรายการ Get … live ที่ต้องทำก่อนเปิดร้าน",
+"en": "Open the Launch checklist",
+"ed": "The dashboard opens. Go to Launch. The Get live checklist shows the steps before go-live.",
+"img": "amigo/create-store/v2/s06.jpg",
+"at": 51
 },
 {
 "n": 7,
-"t": "สร้างร้าน",
-"d": "กลับมาที่ Portal ตรง Brand เลือก Create a new brand แล้วกด Create restaurant จากนั้นเปิดเมนู Launch",
-"en": "Create the restaurant",
-"ed": "Back in the portal, under Brand, choose Create a new brand. Then click Create restaurant, and open Launch.",
-"img": "amigo/create-store/s07.jpg",
-"at": 75
+"t": "หาโลโก้",
+"d": "ค้นชื่อร้านใน Google เปิดเพจ Facebook ของร้าน แล้วเปิดรูปโปรไฟล์",
+"en": "Find the logo",
+"ed": "Find the logo. Search the restaurant on Google, open its Facebook page, and open the profile picture.",
+"img": "amigo/create-store/v2/s07.jpg",
+"at": 60
 },
 {
 "n": 8,
-"t": "Step 1: Location",
-"d": "ตรวจข้อมูลที่ตั้งร้าน แล้วกด Next task",
-"en": "Step 1: Location",
-"ed": "Step 1, Location. Check the details, then click Next task.",
-"img": "amigo/create-store/s08.jpg",
-"at": 84
+"t": "แคปโลโก้",
+"d": "แคปหน้าจอเฉพาะโลโก้ด้วย Command + Shift + 4",
+"en": "Screenshot the logo",
+"ed": "Take a screenshot of the logo with Command, Shift, 4.",
+"img": "amigo/create-store/v2/s08.jpg",
+"at": 71
 },
 {
 "n": 9,
-"t": "Step 2: Identity",
-"d": "เลือกประเภทร้าน และเลือกประเภทอาหาร (ตัวอย่าง: Thai) แล้วกด Next task",
-"en": "Step 2: Identity",
-"ed": "Step 2, Identity. Choose the restaurant type, and pick the cuisine. Here, it's Thai. Then click Next task.",
-"img": "amigo/create-store/s09.jpg",
-"at": 90
+"t": "อัปโหลดโลโก้",
+"d": "กลับมาที่ Restaurant basics กด Upload a logo แล้วเลือกรูปที่แคปไว้",
+"en": "Upload the logo",
+"ed": "Back in Restaurant basics, click Upload a logo, and choose the screenshot.",
+"img": "amigo/create-store/v2/s09.jpg",
+"at": 78
 },
 {
 "n": 10,
-"t": "Step 3: Brand – หาโลโก้",
-"d": "ชื่อร้านขึ้นให้แล้ว หาโลโก้และรูปจาก Google และหน้า Facebook ของร้าน บันทึกรูปโลโก้ลงเครื่อง",
-"en": "Step 3: Brand - find the logo",
-"ed": "Step 3, Brand. The name is already filled in. To get the logo and photos, search for the restaurant on Google, and check its Facebook page. Save the logo image to your computer.",
-"img": "amigo/create-store/s10.jpg",
-"at": 99
+"t": "เลือกสีแบรนด์",
+"d": "กด Change colour เลือกสีจากโลโก้ ตรวจรูปและประเภทอาหาร แล้วกด Save",
+"en": "Pick the brand colour",
+"ed": "Click Change colour, and pick a colour from the logo. Check the photos and cuisine, then Save.",
+"img": "amigo/create-store/v2/s10.jpg",
+"at": 86
 },
 {
 "n": 11,
-"t": "Step 3: อัปโหลดโลโก้และรูป",
-"d": "อัปโหลดโลโก้ ตรวจสีหลัก (Primary colour) และใส่รูปใน Gallery แล้วกด Next task",
-"en": "Step 3: Upload logo and photos",
-"ed": "Upload the logo, check the primary colour, and add some gallery photos. Then click Next task.",
-"img": "amigo/create-store/s11.jpg",
-"at": 129
+"t": "Ordering methods: Pickup",
+"d": "Pickup เปิดอยู่ ตั้งเวลาเตรียมอาหารและเวลารับเองให้เหมือนระบบเก่า",
+"en": "Ordering methods: Pickup",
+"ed": "Ordering methods. Pickup is on. Set the preparation time and the pickup times, the same as the OLD system.",
+"img": "amigo/create-store/v2/s11.jpg",
+"at": 95
 },
 {
 "n": 12,
-"t": "Step 4: Location details",
-"d": "ใส่เบอร์โทรและอีเมลร้าน ตั้งเวลาเตรียมอาหารสำหรับ Pickup ตรวจ Order timing, VAT rate และเวลาเปิด–ปิด แล้วกด Next task",
-"en": "Step 4: Location details",
-"ed": "Step 4, Location details. Enter the phone number and email, and set the preparation time for pickup. Check the order timing, the VAT rate, and the opening hours. Then click Next task.",
-"img": "amigo/create-store/s12.jpg",
-"at": 137
+"t": "Delivery",
+"d": "ถ้าระบบเก่ามีส่ง ให้เปิด Delivery ใส่โซนแรกพร้อมค่าส่งและยอดขั้นต่ำ โซนที่เหลือ Recorder จะ copy จากระบบเก่าให้ทีหลัง",
+"en": "Delivery",
+"ed": "Turn on Delivery if the OLD store delivers. Add one zone with the delivery fee and minimum order. The Recorder copies all the OLD zones later.",
+"img": "amigo/create-store/v2/s12.jpg",
+"at": 105
 },
 {
 "n": 13,
-"t": "Step 5: นำเข้าเมนู",
-"d": "เลือก Import from a platform › GloriaFood วางลิงก์ Smart Menu ที่คัดลอกไว้ แล้วกด Start import ใช้เวลาประมาณ 2 นาที",
-"en": "Step 5: Import the menu",
-"ed": "Step 5, Menu. Choose Import from a platform, and select GloriaFood. Paste the Smart Menu link you copied, and click Start import. It takes about two minutes.",
-"img": "amigo/create-store/s13.jpg",
-"at": 152
+"t": "เทียบกับระบบเก่า",
+"d": "ดูในระบบเก่า Services & opening hours: Delivery zones, Table reservation และ On premise",
+"en": "Check services in OLD",
+"ed": "Compare with the OLD admin, Services and opening hours: delivery zones, table reservation, and on premise.",
+"img": "amigo/create-store/v2/s13.jpg",
+"at": 116
 },
 {
 "n": 14,
-"t": "Step 6: Domain",
-"d": "เมื่อเมนูพร้อมกด Continue ที่ Domain เลือก generic domain และตรวจชื่อร้านในลิงก์เว็บ",
-"en": "Step 6: Domain",
-"ed": "When the menu is ready, click Continue. Step 6, Domain. Use the generic domain, and check the restaurant name in the web address.",
-"img": "amigo/create-store/s14.jpg",
-"at": 166
+"t": "Scheduled orders",
+"d": "เปิด ASAP และ Scheduled orders สั่งล่วงหน้าได้ 7 วัน แล้วกด Save",
+"en": "Scheduled orders",
+"ed": "Keep ASAP and Scheduled orders on, with order ahead up to seven days. Then Save.",
+"img": "amigo/create-store/v2/s14.jpg",
+"at": 126
 },
 {
 "n": 15,
-"t": "Step 7: Online payment",
-"d": "เลือก Yes ดูบัญชี Stripe ของร้านได้ที่ Admin › Payments › Other providers (ต้องเป็น Stripe Connect active)",
-"en": "Step 7: Online payment",
-"ed": "Step 7, Online payment. Choose Yes. To find the restaurant's Stripe account, check Admin, Payments, Other providers. Stripe Connect is active.",
-"img": "amigo/create-store/s15.jpg",
-"at": 177
+"t": "เวลาเปิด-ปิด",
+"d": "เวลาเปิดดึงมาจาก Google ตรวจให้ตรงกับระบบเก่า แล้วกด Save",
+"en": "Opening hours",
+"ed": "Opening hours come from Google. Check them against the OLD system, then Save.",
+"img": "amigo/create-store/v2/s15.jpg",
+"at": 134
 },
 {
 "n": 16,
-"t": "หาบัญชี Stripe",
-"d": "เปิด Stripe dashboard แล้วค้นชื่อร้าน",
-"en": "Find the Stripe account",
-"ed": "Open the Stripe dashboard, and search for the restaurant name.",
-"img": "amigo/create-store/s16.jpg",
-"at": 189
+"t": "ภาษี",
+"d": "GST, ราคาเมนูรวมภาษี, ภาษีเมนู 10%, ภาษีค่าส่ง 0% แล้วกด Save",
+"en": "Taxes",
+"ed": "Taxes: GST, menu prices include tax, ten percent on menu items, and zero on the delivery fee. Save.",
+"img": "amigo/create-store/v2/s16.jpg",
+"at": 139
 },
 {
 "n": 17,
-"t": "Stripe: ดูรายการจ่ายเงินล่าสุด",
-"d": "ที่ Connected accounts เปิดร้านนั้น › แท็บ Payments จะเห็นยอดและเวลาของรายการล่าสุด",
-"en": "Stripe: check the latest payments",
-"ed": "In Connected accounts, open the restaurant, and go to the Payments tab. Here you can see the latest payments, with the amount and the time.",
-"img": "amigo/create-store/s17.jpg",
-"at": 202
+"t": "Web address",
+"d": "เลือก Use a free address พิมพ์ชื่อร้านคั่นด้วยขีด ดูว่าขึ้น Available แล้วกด Save",
+"en": "Web address",
+"ed": "Web address: use a free address. Type the restaurant name with hyphens, check it says Available, then Save.",
+"img": "amigo/create-store/v2/s17.jpg",
+"at": 147
 },
 {
 "n": 18,
-"t": "เทียบกับประวัติออเดอร์",
-"d": "ก่อนเชื่อมต่อ ให้เทียบยอดกับประวัติออเดอร์ใน Admin เดิม: Reports › List View › Online orders",
-"en": "Compare with the order history",
-"ed": "Before you connect, compare these payments with the order history in the old Admin. Go to Reports, List View, then Online orders.",
-"img": "amigo/create-store/s18.jpg",
-"at": 212
+"t": "ตรวจเมนู",
+"d": "เทียบหมวดและรายการอาหารกับเมนูในระบบเก่า",
+"en": "Check the menu",
+"ed": "Menu: check the categories and dishes against the menu in the OLD admin.",
+"img": "amigo/create-store/v2/s18.jpg",
+"at": 154
 },
 {
 "n": 19,
-"t": "Stripe: ยอดล่าสุด",
-"d": "ตัวอย่าง: ใน Stripe ยอดล่าสุดคือ 40.47, 40.47, 31.46, 47.23, 31.50 ดอลลาร์",
-"en": "Stripe: latest payments",
-"ed": "In Stripe, the latest payments are 40.47, 40.47, 31.46, 47.23, and 31.50 dollars.",
-"img": "amigo/create-store/s19.jpg",
-"at": 223
+"t": "นำเข้าเมนู",
+"d": "ถ้าเมนูไม่ตรง ไปที่ Menu › Import เลือก GloriaFood วางลิงก์ Smart Menu Order จากระบบเก่า (Publishing › Smart links) แล้วกด Import",
+"en": "Import the menu",
+"ed": "If the menu is wrong, open Menu, then Import. Provider: GloriaFood. Paste the Smart Menu Order link from the OLD admin, Publishing, Smart links. Click Import.",
+"img": "amigo/create-store/v2/s19.jpg",
+"at": 163
 },
 {
 "n": 20,
-"t": "Admin: ประวัติออเดอร์",
-"d": "ใน Admin ยอดตรงกันและเรียงเหมือนกัน ชั่วโมงอาจต่างเพราะ Stripe ใช้ time zone อื่น แต่นาทีต้องตรง ออเดอร์ที่ Missed จะขึ้นใน Stripe ว่า canceled",
-"en": "Admin: order history",
-"ed": "In the Admin order history, the totals are the same, in the same order. The hour looks different, because Stripe shows a different time zone, but the minutes match. The latest order was missed, so Stripe shows it as canceled.",
-"img": "amigo/create-store/s20.jpg",
-"at": 237
+"t": "นำเข้าเมนูเสร็จ",
+"d": "รอจนขึ้น Menu imported แล้วเปิด Manage menus",
+"en": "Menu imported",
+"ed": "Wait for Menu imported, then open Manage menus.",
+"img": "amigo/create-store/v2/s20.jpg",
+"at": 175
 },
 {
 "n": 21,
-"t": "ตรงกัน? คัดลอก Account ID",
-"d": "ถ้าตรงกันแปลว่าเป็นบัญชี Stripe ที่ถูกต้อง กด Copy ID เพื่อคัดลอก Account ID",
-"en": "Matches? Copy the account ID",
-"ed": "Everything matches, so this is the right Stripe account. Now, click Copy ID, to copy the account ID.",
-"img": "amigo/create-store/s21.jpg",
-"at": 252
+"t": "ลบหมวดที่เกิน",
+"d": "เทียบกับเมนูเก่า ลบหมวดที่ระบบเก่าไม่มี: กดไอคอนตั้งค่า › Delete › Confirm",
+"en": "Delete extra categories",
+"ed": "Compare with the OLD menu. Delete the categories that are not in the OLD menu: click the settings icon, Delete, then Confirm.",
+"img": "amigo/create-store/v2/s21.jpg",
+"at": 179
 },
 {
 "n": 22,
-"t": "เชื่อมบัญชี Stripe",
-"d": "กลับไป Step 7 เลือก Connect an existing Stripe account วาง Account ID กด Find account ตรวจรายละเอียด แล้วกด Connect this account",
-"en": "Connect the Stripe account",
-"ed": "Back in Step 7, choose Connect an existing Stripe account. Paste the account ID, click Find account, check the details, and click Connect this account.",
-"img": "amigo/create-store/s22.jpg",
-"at": 262
+"t": "Taking orders",
+"d": "สแกน QR ด้วยแท็บเล็ต ตรวจ Staff login แล้วกด Send test order จากนั้นกด Continue",
+"en": "Taking orders",
+"ed": "Taking orders: scan the QR code with the tablet, check the staff login, and send a test order. Then Continue.",
+"img": "amigo/create-store/v2/s22.jpg",
+"at": 190
 },
 {
 "n": 23,
-"t": "Step 8: Go Live",
-"d": "ตรวจว่าทุกข้อมีเครื่องหมายถูกสีเขียว แล้วกด Go Live",
-"en": "Step 8: Go Live",
-"ed": "Step 8, Go Live. Make sure every item has a green tick, then click Go Live.",
-"img": "amigo/create-store/s23.jpg",
-"at": 274
+"t": "ข้อมูลทางการ",
+"d": "Official details and policy: ตรวจชื่อและที่อยู่ แก้ Terms & conditions ถ้าจำเป็น แล้ว Save",
+"en": "Official details",
+"ed": "Official details and policy: check the legal name and address. Edit the Terms and conditions if needed, and Save.",
+"img": "amigo/create-store/v2/s23.jpg",
+"at": 200
 },
 {
 "n": 24,
-"t": "ตรวจ Tax & Currency",
-"d": "ไปที่ My info › Tax & Currency เทียบภาษีกับร้านเดิมใน Admin (Taxation) ตัวอย่าง: Sales tax 7.375%",
-"en": "Check Tax & Currency",
-"ed": "Now, check the settings. Go to My info, then Tax and Currency. Compare the tax with the old store in Admin, under Taxation. Here, the sales tax is 7.375 percent.",
-"img": "amigo/create-store/s24.jpg",
-"at": 281
+"t": "เบอร์โทรและอีเมล",
+"d": "copy เบอร์โทรและอีเมลร้านจากระบบเก่า (Restaurant basics) แล้วกด Save",
+"en": "Phone and email",
+"ed": "Copy the phone number and the store email from the OLD admin, Restaurant basics. Then Save.",
+"img": "amigo/create-store/v2/s24.jpg",
+"at": 210
 },
 {
 "n": 25,
-"t": "ตั้งอัตราภาษี",
-"d": "ตั้ง Default rate ให้ตรงกับร้านเดิม และตั้ง Delivery fee tax เป็น 0% แล้ว Save และยืนยัน",
-"en": "Set the tax rate",
-"ed": "Set the default rate to match, and set the delivery fee tax to zero percent. Save, and confirm the change.",
-"img": "amigo/create-store/s25.jpg",
-"at": 299
+"t": "หาบัญชี Stripe",
+"d": "Payments ต้องใช้บัญชี Stripe เปิด Stripe dashboard แล้วค้นชื่อร้านใน Connected accounts",
+"en": "Find the Stripe account",
+"ed": "Payments needs the Stripe account. Open the Stripe dashboard, and search the restaurant in Connected accounts.",
+"img": "amigo/create-store/v2/s25.jpg",
+"at": 219
 },
 {
 "n": 26,
-"t": "เวลาเปิด–ปิด & Order methods",
-"d": "ตรวจเวลาเปิด–ปิด ถ้าร้านเดิมมี Pickup แต่ไม่มี Delivery ให้ไป Order settings › Order Methods ปิด Delivery แล้ว Save",
-"en": "Opening hours & order methods",
-"ed": "Check the opening hours. In the old Admin, this store has pickup but no delivery. So in Order settings, Order Methods, turn off Delivery, and save.",
-"img": "amigo/create-store/s26.jpg",
-"at": 308
+"t": "เทียบยอดล่าสุด",
+"d": "เปิดบัญชี › Payments เทียบกับออเดอร์ล่าสุดในระบบเก่า (Reports › Orders) ต้องตรงกัน",
+"en": "Check the latest payments",
+"ed": "Open the account, then Payments. Compare with the latest orders in the OLD admin, Reports, Orders. They should match.",
+"img": "amigo/create-store/v2/s26.jpg",
+"at": 229
 },
 {
 "n": 27,
-"t": "อีเมลแจ้ง Missed order",
-"d": "ที่ Missed orders ใส่อีเมลร้าน เพื่อให้ร้านได้อีเมลเตือนเมื่อมีออเดอร์ที่ไม่ได้รับ",
-"en": "Missed order emails",
-"ed": "In Missed orders, add the restaurant's email, so they get an alert if an order is missed.",
-"img": "amigo/create-store/s27.jpg",
-"at": 324
+"t": "เชื่อมบัญชี Stripe",
+"d": "copy Account ID มาวางใน Payments กด Find account › Connect this account ตั้ง Tips 0% แล้ว Save",
+"en": "Connect the Stripe account",
+"ed": "Copy the account ID. Paste it in Payments, click Find account, then Connect this account. Tips zero percent. Save.",
+"img": "amigo/create-store/v2/s27.jpg",
+"at": 239
 },
 {
 "n": 28,
-"t": "Payment methods & Tips",
-"d": "ตรวจ Payment methods และตั้ง Tips (ตัวอย่าง: default tip 5%)",
-"en": "Payment methods & tips",
-"ed": "Check Payment methods, and set the tips. Here, the default tip is 5 percent.",
-"img": "amigo/create-store/s28.jpg",
-"at": 333
+"t": "Launch offers",
+"d": "ดูโปรในระบบเก่า (Marketing tools) เปิดเฉพาะโปรที่ร้านมี แล้วกด Save",
+"en": "Launch offers",
+"ed": "Launch offers: check the promotions in the OLD admin, Marketing tools. Keep only the offers the store had, then Save.",
+"img": "amigo/create-store/v2/s28.jpg",
+"at": 249
 },
 {
 "n": 29,
-"t": "Service fee",
-"d": "ดู Service fee ใน Admin เดิม (ตัวอย่าง 5%) แล้วตั้งให้เท่ากันที่ Fees แล้ว Save",
-"en": "Service fee",
-"ed": "Check the service fee in Admin. It's 5 percent, so set the same in Fees, and save.",
-"img": "amigo/create-store/s29.jpg",
-"at": 341
+"t": "Loyalty program",
+"d": "ถ้าระบบเก่าไม่มี ให้ปิด Loyalty program แล้วกด Save",
+"en": "Loyalty program",
+"ed": "Loyalty program: turn it off if the OLD store had none. Save.",
+"img": "amigo/create-store/v2/s29.jpg",
+"at": 259
 },
 {
 "n": 30,
-"t": "Printed receipt",
-"d": "เลือกสิ่งที่จะแสดงบนใบเสร็จที่พิมพ์ แล้ว Save",
-"en": "Printed receipt",
-"ed": "In Printed receipt, choose what to show on the receipt, and save.",
-"img": "amigo/create-store/s30.jpg",
-"at": 355
+"t": "ยืนยันเมนู",
+"d": "ตรวจเมนูอีกครั้ง แล้วกด The menu looks right",
+"en": "The menu looks right",
+"ed": "Check the menu again, then click The menu looks right.",
+"img": "amigo/create-store/v2/s30.jpg",
+"at": 264
 },
 {
 "n": 31,
-"t": "Staff credentials",
-"d": "ตั้ง Username และ Password ที่ร้านจะใช้เข้าแอปรับออเดอร์ แล้ว Save",
-"en": "Staff credentials",
-"ed": "In Staff credentials, set the username and password the restaurant will use for the order-taking app. Then save.",
-"img": "amigo/create-store/s31.jpg",
-"at": 363
+"t": "Go live",
+"d": "อ่านสรุป แล้วกด Go live now ร้านเปิดแล้ว และเริ่มช่วงทดลองใช้ฟรี",
+"en": "Go live",
+"ed": "Go live: read the summary, and click Go live now. The store is live, and the free trial starts.",
+"img": "amigo/create-store/v2/s31.jpg",
+"at": 268
 },
 {
 "n": 32,
-"t": "ตรวจ Marketing & Offers",
-"d": "ดู Marketing, Promo codes และ Offers ว่าไม่มีอะไรตกหล่น",
-"en": "Check marketing & offers",
-"ed": "Have a quick look at Marketing, Promo codes, and Offers, to make sure nothing is missing.",
-"img": "amigo/create-store/s32.jpg",
-"at": 373
+"t": "You're live",
+"d": "Dashboard ขึ้น You're live ต่อไปตรวจการตั้งค่าในเมนูซ้าย",
+"en": "You're live",
+"ed": "The dashboard shows You're live. Next, check the settings in the left menu.",
+"img": "amigo/create-store/v2/s32.jpg",
+"at": 274
 },
 {
 "n": 33,
-"t": "ทดสอบ Orders Portal & หน้าร้านออนไลน์",
-"d": "ลองล็อกอิน Orders Portal แล้วเปิดลิงก์หน้าร้านออนไลน์ ตรวจเมนู",
-"en": "Test the Orders Portal & online store",
-"ed": "Test that you can log in to the Orders Portal. Then open the online store link, and check the menu.",
-"img": "amigo/create-store/s33.jpg",
-"at": 391
+"t": "Tax & Currency",
+"d": "My info › Tax & currency: GST, รวมในราคาเมนู, ภาษีค่าส่ง 0%",
+"en": "Tax & Currency",
+"ed": "My info, Tax and currency: check GST, included in menu prices, and delivery fee tax zero percent.",
+"img": "amigo/create-store/v2/s33.jpg",
+"at": 279
 },
 {
 "n": 34,
+"t": "Order Methods",
+"d": "Order settings › Order Methods: ตรวจ Pickup และ Table ordering เปิด Table ordering เฉพาะร้านที่มี Dine-in",
+"en": "Order Methods",
+"ed": "Order settings, Order Methods: check Pickup and Table ordering. Turn on Table ordering only if the store has dine-in.",
+"img": "amigo/create-store/v2/s34.jpg",
+"at": 287
+},
+{
+"n": 35,
+"t": "อีเมล Missed order",
+"d": "Missed orders: เพิ่มอีเมลร้านจากระบบเก่า (Notifications) แล้วกด Save",
+"en": "Missed order emails",
+"ed": "Missed orders: add the store email from the OLD admin, Notifications. Then Save.",
+"img": "amigo/create-store/v2/s35.jpg",
+"at": 296
+},
+{
+"n": 36,
+"t": "Payment methods",
+"d": "ตั้งให้ตรงกับระบบเก่า ร้านนี้ไม่รับเงินสด จึงปิด Cash แล้วกด Confirm",
+"en": "Payment methods",
+"ed": "Payment methods: match the OLD system. Here the OLD store has no cash, so turn off cash payments and Confirm.",
+"img": "amigo/create-store/v2/s36.jpg",
+"at": 305
+},
+{
+"n": 37,
+"t": "Tips",
+"d": "เปิด Allow tips เลือก 0% แล้ว Save",
+"en": "Tips",
+"ed": "Tips: allow tips, with zero percent pre-selected. Save.",
+"img": "amigo/create-store/v2/s37.jpg",
+"at": 314
+},
+{
+"n": 38,
+"t": "Service fee",
+"d": "ดูค่าธรรมเนียมในระบบเก่า ถ้าไม่มี ให้เลือก No service fee แล้ว Save",
+"en": "Service fee",
+"ed": "Fees: check the service fees in the OLD admin. If there are none, choose No service fee, and Save.",
+"img": "amigo/create-store/v2/s38.jpg",
+"at": 319
+},
+{
+"n": 39,
+"t": "Staff credentials",
+"d": "Username = อีเมลร้าน, Password = รหัสมาตรฐานของ LFY แล้วกด Save",
+"en": "Staff credentials",
+"ed": "Staff credentials: the username is the store email, and the password is the LFY default. Save.",
+"img": "amigo/create-store/v2/s39.jpg",
+"at": 328
+},
+{
+"n": 40,
+"t": "Terminal",
+"d": "Time to accept 10 นาที, เสียงออเดอร์ใหม่ Repeat every 5 seconds, เปิด Keep alerting และ Hide revenue and tips",
+"en": "Terminal",
+"ed": "Terminal: time to accept an order, ten minutes. New order sound, repeat every five seconds. Keep alerting, and hide revenue and tips, on.",
+"img": "amigo/create-store/v2/s40.jpg",
+"at": 337
+},
+{
+"n": 41,
+"t": "Promo codes",
+"d": "Marketing › Promo codes › Promo email sign up: ตั้งส่วนลดสมัครสมาชิกให้เหมือนระบบเก่า แล้วกด Save",
+"en": "Promo codes",
+"ed": "Marketing, Promo codes, Promo email sign up: set the sign-up discount like the OLD store, and Save.",
+"img": "amigo/create-store/v2/s41.jpg",
+"at": 348
+},
+{
+"n": 42,
+"t": "Launch เสร็จครบ",
+"d": "Launch ขึ้นว่าเสร็จครบแล้ว กลับไปที่ Home แล้วไปสร้างเว็บไซต์",
+"en": "Everything's done",
+"ed": "Launch now shows everything's done. Go back to Home, and build the website.",
+"img": "amigo/create-store/v2/s42.jpg",
+"at": 359
+},
+{
+"n": 43,
 "t": "Website: Storefront",
 "d": "สร้างเว็บไซต์: Website › Storefront เลือกประเภทร้าน ตรวจ District และพื้นที่ ใส่ 3 เมนูขายดี แล้วกด Generate ให้ระบบเขียนข้อความ",
 "en": "Website: Storefront",
 "ed": "Next, build the website. Go to Website, then Storefront. Pick the restaurant type, check the district and areas, and add the top three dishes. Use Generate to fill in the text.",
 "img": "amigo/create-store/s34.jpg",
-"at": 403
+"at": 363
 },
 {
-"n": 35,
+"n": 44,
 "t": "ดูข้อมูลเพิ่มใน Admin",
 "d": "ถ้าต้องการข้อมูลเพิ่ม กลับไปดูร้านเดิมใน Admin",
 "en": "Check details in Admin",
 "ed": "If you need more details, check the old store in Admin again.",
 "img": "amigo/create-store/s35.jpg",
-"at": 417
+"at": 377
 },
 {
-"n": 36,
+"n": 45,
 "t": "ระบบสร้างเว็บไซต์ให้",
 "d": "ระบบสร้างเว็บไซต์อัตโนมัติ ใช้เวลาประมาณ 1 นาที",
 "en": "Website is generated",
 "ed": "The website is created automatically. This takes about a minute.",
 "img": "amigo/create-store/s36.jpg",
-"at": 423
+"at": 383
 },
 {
-"n": 37,
+"n": 46,
 "t": "แก้ Layout & Publish",
 "d": "ใน Layout editor ลบส่วนที่ไม่ใช้ เช่น Pop-up promo code ที่ว่างอยู่ แล้วกด Publish website changes",
 "en": "Edit layout & publish",
 "ed": "In the layout editor, remove the sections you don't need, like the empty promo code pop-ups. Then click Publish website changes.",
 "img": "amigo/create-store/s37.jpg",
-"at": 433
+"at": 393
 },
 {
-"n": 38,
+"n": 47,
 "t": "ดูตัวอย่างเว็บไซต์",
 "d": "เปิดเว็บไซต์ดูหน้าตา",
 "en": "Preview the website",
 "ed": "Open the website to check how it looks.",
 "img": "amigo/create-store/s38.jpg",
-"at": 445
+"at": 405
 },
 {
-"n": 39,
+"n": 48,
 "t": "สีธีม",
 "d": "ไปที่ Theme › Colors ปรับสีให้เข้ากับแบรนด์ แล้ว Save",
 "en": "Theme colours",
 "ed": "In Theme, then Colors, change the colours to match the brand, and save.",
 "img": "amigo/create-store/s39.jpg",
-"at": 451
+"at": 411
 },
 {
-"n": 40,
+"n": 49,
 "t": "อัปโหลดโลโก้เว็บ",
 "d": "ที่ Logo กดอัปโหลดรูปโลโก้ เลือกรูป แล้ว Save",
 "en": "Upload the logo",
 "ed": "In Logo, click to upload the logo image. Select it, and save.",
 "img": "amigo/create-store/s40.jpg",
-"at": 465
+"at": 425
 },
 {
-"n": 41,
+"n": 50,
 "t": "ตรวจครั้งสุดท้าย",
 "d": "เปิดเว็บไซต์อีกครั้ง โลโก้ สี และรูปต้องขึ้นครบ เสร็จแล้ว ร้านใหม่พร้อมใช้งาน 🎉",
 "en": "Final check",
 "ed": "Open the website again. The logo, colours and photos now show up. That's it. The new store is ready!",
 "img": "amigo/create-store/s41.jpg",
-"at": 477
+"at": 437
 }
 ]
 },
