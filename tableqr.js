@@ -57,13 +57,15 @@ function fillGaps() { /* a lone number that could not be read: neighbours 3 and 
 }
 function csv() { const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; return 'TableNo,URL\n' + finalRows().map(r => q(padNo(r.name, ST.pad)) + ',' + q(r.url)).join('\n') + '\n'; }
 
-export function mountTableQr(host) {
+const VID = 'amigo/table-qr-csv/video.mp4';
+export function mountTableQr(host, opt = {}) {
   if (!host) return;
   const draw = () => { const R = finalRows(); const odd = R.filter(r => r.odd).length;
-    host.innerHTML = `<div class="card tqr"><h2 style="margin:0 0 4px">🧾 Table QR → CSV <small>โยน screenshot หน้า Tables แล้วได้ไฟล์ CSV (TableNo, URL)</small></h2>
+    host.innerHTML = `<div class="card tqr"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0 0 4px;flex:1">🧾 Table QR → CSV <small>copy หน้า Tables (หรือโยน screenshot) แล้วได้ไฟล์ CSV (TableNo, URL)</small></h2>${opt.getUrls ? `<button class="btn s ${ST.vid ? 'p' : ''}" id="tqrvid">▶ วิดีโอสอน (1:19)</button>` : ''}</div>
+      ${ST.vid ? '<video id="tqrv" controls playsinline style="width:100%;max-width:960px;border-radius:10px;background:#0F172A;margin:6px 0 10px"></video>' : ''}
       <p class="small muted" style="margin:0 0 6px">Food Amigo › Order settings › Order Methods › <b>Table ordering</b> › Tables · ร้านมีหลายโต๊ะให้เลื่อนแคปทีละหน้า แล้วโยนลงมาพร้อมกันได้ (โต๊ะซ้ำจะถูกรวมให้) · อ่านในเครื่องนี้ ไม่อัปโหลดรูปไปไหน</p>
       <p class="small" style="margin:0 0 10px;color:#9A3412">⚠️ ลิงก์ที่ผิดจะ<b>ไม่ขึ้น error</b> แต่จะโชว์ Table ล่าสุดที่เคยเปิดค้างไว้ — ต้องดูว่าเลข Table ตรงกับแถว และรอให้หน้าโหลดเสร็จก่อน (ระหว่างโหลดจะเห็นเลขโต๊ะเก่าแวบหนึ่ง) · ตัวพิมพ์เล็ก/ใหญ่ในลิงก์ใช้ได้เหมือนกัน</p>
-      <div class="tqrbest"><b>✅ วิธีแม่นที่สุด (ไม่มีทางอ่านผิด):</b> ที่หน้า Tables ของ Food Amigo คลิกที่ว่างบนหน้า → กด <b>⌘A</b> (เลือกทั้งหน้า) → <b>⌘C</b> → กลับมาที่นี่แล้วกด <b>⌘V</b> หรือวางในช่องนี้
+      <div class="tqrbest"><div><b>✅ วิธีแม่นที่สุด (ไม่มีทางอ่านผิด):</b> ที่หน้า Tables ของ Food Amigo คลิกที่ว่างบนหน้า → กด <b>⌘A</b> (เลือกทั้งหน้า) → <b>⌘C</b> → กลับมาที่นี่แล้วกด <b>⌘V</b> หรือวางในช่องนี้</div>
         <textarea id="tqrtx" rows="2" placeholder="วางข้อความที่ copy จากหน้า Tables ที่นี่ (⌘V)"></textarea>
         <span class="small muted">ระบบจะดึงลิงก์จากตัวหนังสือจริงทุกตัว · ถ้ามีโต๊ะเยอะ เลื่อนลงให้ครบก่อนกด ⌘A · ใช้รูป screenshot ด้านล่างเมื่อ copy ไม่ได้เท่านั้น</span></div>
       <label class="tqrdrop" id="tqrdrop"><input type="file" id="tqrf" accept="image/*" multiple hidden>
@@ -77,6 +79,8 @@ export function mountTableQr(host) {
           <td><span class="small muted">https://${esc(r.url.slice(8, r.url.lastIndexOf('/') + 1))}</span><input data-tqc="${i}" value="${esc(r.code)}" style="width:110px;font-family:monospace"> <a href="${esc(r.url)}" target="_blank" rel="noopener" class="small">ลองเปิด ↗</a>${r.odd ? ` <button class="btn s" data-tqok="${i}" title="เปิดแล้วเห็น Table ${esc(r.name)} ตรงกัน">✓ เปิดแล้วเห็น Table ${esc(r.name)}</button>` : ''}</td>
           <td><button class="btn s" data-tqd="${i}" title="ลบแถว">🗑</button></td></tr>`).join('')}</tbody></table>
         <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn p" id="tqrdl">⬇ Download CSV</button><button class="btn" id="tqrcp">📋 Copy CSV</button><button class="btn" id="tqradd">➕ เพิ่มแถว</button><button class="btn" id="tqrclr">🗑 ล้างทั้งหมด</button></div>` : ''}</div>`;
+    const vb = host.querySelector('#tqrvid'); if (vb) vb.onclick = () => { ST.vid = !ST.vid; draw(); };
+    const ve = host.querySelector('#tqrv'); if (ve && opt.getUrls) opt.getUrls([VID]).then(U => { if (U && U[VID]) ve.src = U[VID]; }).catch(() => { });
     const drop = host.querySelector('#tqrdrop'), inp = host.querySelector('#tqrf');
     const tx = host.querySelector('#tqrtx'); tx.onpaste = e => { const t = e.clipboardData.getData('text/plain'); if (t) { e.preventDefault(); e.stopPropagation(); runText(t); } }; tx.onchange = () => { if (tx.value.trim()) runText(tx.value); };
     inp.onchange = () => run([...inp.files]);
