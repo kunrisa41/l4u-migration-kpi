@@ -933,3 +933,7 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .tqrt{width:100%;border-collapse:collapse}.tqrt th,.tqrt td{padding:5px 8px;border-bottom:1px solid #E2E8F0;text-align:left}
 .tqrt tr.odd td{background:#FEF9C3}.tqrwarn{background:#FEF9C3;color:#854D0E;padding:3px 8px;border-radius:6px;font-size:13px}
 .tqrbest{background:#F0FDF4;border:1px solid #86EFAC;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.tqrbest textarea{width:100%;font-family:monospace}
+#amfas .fasg{margin-top:10px}#amfas .fash{font-weight:700;margin-bottom:6px}#amfas .fasl{display:flex;flex-wrap:wrap;gap:6px}
+#amfas .fas{background:#FFF7ED;border:1px solid #FDBA74;color:#7C2D12;border-radius:999px;padding:4px 10px;font-size:14px;display:inline-flex;align-items:center;gap:4px}
+#amfas .fas small{color:#9A3412;opacity:.8}#amfas .fasx{border:0;background:none;color:#9A3412;cursor:pointer;font-size:15px;padding:0 0 0 4px;line-height:1}
+#amfas .fasadd{margin-top:12px}#amfas .fasadd summary{cursor:pointer;color:#1D4ED8;font-weight:600}

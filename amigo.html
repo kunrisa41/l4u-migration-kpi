@@ -30,7 +30,7 @@ else {
   const alog = (kind, page) => fetch(FN.replace('amigo-share', 'access-log'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token, kind, page }, dev())) }).catch(() => {});
   // check the link first (also gets the Drive links), then show the full page with side tabs
   call({ paths: [] }).then(d => { const drive = d.drive || {};
-    alog('share_open', 'amigo'); mountGuides(el, getUrls, {}, null, { onPage: pg => alog('share_page', 'amigo/' + pg), mgr: false, get: id => drive[id], set: async () => {}, creds: async pw => { const r = await fetch(FN.replace('amigo-share', 'amigo-creds-unlock'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token, password: pw }, dev())) });
+    alog('share_open', 'amigo'); mountGuides(el, getUrls, {}, null, { onPage: pg => alog('share_page', 'amigo/' + pg), mgr: false, get: id => drive[id], set: async () => {}, stores: { list: async () => d.stores || [] }, creds: async pw => { const r = await fetch(FN.replace('amigo-share', 'amigo-creds-unlock'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token, password: pw }, dev())) });
       const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || ('ไม่สำเร็จ (' + r.status + ')')); return d.creds || []; } }); }).catch(() => {});
 }
 </script>
