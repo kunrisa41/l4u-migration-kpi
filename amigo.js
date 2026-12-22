@@ -300,7 +300,7 @@ export const AMIGO_GUIDES = [
 "page": "building",
 "title": "How to Create Account",
 "sub": "สร้างร้านใหม่ด้วย Launch แบบใหม่ (Bring your next restaurant over) · ตัวอย่าง: Pho Time, Wetherill Park",
-"video": "amigo/create-store/video-c2.mp4",
+"video": "amigo/create-store/video-c3.mp4",
 "mins": 8,
 "sections": [
 {
@@ -351,11 +351,11 @@ export const AMIGO_GUIDES = [
 },
 {
 "n": 2,
-"t": "เอาติ๊กออก",
-"d": "หน้า Bring your next restaurant over เอาติ๊ก Launch offers และ Loyalty points ออก (ไปตั้งตามระบบเก่าทีหลัง) และไม่ต้องติ๊ก Same brand เพราะจะใช้เมนู โลโก้ และเว็บร่วมกับร้านอื่น",
-"en": "Untick the extras",
-"ed": "On Bring your next restaurant over, untick Launch offers and Loyalty points. You set them later, from the OLD system. Leave Same brand off: it shares another store's menu, logo and web address.",
-"img": "amigo/create-store/v2/s02.jpg",
+"t": "เลือกแค่เรื่องโปร",
+"d": "Same as …: ดูแค่เรื่องโปร จะเอา Launch offers และ Loyalty points ที่ระบบเสนอหรือไม่ (ดูจากระบบเก่า) ห้ามกด Same brand เด็ดขาด เพราะจะใช้เมนู โลโก้ และเว็บร่วมกับร้านอื่น",
+"en": "Only decide on the promos",
+"ed": "Same as Thai Kasinee: only decide on the promos. Keep Launch offers and Loyalty points if the OLD store had them, untick them if not. Never tick Same brand. It shares another store's menu, logo and web address.",
+"img": "amigo/create-store/v3/s02.jpg",
 "at": 10
 },
 {
@@ -364,8 +364,8 @@ export const AMIGO_GUIDES = [
 "d": "พิมพ์ชื่อร้าน แล้วเลือกร้านที่ที่อยู่ตรง ข้อมูลดึงมาจาก Google",
 "en": "Find the restaurant",
 "ed": "Type the restaurant name, and pick the one with the right address. The details come from Google.",
-"img": "amigo/create-store/v2/s03.jpg",
-"at": 22
+"img": "amigo/create-store/v3/s03.jpg",
+"at": 24
 },
 {
 "n": 4,
@@ -374,7 +374,7 @@ export const AMIGO_GUIDES = [
 "en": "Import runs by itself",
 "ed": "Food Amigo imports the address, opening hours, phone, photos and menu. Wait about one minute.",
 "img": "amigo/create-store/v2/s04.jpg",
-"at": 31
+"at": 34
 },
 {
 "n": 5,
@@ -383,7 +383,7 @@ export const AMIGO_GUIDES = [
 "en": "Ordering page is ready",
 "ed": "Click Take me to my ordering page. Have a look, then click Looks good, take me to the dashboard.",
 "img": "amigo/create-store/v2/s05.jpg",
-"at": 41
+"at": 44
 },
 {
 "n": 6,
@@ -392,7 +392,7 @@ export const AMIGO_GUIDES = [
 "en": "Open the Launch checklist",
 "ed": "The dashboard opens. Go to Launch. The Get live checklist shows the steps before go-live.",
 "img": "amigo/create-store/v2/s06.jpg",
-"at": 51
+"at": 54
 },
 {
 "n": 7,
@@ -401,7 +401,7 @@ export const AMIGO_GUIDES = [
 "en": "Find the logo",
 "ed": "Find the logo. Search the restaurant on Google, open its Facebook page, and open the profile picture.",
 "img": "amigo/create-store/v2/s07.jpg",
-"at": 60
+"at": 62
 },
 {
 "n": 8,
@@ -410,7 +410,7 @@ export const AMIGO_GUIDES = [
 "en": "Screenshot the logo",
 "ed": "Take a screenshot of the logo with Command, Shift, 4.",
 "img": "amigo/create-store/v2/s08.jpg",
-"at": 71
+"at": 74
 },
 {
 "n": 9,
@@ -419,7 +419,7 @@ export const AMIGO_GUIDES = [
 "en": "Upload the logo",
 "ed": "Back in Restaurant basics, click Upload a logo, and choose the screenshot.",
 "img": "amigo/create-store/v2/s09.jpg",
-"at": 78
+"at": 80
 },
 {
 "n": 10,
@@ -428,7 +428,7 @@ export const AMIGO_GUIDES = [
 "en": "Pick the brand colour",
 "ed": "Click Change colour, and pick a colour from the logo. Check the photos and cuisine, then Save.",
 "img": "amigo/create-store/v2/s10.jpg",
-"at": 86
+"at": 88
 },
 {
 "n": 11,
@@ -437,7 +437,7 @@ export const AMIGO_GUIDES = [
 "en": "Ordering methods: Pickup",
 "ed": "Ordering methods. Pickup is on. Set the preparation time and the pickup times, the same as the OLD system.",
 "img": "amigo/create-store/v2/s11.jpg",
-"at": 95
+"at": 98
 },
 {
 "n": 12,
@@ -446,7 +446,7 @@ export const AMIGO_GUIDES = [
 "en": "Delivery",
 "ed": "Turn on Delivery if the OLD store delivers. Add one zone with the delivery fee and minimum order. The Recorder copies all the OLD zones later.",
 "img": "amigo/create-store/v2/s12.jpg",
-"at": 105
+"at": 108
 },
 {
 "n": 13,
@@ -455,7 +455,7 @@ export const AMIGO_GUIDES = [
 "en": "Check services in OLD",
 "ed": "Compare with the OLD admin, Services and opening hours: delivery zones, table reservation, and on premise.",
 "img": "amigo/create-store/v2/s13.jpg",
-"at": 116
+"at": 118
 },
 {
 "n": 14,
@@ -464,7 +464,7 @@ export const AMIGO_GUIDES = [
 "en": "Scheduled orders",
 "ed": "Keep ASAP and Scheduled orders on, with order ahead up to seven days. Then Save.",
 "img": "amigo/create-store/v2/s14.jpg",
-"at": 126
+"at": 128
 },
 {
 "n": 15,
@@ -473,7 +473,7 @@ export const AMIGO_GUIDES = [
 "en": "Opening hours",
 "ed": "Opening hours come from Google. Check them against the OLD system, then Save.",
 "img": "amigo/create-store/v2/s15.jpg",
-"at": 134
+"at": 136
 },
 {
 "n": 16,
@@ -482,7 +482,7 @@ export const AMIGO_GUIDES = [
 "en": "Taxes",
 "ed": "Taxes: GST, menu prices include tax, ten percent on menu items, and zero on the delivery fee. Save.",
 "img": "amigo/create-store/v2/s16.jpg",
-"at": 139
+"at": 141
 },
 {
 "n": 17,
@@ -491,7 +491,7 @@ export const AMIGO_GUIDES = [
 "en": "Web address",
 "ed": "Web address: use a free address. Type the restaurant name with hyphens, check it says Available, then Save.",
 "img": "amigo/create-store/v2/s17.jpg",
-"at": 147
+"at": 150
 },
 {
 "n": 18,
@@ -500,7 +500,7 @@ export const AMIGO_GUIDES = [
 "en": "Check the menu",
 "ed": "Menu: check the categories and dishes against the menu in the OLD admin.",
 "img": "amigo/create-store/v2/s18.jpg",
-"at": 154
+"at": 156
 },
 {
 "n": 19,
@@ -509,7 +509,7 @@ export const AMIGO_GUIDES = [
 "en": "Import the menu",
 "ed": "If the menu is wrong, open Menu, then Import. Provider: GloriaFood. Paste the Smart Menu Order link from the OLD admin, Publishing, Smart links. Click Import.",
 "img": "amigo/create-store/v2/s19.jpg",
-"at": 163
+"at": 165
 },
 {
 "n": 20,
@@ -518,7 +518,7 @@ export const AMIGO_GUIDES = [
 "en": "Menu imported",
 "ed": "Wait for Menu imported, then open Manage menus.",
 "img": "amigo/create-store/v2/s20.jpg",
-"at": 175
+"at": 177
 },
 {
 "n": 21,
@@ -527,7 +527,7 @@ export const AMIGO_GUIDES = [
 "en": "Delete extra categories",
 "ed": "Compare with the OLD menu. Delete the categories that are not in the OLD menu: click the settings icon, Delete, then Confirm.",
 "img": "amigo/create-store/v2/s21.jpg",
-"at": 179
+"at": 181
 },
 {
 "n": 22,
@@ -536,7 +536,7 @@ export const AMIGO_GUIDES = [
 "en": "Taking orders",
 "ed": "Taking orders: scan the QR code with the tablet, check the staff login, and send a test order. Then Continue.",
 "img": "amigo/create-store/v2/s22.jpg",
-"at": 190
+"at": 192
 },
 {
 "n": 23,
@@ -545,7 +545,7 @@ export const AMIGO_GUIDES = [
 "en": "Official details",
 "ed": "Official details and policy: check the legal name and address. Edit the Terms and conditions if needed, and Save.",
 "img": "amigo/create-store/v2/s23.jpg",
-"at": 200
+"at": 202
 },
 {
 "n": 24,
@@ -554,7 +554,7 @@ export const AMIGO_GUIDES = [
 "en": "Phone and email",
 "ed": "Copy the phone number and the store email from the OLD admin, Restaurant basics. Then Save.",
 "img": "amigo/create-store/v2/s24.jpg",
-"at": 210
+"at": 212
 },
 {
 "n": 25,
@@ -563,7 +563,7 @@ export const AMIGO_GUIDES = [
 "en": "Find the Stripe account",
 "ed": "Payments needs the Stripe account. Open the Stripe dashboard, and search the restaurant in Connected accounts.",
 "img": "amigo/create-store/v2/s25.jpg",
-"at": 219
+"at": 221
 },
 {
 "n": 26,
@@ -571,8 +571,8 @@ export const AMIGO_GUIDES = [
 "d": "เปิดบัญชี › Payments เทียบกับออเดอร์ล่าสุดในระบบเก่า (Reports › Orders) ต้องตรงกัน",
 "en": "Check the latest payments",
 "ed": "Open the account, then Payments. Compare with the latest orders in the OLD admin, Reports, Orders. They should match.",
-"img": "amigo/create-store/v2/s26.jpg",
-"at": 229
+"img": "amigo/create-store/v3/s26.jpg",
+"at": 231
 },
 {
 "n": 27,
@@ -581,7 +581,7 @@ export const AMIGO_GUIDES = [
 "en": "Connect the Stripe account",
 "ed": "Copy the account ID. Paste it in Payments, click Find account, then Connect this account. Tips zero percent. Save.",
 "img": "amigo/create-store/v2/s27.jpg",
-"at": 239
+"at": 241
 },
 {
 "n": 28,
@@ -590,7 +590,7 @@ export const AMIGO_GUIDES = [
 "en": "Launch offers",
 "ed": "Launch offers: check the promotions in the OLD admin, Marketing tools. Keep only the offers the store had, then Save.",
 "img": "amigo/create-store/v2/s28.jpg",
-"at": 249
+"at": 251
 },
 {
 "n": 29,
@@ -599,7 +599,7 @@ export const AMIGO_GUIDES = [
 "en": "Loyalty program",
 "ed": "Loyalty program: turn it off if the OLD store had none. Save.",
 "img": "amigo/create-store/v2/s29.jpg",
-"at": 259
+"at": 261
 },
 {
 "n": 30,
@@ -608,7 +608,7 @@ export const AMIGO_GUIDES = [
 "en": "The menu looks right",
 "ed": "Check the menu again, then click The menu looks right.",
 "img": "amigo/create-store/v2/s30.jpg",
-"at": 264
+"at": 266
 },
 {
 "n": 31,
@@ -617,7 +617,7 @@ export const AMIGO_GUIDES = [
 "en": "Go live",
 "ed": "Go live: read the summary, and click Go live now. The store is live, and the free trial starts.",
 "img": "amigo/create-store/v2/s31.jpg",
-"at": 268
+"at": 270
 },
 {
 "n": 32,
@@ -626,7 +626,7 @@ export const AMIGO_GUIDES = [
 "en": "You're live",
 "ed": "The dashboard shows You're live. Next, check the settings in the left menu.",
 "img": "amigo/create-store/v2/s32.jpg",
-"at": 274
+"at": 276
 },
 {
 "n": 33,
@@ -635,7 +635,7 @@ export const AMIGO_GUIDES = [
 "en": "Tax & Currency",
 "ed": "My info, Tax and currency: check GST, included in menu prices, and delivery fee tax zero percent.",
 "img": "amigo/create-store/v2/s33.jpg",
-"at": 279
+"at": 281
 },
 {
 "n": 34,
@@ -644,7 +644,7 @@ export const AMIGO_GUIDES = [
 "en": "Order Methods",
 "ed": "Order settings, Order Methods: check Pickup and Table ordering. Turn on Table ordering only if the store has dine-in.",
 "img": "amigo/create-store/v2/s34.jpg",
-"at": 287
+"at": 289
 },
 {
 "n": 35,
@@ -653,7 +653,7 @@ export const AMIGO_GUIDES = [
 "en": "Missed order emails",
 "ed": "Missed orders: add the store email from the OLD admin, Notifications. Then Save.",
 "img": "amigo/create-store/v2/s35.jpg",
-"at": 296
+"at": 298
 },
 {
 "n": 36,
@@ -662,7 +662,7 @@ export const AMIGO_GUIDES = [
 "en": "Payment methods",
 "ed": "Payment methods: match the OLD system. Here the OLD store has no cash, so turn off cash payments and Confirm.",
 "img": "amigo/create-store/v2/s36.jpg",
-"at": 305
+"at": 307
 },
 {
 "n": 37,
@@ -671,7 +671,7 @@ export const AMIGO_GUIDES = [
 "en": "Tips",
 "ed": "Tips: allow tips, with zero percent pre-selected. Save.",
 "img": "amigo/create-store/v2/s37.jpg",
-"at": 314
+"at": 316
 },
 {
 "n": 38,
@@ -680,7 +680,7 @@ export const AMIGO_GUIDES = [
 "en": "Service fee",
 "ed": "Fees: check the service fees in the OLD admin. If there are none, choose No service fee, and Save.",
 "img": "amigo/create-store/v2/s38.jpg",
-"at": 319
+"at": 321
 },
 {
 "n": 39,
@@ -688,8 +688,8 @@ export const AMIGO_GUIDES = [
 "d": "Username = อีเมลร้าน, Password = รหัสมาตรฐานของ LFY แล้วกด Save",
 "en": "Staff credentials",
 "ed": "Staff credentials: the username is the store email, and the password is the LFY default. Save.",
-"img": "amigo/create-store/v2/s39.jpg",
-"at": 328
+"img": "amigo/create-store/v3/s39.jpg",
+"at": 330
 },
 {
 "n": 40,
@@ -698,7 +698,7 @@ export const AMIGO_GUIDES = [
 "en": "Terminal",
 "ed": "Terminal: time to accept an order, ten minutes. New order sound, repeat every five seconds. Keep alerting, and hide revenue and tips, on.",
 "img": "amigo/create-store/v2/s40.jpg",
-"at": 337
+"at": 339
 },
 {
 "n": 41,
@@ -707,7 +707,7 @@ export const AMIGO_GUIDES = [
 "en": "Promo codes",
 "ed": "Marketing, Promo codes, Promo email sign up: set the sign-up discount like the OLD store, and Save.",
 "img": "amigo/create-store/v2/s41.jpg",
-"at": 348
+"at": 350
 },
 {
 "n": 42,
@@ -716,7 +716,7 @@ export const AMIGO_GUIDES = [
 "en": "Everything's done",
 "ed": "Launch now shows everything's done. Go back to Home, and build the website.",
 "img": "amigo/create-store/v2/s42.jpg",
-"at": 359
+"at": 361
 },
 {
 "n": 43,
@@ -725,7 +725,7 @@ export const AMIGO_GUIDES = [
 "en": "Website: Storefront",
 "ed": "Next, build the website. Go to Website, then Storefront. Pick the restaurant type, check the district and areas, and add the top three dishes. Use Generate to fill in the text.",
 "img": "amigo/create-store/s34.jpg",
-"at": 363
+"at": 366
 },
 {
 "n": 44,
@@ -734,7 +734,7 @@ export const AMIGO_GUIDES = [
 "en": "Check details in Admin",
 "ed": "If you need more details, check the old store in Admin again.",
 "img": "amigo/create-store/s35.jpg",
-"at": 377
+"at": 379
 },
 {
 "n": 45,
@@ -743,7 +743,7 @@ export const AMIGO_GUIDES = [
 "en": "Website is generated",
 "ed": "The website is created automatically. This takes about a minute.",
 "img": "amigo/create-store/s36.jpg",
-"at": 383
+"at": 385
 },
 {
 "n": 46,
@@ -752,7 +752,7 @@ export const AMIGO_GUIDES = [
 "en": "Edit layout & publish",
 "ed": "In the layout editor, remove the sections you don't need, like the empty promo code pop-ups. Then click Publish website changes.",
 "img": "amigo/create-store/s37.jpg",
-"at": 393
+"at": 396
 },
 {
 "n": 47,
@@ -761,7 +761,7 @@ export const AMIGO_GUIDES = [
 "en": "Preview the website",
 "ed": "Open the website to check how it looks.",
 "img": "amigo/create-store/s38.jpg",
-"at": 405
+"at": 408
 },
 {
 "n": 48,
@@ -770,7 +770,7 @@ export const AMIGO_GUIDES = [
 "en": "Theme colours",
 "ed": "In Theme, then Colors, change the colours to match the brand, and save.",
 "img": "amigo/create-store/s39.jpg",
-"at": 411
+"at": 414
 },
 {
 "n": 49,
@@ -779,7 +779,7 @@ export const AMIGO_GUIDES = [
 "en": "Upload the logo",
 "ed": "In Logo, click to upload the logo image. Select it, and save.",
 "img": "amigo/create-store/s40.jpg",
-"at": 425
+"at": 427
 },
 {
 "n": 50,
@@ -788,7 +788,7 @@ export const AMIGO_GUIDES = [
 "en": "Final check",
 "ed": "Open the website again. The logo, colours and photos now show up. That's it. The new store is ready!",
 "img": "amigo/create-store/s41.jpg",
-"at": 437
+"at": 439
 }
 ]
 },
