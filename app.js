@@ -2,6 +2,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 import * as C from './calc.js';
 import { defaultsCard, bindDefaults } from './defaults.js';
 import { mountGuides } from './amigo.js';
+import { mountTableQr } from './tableqr.js';
 
 const SB_URL = 'https://fpmlikgwjijgylszeiba.supabase.co';
 const SB_KEY = 'sb_publishable_G7d7dT7BRpkATd7I1GfBrw_NC3A4B-7';
@@ -398,11 +399,11 @@ function viewTools() {
     return s2(h); } catch (e) { return ''; } };
   $('#main').innerHTML = `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">🧰 Tools <small>ลิงก์ทั้งหมดที่ทีมใช้ — เปิดจากที่นี่ที่เดียว ไม่ต้องใช้ bookmark</small></h2>
       <input id="tq" placeholder="ค้นหา เช่น Stripe, KML, Monday" value="${esc(S.toolQ || '')}" style="width:260px">${isMgr() ? '<button class="btn p s" id="tedit">✏️ จัดการลิงก์</button>' : ''}</div></div>
-    <div id="dnsbox"></div>
+    <div id="tqrbox"></div><div id="dnsbox"></div>
     ${groups.map(g => `<div class="card"><h2>${esc(g)}</h2><div class="toolgrid">${list.filter(t => (t.g || 'อื่นๆ') === g).map(t => t.u
       ? `<a class="tool" href="${esc(t.u)}" target="_blank" rel="noopener"><img src="${esc(fav(t.u, t.n))}" alt="" onerror="this.onerror=null;this.src='https://www.google.com/s2/favicons?sz=64&domain='+new window.URL(this.closest('a').href).hostname"><span>${toolName(t.n)}</span></a>`
       : `<div class="tool off" title="ยังไม่มีลิงก์ — Manager ใส่ได้ที่ ✏️ จัดการลิงก์"><span>${esc(t.n)}</span><small>รอลิงก์</small></div>`).join('')}</div></div>`).join('') || '<div class="card"><p class="muted">ไม่พบลิงก์</p></div>'}<div id="emobox"></div>`;
-  emojiCard(); dnsCard();
+  emojiCard(); dnsCard(); mountTableQr($('#tqrbox'));
   $('#tq').oninput = e => { S.toolQ = e.target.value; const pos = e.target.selectionStart; viewTools(); const n = $('#tq'); n.focus(); n.setSelectionRange(pos, pos); };
   if ($('#tedit')) $('#tedit').onclick = () => toolsEditor();
 }
