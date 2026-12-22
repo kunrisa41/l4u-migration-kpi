@@ -5,7 +5,7 @@ const TJS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.
 const LANG = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int';
 const ST = { rows: [], busy: false, msg: '', pad: true, files: 0 };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let tjsP = null, workerP = null, curRun = null, curHost = null, pasteOn = false;
+let tjsP = null, workerP = null, curText = null, curRun = null, curHost = null, pasteOn = false;
 const loadTjs = () => tjsP || (tjsP = new Promise((ok, bad) => { if (window.Tesseract) return ok(window.Tesseract); const s = document.createElement('script'); s.src = TJS; s.onload = () => ok(window.Tesseract); s.onerror = () => { tjsP = null; bad(new Error('โหลดตัวอ่านตัวอักษรไม่ได้ (เช็กอินเทอร์เน็ต)')); }; document.head.appendChild(s); }));
 const getWorker = () => workerP || (workerP = loadTjs().then(T => T.createWorker('eng', 1, { langPath: LANG })).catch(e => { workerP = null; throw e; }));
 const imgOf = file => new Promise((ok, bad) => { const u = URL.createObjectURL(file); const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('เปิดรูปไม่ได้')); i.src = u; });
@@ -37,6 +37,13 @@ async function readShot(file, onStep) {
     rows.push({ name, dom: m[1], code, odd, y: b.y0 }); }
   return rows;
 }
+/* exact mode: text copied from the Tables page (⌘A ⌘C) — no reading of pixels, so no reading mistakes */
+const NOISE = /^(on|off|copy link|download qr code|table and link|tables|add table|add a table|search tables|\d+ tables?)$/i;
+function parseText(txt) { const L = String(txt || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean); const out = [];
+  L.forEach((l, i) => { const m = l.match(URLRE); if (!m) return; let name = l.slice(0, l.indexOf(m[0])).replace(/https?:\/\/$/i, '').trim();
+    for (let j = i - 1; !name && j >= 0 && j >= i - 4; j--) { if (URLRE.test(L[j])) break; if (!NOISE.test(L[j])) name = L[j]; }
+    out.push({ name, dom: m[1].toLowerCase(), code: m[2], odd: !name, exact: true }); });
+  return out; }
 const padNo = (n, on) => on && /^\d$/.test(n) ? '0' + n : n;
 function finalRows() {
   /* one shop = one domain: use the most common reading for every row */
@@ -56,11 +63,14 @@ export function mountTableQr(host) {
     host.innerHTML = `<div class="card tqr"><h2 style="margin:0 0 4px">🧾 Table QR → CSV <small>โยน screenshot หน้า Tables แล้วได้ไฟล์ CSV (TableNo, URL)</small></h2>
       <p class="small muted" style="margin:0 0 6px">Food Amigo › Order settings › Order Methods › <b>Table ordering</b> › Tables · ร้านมีหลายโต๊ะให้เลื่อนแคปทีละหน้า แล้วโยนลงมาพร้อมกันได้ (โต๊ะซ้ำจะถูกรวมให้) · อ่านในเครื่องนี้ ไม่อัปโหลดรูปไปไหน</p>
       <p class="small" style="margin:0 0 10px;color:#9A3412">⚠️ ลิงก์ที่ผิดจะ<b>ไม่ขึ้น error</b> แต่จะโชว์ Table ล่าสุดที่เคยเปิดค้างไว้ — ต้องดูว่าเลข Table ตรงกับแถว และรอให้หน้าโหลดเสร็จก่อน (ระหว่างโหลดจะเห็นเลขโต๊ะเก่าแวบหนึ่ง) · ตัวพิมพ์เล็ก/ใหญ่ในลิงก์ใช้ได้เหมือนกัน</p>
+      <div class="tqrbest"><b>✅ วิธีแม่นที่สุด (ไม่มีทางอ่านผิด):</b> ที่หน้า Tables ของ Food Amigo คลิกที่ว่างบนหน้า → กด <b>⌘A</b> (เลือกทั้งหน้า) → <b>⌘C</b> → กลับมาที่นี่แล้วกด <b>⌘V</b> หรือวางในช่องนี้
+        <textarea id="tqrtx" rows="2" placeholder="วางข้อความที่ copy จากหน้า Tables ที่นี่ (⌘V)"></textarea>
+        <span class="small muted">ระบบจะดึงลิงก์จากตัวหนังสือจริงทุกตัว · ถ้ามีโต๊ะเยอะ เลื่อนลงให้ครบก่อนกด ⌘A · ใช้รูป screenshot ด้านล่างเมื่อ copy ไม่ได้เท่านั้น</span></div>
       <label class="tqrdrop" id="tqrdrop"><input type="file" id="tqrf" accept="image/*" multiple hidden>
-        <b>${ST.busy ? '⏳ ' + esc(ST.msg) : '📥 ลากรูปมาวาง · กด Ctrl/⌘+V วางรูป · หรือคลิกเพื่อเลือกไฟล์'}</b>
+        <b>${ST.busy ? '⏳ ' + esc(ST.msg) : '📷 สำรอง: ลากรูป screenshot มาวาง · ⌘V วางรูป · หรือคลิกเลือกไฟล์'}</b>
         <span class="small muted">${ST.busy ? 'ครั้งแรกจะช้าหน่อย (โหลดตัวอ่านตัวอักษร ~10 วินาที)' : 'PNG / JPG · หลายรูปได้'}</span></label>
       ${R.length ? `<div class="row" style="align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap"><b>${R.length} โต๊ะ</b>
-          ${odd ? `<span class="tqrwarn">⚠️ ${odd} แถวสีเหลือง: กด “ลองเปิด ↗” รอหน้าโหลดเสร็จ แล้วดูว่าขึ้น <b>Table เลขเดียวกับแถว</b> ไหม · ถูก = กด ✓ · ผิด = กด Copy link ใน Food Amigo มาวางทับ</span>` : '<span class="small" style="color:#15803D">✅ อ่านชัดทุกแถว — ยังแนะนำให้กดลองเปิดลิงก์ 1–2 อัน</span>'}
+          ${R.length && R.every(r => r.exact) && !odd ? '<span class="small" style="color:#15803D">✅ ดึงจากข้อความจริงทั้งหมด — ตรงกับใน Food Amigo 100%</span>' : ''}${odd ? `<span class="tqrwarn">⚠️ ${odd} แถวสีเหลือง: กด “ลองเปิด ↗” รอหน้าโหลดเสร็จ แล้วดูว่าขึ้น <b>Table เลขเดียวกับแถว</b> ไหม · ถูก = กด ✓ · ผิด = กด Copy link ใน Food Amigo มาวางทับ</span>` : (R.every(r => r.exact) ? '' : '<span class="small" style="color:#15803D">✅ อ่านชัดทุกแถว (จากรูป) — ยังแนะนำให้กดลองเปิดลิงก์ 1–2 อัน</span>')}
           <label class="small" style="margin-left:auto"><input type="checkbox" id="tqrpad" ${ST.pad ? 'checked' : ''}> เลขโต๊ะหลักเดียวใส่ 0 ข้างหน้า (01, 02 …)</label></div>
         <table class="tqrt"><thead><tr><th>TableNo</th><th>URL</th><th></th></tr></thead><tbody>${R.map((r, i) => `<tr class="${r.odd ? 'odd' : ''}">
           <td><input data-tqn="${i}" value="${esc(r.name)}" style="width:110px"></td>
@@ -68,6 +78,7 @@ export function mountTableQr(host) {
           <td><button class="btn s" data-tqd="${i}" title="ลบแถว">🗑</button></td></tr>`).join('')}</tbody></table>
         <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn p" id="tqrdl">⬇ Download CSV</button><button class="btn" id="tqrcp">📋 Copy CSV</button><button class="btn" id="tqradd">➕ เพิ่มแถว</button><button class="btn" id="tqrclr">🗑 ล้างทั้งหมด</button></div>` : ''}</div>`;
     const drop = host.querySelector('#tqrdrop'), inp = host.querySelector('#tqrf');
+    const tx = host.querySelector('#tqrtx'); tx.onpaste = e => { const t = e.clipboardData.getData('text/plain'); if (t) { e.preventDefault(); e.stopPropagation(); runText(t); } }; tx.onchange = () => { if (tx.value.trim()) runText(tx.value); };
     inp.onchange = () => run([...inp.files]);
     drop.ondragover = e => { e.preventDefault(); drop.classList.add('on'); }; drop.ondragleave = () => drop.classList.remove('on');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); run([...e.dataTransfer.files]); };
@@ -93,8 +104,11 @@ export function mountTableQr(host) {
       if (!ST.rows.length) alert('ไม่เจอลิงก์โต๊ะในรูป — แคปหน้า Tables ให้เห็นบรรทัดลิงก์ …online-orders.com/t/… ชัดๆ'); }
     catch (e) { alert(e.message || String(e)); }
     ST.busy = false; draw(); };
-  curRun = run; curHost = host;
+  const runText = txt => { const got = parseText(txt); if (!got.length) { alert('ไม่เจอลิงก์โต๊ะในข้อความ — ที่หน้า Tables กด ⌘A แล้ว ⌘C (คัดลอกทั้งหน้า) แล้วมาวางที่นี่'); return; }
+    for (const r of got) { const ex = ST.rows.find(x => x.code.toUpperCase() === r.code.toUpperCase()); if (ex) Object.assign(ex, r, { name: r.name || ex.name }); else ST.rows.push(r); }
+    natSort(); draw(); };
+  curRun = run; curText = runText; curHost = host;
   if (!pasteOn) { pasteOn = true; document.addEventListener('paste', e => { if (!curHost || !document.body.contains(curHost) || !curHost.querySelector('#tqrdrop')) return; if (/INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
-      const fs = [...(e.clipboardData || {}).items || []].filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean); if (fs.length) { e.preventDefault(); curRun(fs); } }); }
+      const fs = [...(e.clipboardData || {}).items || []].filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean); if (fs.length) { e.preventDefault(); curRun(fs); return; } const tx = (e.clipboardData || { getData: () => '' }).getData('text/plain'); if (/\/t\//.test(tx)) { e.preventDefault(); curText(tx); } }); }
   draw();
 }

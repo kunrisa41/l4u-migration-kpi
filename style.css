@@ -932,3 +932,4 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .tqrdrop.on,.tqrdrop:hover{border-color:#0E7490;background:#ECFEFF}
 .tqrt{width:100%;border-collapse:collapse}.tqrt th,.tqrt td{padding:5px 8px;border-bottom:1px solid #E2E8F0;text-align:left}
 .tqrt tr.odd td{background:#FEF9C3}.tqrwarn{background:#FEF9C3;color:#854D0E;padding:3px 8px;border-radius:6px;font-size:13px}
+.tqrbest{background:#F0FDF4;border:1px solid #86EFAC;border-radius:10px;padding:10px 12px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px}.tqrbest textarea{width:100%;font-family:monospace}
