@@ -1499,14 +1499,19 @@ export const AMIGO_GUIDES = [
 "aud": "internal",
 "also": ["building"],
 "title": "How to create Dine-in QR Code",
-"sub": "ภายใน · Order Methods → Table ordering: เปิดสวิตช์, เพิ่มโต๊ะ, ได้ลิงก์ + QR code ต่อโต๊ะ, ทดสอบลิงก์ และลบโต๊ะ",
-"video": "amigo/dinein-qr/video.mp4",
-"mins": 2,
+"sub": "ภายใน · Order Methods → Table ordering: เปิดสวิตช์, เพิ่มโต๊ะ, ได้ลิงก์ + QR code ต่อโต๊ะ, ทดสอบลิงก์ และลบโต๊ะ · ต่อด้วย Table QR links → CSV สำหรับส่ง IT",
+"video": "amigo/dinein-qr-v2/video.mp4",
+"mins": 3,
 "sections": [
 {
 "t": "How to create Dine-in QR Code",
 "from": 1,
 "to": 10
+},
+{
+"t": "Table QR links → CSV (ส่ง IT)",
+"from": 11,
+"to": 17
 }
 ],
 "steps": [
@@ -1599,6 +1604,69 @@ export const AMIGO_GUIDES = [
 "ed": "Then turn table ordering off again, Save, and Confirm, so guests can't order at tables yet.",
 "img": "amigo/dinein-qr/s10.jpg",
 "at": 87.4
+},
+{
+"n": 11,
+"t": "เปิดหน้า Tables",
+"d": "Food Amigo › Order settings › Order Methods › แท็บ Table ordering › เลื่อนลงถึง Tables · โต๊ะเยอะ เลื่อนลงให้สุดก่อน ให้โหลดครบทุกโต๊ะ",
+"en": "Open the Tables page",
+"ed": "In Food Amigo, open Order settings, then Order Methods, and choose the Table ordering tab. Scroll down to Tables. If the shop has many tables, scroll to the bottom, so every table is loaded.",
+"img": "amigo/dinein-qr-v2/s11.jpg",
+"at": 104.9
+},
+{
+"n": 12,
+"t": "⌘A แล้ว ⌘C",
+"d": "คลิกที่ว่างบนหน้า → ⌘A (เลือกทั้งหน้า) → ⌘C (copy)",
+"en": "Select all and copy",
+"ed": "Click an empty spot on the page. Press Command A to select everything, then Command C to copy.",
+"img": "amigo/dinein-qr-v2/s12.jpg",
+"at": 117.6
+},
+{
+"n": 13,
+"t": "วางใน Tools (⌘V)",
+"d": "Migration Tracker › 🧰 Tools (หรือ Food Amigo › แท็บ Tools) → กด ⌘V หรือวางในกล่องสีเขียว",
+"en": "Paste in Tools",
+"ed": "Open the Migration Tracker and go to Tools. You'll find the same tool in the Food Amigo Tools tab. Press Command V, or paste into the green box.",
+"img": "amigo/dinein-qr-v2/s13.jpg",
+"at": 124.2
+},
+{
+"n": 14,
+"t": "เช็กตาราง",
+"d": "ขึ้นข้อความเขียว “ดึงจากข้อความจริงทั้งหมด” = ตรงกับ Food Amigo 100% · เช็กจำนวนโต๊ะให้ครบ",
+"en": "Check the table",
+"ed": "Every table appears right away. The green line means each link was taken from the page text, so it matches Food Amigo exactly. Check that the number of tables is right.",
+"img": "amigo/dinein-qr-v2/s14.jpg",
+"at": 134.1
+},
+{
+"n": 15,
+"t": "Download CSV",
+"d": "กด ⬇ Download CSV (หรือ 📋 Copy CSV)",
+"en": "Download CSV",
+"ed": "Press Download CSV. You can also copy it, and paste it somewhere else.",
+"img": "amigo/dinein-qr-v2/s15.jpg",
+"at": 145.0
+},
+{
+"n": 16,
+"t": "ไฟล์ CSV ที่ได้",
+"d": "TableNo, URL · 1 แถวต่อ 1 โต๊ะ · เลขหลักเดียวมี 0 ข้างหน้า (01, 02 …)",
+"en": "The file",
+"ed": "Here is the file. Table number and link, one row per table. Single digit table numbers get a zero in front.",
+"img": "amigo/dinein-qr-v2/s16.jpg",
+"at": 150.0
+},
+{
+"n": 17,
+"t": "สำรอง: screenshot",
+"d": "มีแค่รูป → โยนในกรอบเส้นประ · แถวสีเหลือง: กดลองเปิด รอโหลดเสร็จ แล้วดูว่าเลข Table ตรงกับแถว (ลิงก์ผิดไม่ขึ้น error)",
+"en": "Backup: screenshot",
+"ed": "If you only have a screenshot, drop it in the dashed box. The tool reads the picture, and marks unsure rows in yellow. For those, open the link, wait for the page to load, and check it shows the same table number. A wrong link does not show an error.",
+"img": "amigo/dinein-qr-v2/s17.jpg",
+"at": 157.6
 }
 ]
 },
