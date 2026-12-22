@@ -3529,7 +3529,7 @@ function viewAmigo() {
         root.querySelectorAll('[data-zoom]').forEach(im => im.onclick = () => openModal(`<img src="${esc(im.dataset.zoom)}" style="width:100%;border-radius:10px"><div class="actions"><button class="btn" onclick="document.getElementById('modal').click()">ปิด</button></div>`)); },
       stores: (() => { const list = async () => { const { data, error } = await sb.from('fa_stores').select('id,name,country,note,created_by,created_at').order('name'); if (error) throw error; return data || []; };
         const o = { list }; if (S.me && !S.me.is_visitor) { o.add = async rows => { for (const r of rows) { const { error } = await sb.from('fa_stores').insert({ ...r, created_by: S.me.name || S.me.email || null }); if (error && !/duplicate|unique/i.test(error.message)) throw error; } return list(); };
-          o.del = async id => { const { error } = await sb.from('fa_stores').delete().eq('id', id); if (error) throw error; return list(); }; } return o; })(),
+          if (S.me.is_manager) o.del = async id => { const { error } = await sb.from('fa_stores').delete().eq('id', id); if (error) throw error; return list(); }; } return o; })(),
       creds: async pw => { const { data, error } = await sb.functions.invoke('amigo-creds-unlock', { body: Object.assign({ password: pw }, devInfo()) });
         if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch { } throw new Error(m); } return data.creds; }, get: id => shareMap()[id], set: async (id, u) => { const m = shareMap(); if (u) m[id] = u; else delete m[id];
       const { error } = await sb.from('content').upsert({ key: 'amigo_share', body: JSON.stringify(m), updated_at: new Date().toISOString() }, { onConflict: 'key' });
