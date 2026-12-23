@@ -2628,7 +2628,8 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal' || (x.also || []).includes('internal')).length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; if (pg === 'tools') { mountTzTool(el.querySelector('#amtz')); mountTableQr(el.querySelector('#amtqr'), { getUrls, recorderTables: share && share.recorderTables, recorderDine: share && share.recorderDine }); } }
-    { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); }; }
+    el.querySelectorAll('[data-cmlang]').forEach(b => b.onclick = () => { st.custLang = b.dataset.cmlang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
+    { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value, st.custLang || 'en'); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); }; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
@@ -2726,21 +2727,25 @@ function credSide(c, all) {
 
 /* For customer: one message to copy and send to the store — introduction + every customer how-to clip (new clips are added automatically) */
 function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: share && share.get && share.get(g.id) })); }
-function custMsgText(share, name) {
+function custMsgText(share, name, lang) {
   const all = custClips(share).filter(x => x.u); const hi = String(name || '').trim();
+  const list = all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + (lang === 'th' ? ' นาที' : ' min') + ')' : ''}\n   ${x.u}`);
+  if (lang === 'th') return [`สวัสดีทีม${hi ? ' ' + hi : ''}`, '',
+    'ยินดีต้อนรับสู่ระบบสั่งอาหารออนไลน์ใหม่กับ Local For You! ออเดอร์จะเข้ามาที่แอป Order Inbox บนแท็บเล็ตของร้าน', '',
+    'นี่คือวิดีโอสอนการใช้งานสั้นๆ สำหรับทีมของร้าน (คลิปละ 1–3 นาที):', ...list, '',
+    'หากมีคำถาม ตอบกลับข้อความนี้ได้เลย ยินดีช่วยเหลือ', '', 'ขอบคุณ', 'Local For You Support'].join('\n');
   return [`Hi${hi ? ' ' + hi : ''} team,`, '',
-    'Welcome to your new online ordering system with Local For You!',
-    'Orders come into the Order Inbox app on your tablet. You can also open it on any device here:', FA_LOGIN, '',
-    'Here are short how-to videos for your team (1–3 minutes each):',
-    ...all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + ' min)' : ''}\n   ${x.u}`), '',
+    'Welcome to your new online ordering system with Local For You! Orders come into the Order Inbox app on your tablet.', '',
+    'Here are short how-to videos for your team (1–3 minutes each):', ...list, '',
     'If you have any questions, just reply to this message. We are happy to help!', '', 'Kind regards,', 'Local For You Support'].join('\n');
 }
 function custMsgCard(share, st) {
   const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const clips = custClips(share), miss = clips.filter(x => !x.u), t = custMsgText(share, st.custName || '');
+  const lang = st.custLang || 'en', clips = custClips(share), miss = clips.filter(x => !x.u), t = custMsgText(share, st.custName || '', lang);
   return `<div class="card" style="border:2px solid #0F766E"><h2 style="margin:0 0 4px">💬 ข้อความแนะนำร้าน + วิธีใช้ <small>copy ไปส่งร้านได้เลย · คลิปใหม่ในหน้านี้จะถูกเพิ่มเข้าข้อความเองอัตโนมัติ</small></h2>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><label class="small">ชื่อร้าน <input id="cmname" value="${E(st.custName || '')}" placeholder="เช่น Nisa Thai (เว้นว่างได้)" style="min-width:240px"></label>
-      <button class="btn p" data-cmcopy data-amsh="${E(t)}">📋 Copy ข้อความทั้งหมด (${clips.length - miss.length} คลิป)</button></div>
+      <span class="row" style="gap:4px"><button class="btn s ${lang === 'en' ? 'p' : ''}" data-cmlang="en">🇬🇧 English</button><button class="btn s ${lang === 'th' ? 'p' : ''}" data-cmlang="th">🇹🇭 ภาษาไทย</button></span>
+      <button class="btn p" data-cmcopy data-amsh="${E(t)}">📋 Copy ข้อความ${lang === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ'} (${clips.length - miss.length} คลิป)</button></div>
     <textarea id="cmtext" readonly rows="12" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;background:#F8FAFC">${E(t)}</textarea>
     ${miss.length ? `<div class="small" style="color:#B45309;margin-top:6px">⚠️ ยังไม่ได้อยู่ในข้อความเพราะยังไม่มีลิงก์ Drive: ${miss.map(x => E(x.g.title)).join(', ')} — ใส่ลิงก์ด้วยปุ่ม ✏️ ใส่ลิงก์ Drive ที่คลิปนั้น</div>` : ''}</div>`;
 }
