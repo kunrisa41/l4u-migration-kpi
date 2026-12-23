@@ -3510,6 +3510,7 @@ async function healthSummary() {
 function viewAmigo() {
   S.amg = S.amg || {};
   $('#main').innerHTML = `<div class="card amigo"><div class="row" style="align-items:center;gap:8px"><h2 style="flex:1;margin:0">🍽️ Food Amigo <small>คู่มือการใช้ระบบใหม่ · หน้าเฉพาะกิจ</small></h2>
+      ${(() => { let u = ''; try { u = JSON.parse(content('amigo_share') || '{}').feedback_sheet || ''; } catch { } return /^https:\/\/docs\.google\.com\//.test(u) ? `<a class="btn s p" href="${esc(u)}" target="_blank" rel="noopener">📊 System Feedback Summary</a>` : ''; })()}
       ${S.me && S.me.is_manager ? '<button class="btn s" id="amshare">🔗 ลิงก์แชร์ (ไม่ต้องล็อกอิน)</button>' : ''}</div><div id="amsharebox"></div>
     <div class="amgoal"><div class="amtag">🎯 GOAL · FOOD AMIGO</div>
       <div class="amh">1. Online Ordering System (CW)</div>
