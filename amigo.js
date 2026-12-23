@@ -731,7 +731,7 @@ export const AMIGO_GUIDES = [
 {
 "n": 3,
 "t": "ใส่โดเมนแล้ว Save",
-"d": "พิมพ์โดเมนของร้าน (ไม่ต้องใส่ www) แล้วกด Save ระบบจะขึ้น 2 records ที่ต้องไปใส่: A (Name @ · Value 216.150.1.1) และ CNAME (Name www · Value xxx.vercel-dns-016.com.) ขึ้น Invalid Configuration ตอนนี้เป็นปกติ",
+"d": "พิมพ์โดเมนของร้าน (ไม่ต้องใส่ www) แล้วกด Save ระบบจะขึ้น 2 records ที่ต้องไปใส่: A (Name @ · Value 216.150.1.1) และ CNAME (Name www · Value caf4f56b06d18a28.vercel-dns-016.com.) ขึ้น Invalid Configuration ตอนนี้เป็นปกติ",
 "en": "Type the domain and Save",
 "ed": "Type the domain without www and save. Two records appear to add at the DNS provider: an A record and a CNAME record.",
 "img": "amigo/connect-domain/s03.jpg",
@@ -2495,11 +2495,11 @@ function faLiveCard(share) {
         <div class="split"><div class="sp cw"><div class="spt">🌐 เว็บ Food Amigo (Store website)</div><ul><li>MIG เชื่อมโดเมนร้านเองใน Restaurant portal + Cloudflare DNS</li><li>บอกร้าน: <b>ใช้ระบบใหม่ได้ทันที</b></li></ul>
           <div class="ton"><div class="spt">🧑‍💻 ขั้นตอนเชื่อมโดเมนร้าน (จากคลิป How to Connect Domain)</div><ol>
             <li><b>Restaurant Portal:</b> Website › Storefront › <b>Open editor</b> › กดปุ่ม <b>Domain</b> มุมขวาบน</li>
-            <li>ใส่โดเมนร้าน (ไม่ต้องใส่ www) › <b>Save</b> › ระบบขึ้น 2 records: <b>A</b> (Name <code>@</code> · <code>216.150.1.1</code>) และ <b>CNAME</b> (Name <code>www</code> · ค่า xxx.vercel-dns…) · ขึ้น Invalid Configuration ตอนนี้ปกติ</li>
-            <li><b>Cloudflare:</b> เลือกโดเมนร้าน › DNS › Records › <b>+ Add record</b> · ใส่ <b>A</b> = @ → 216.150.1.1 และ <b>CNAME</b> = www → ค่าจาก Food Amigo (คัดลอกทั้งบรรทัด)</li>
+            <li>ใส่โดเมนร้าน (ไม่ต้องใส่ www) › <b>Save</b> › ระบบขึ้น 2 records: <b>A</b> (Name <code>@</code> · <code>216.150.1.1</code>) และ <b>CNAME</b> (Name <code>www</code> · <code>caf4f56b06d18a28.vercel-dns-016.com</code>) · ขึ้น Invalid Configuration ตอนนี้ปกติ</li>
+            <li><b>Cloudflare:</b> เลือกโดเมนร้าน › DNS › Records › <b>+ Add record</b> · ใส่ <b>A</b> = @ → 216.150.1.1 และ <b>CNAME</b> = www → <code>caf4f56b06d18a28.vercel-dns-016.com</code></li>
             <li>Edit ทั้ง 2 record ให้ Proxy status เป็น <b>Proxied</b> (เมฆสีส้ม) › Save</li>
             <li>กลับ Food Amigo กด <b>Refresh</b> ทั้ง 2 ช่อง จนขึ้น <b>Valid</b> · ถ้า Cloudflare ขึ้น pending ต้องเปลี่ยน Name Servers ที่ผู้ให้บริการโดเมนเดิมก่อน (เก็บ NS เดิมไว้) · DNS ใช้เวลาได้ถึง 24 ชม.</li></ol>
-            <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s p" href="#" data-amto-guide="connect-domain">▶ ดูคลิป How to Connect Domain</a><button class="btn s" data-amsh="216.150.1.1">📋 Copy A record (216.150.1.1)</button><a class="btn s" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">☁️ Cloudflare</a><a class="btn s" href="#" data-amto-guide="store-website">✏️ แก้หน้าเว็บ (Store website)</a></div></div>
+            <div class="row" style="gap:6px;flex-wrap:wrap"><a class="btn s p" href="#" data-amto-guide="connect-domain">▶ ดูคลิป How to Connect Domain</a><button class="btn s" data-amsh="216.150.1.1">📋 Copy A record (216.150.1.1)</button><button class="btn s" data-amsh="caf4f56b06d18a28.vercel-dns-016.com">📋 Copy CNAME (www)</button><a class="btn s" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">☁️ Cloudflare</a><a class="btn s" href="#" data-amto-guide="store-website">✏️ แก้หน้าเว็บ (Store website)</a></div></div>
           <div class="falweb">${[['s03', 'ใส่โดเมน › ได้ A + CNAME'], ['s05', 'Cloudflare: A record'], ['s06', 'Cloudflare: CNAME www'], ['s07', 'ตรวจ A + CNAME › Refresh'], ['s08', 'Proxied (เมฆสีส้ม)'], ['s09', 'Valid · DNS ถึง 24 ชม.']].map(([n, t]) => `<figure><img data-amimg="amigo/connect-domain/${n}.jpg" class="falimg" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div>
           ${cw ? cw.it + faItLinks() + '</div>' : ''}</div></div></div>
       <div class="ac"><div class="an">C+</div><div><b>ร้านใช้ Delivery กับ FIRST?</b> เปิด Toggle FIRST ที่ Order Methods › Delivery › Delivery mode <a class="btn s" href="#" data-ampage-go="billing">🚚 แท็บ FIRST Delivery</a></div></div>
