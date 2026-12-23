@@ -2622,12 +2622,13 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     if (st.pub) { el.innerHTML = SEARCH + results + AMIGO_GUIDES.filter(pick('customer')).map(guide).join(''); }
     else { const pg = st.page || AMPAGES[0][0]; if (share && share.onPage && st.logPg !== pg) { st.logPg = pg; try { share.onPage(pg); } catch { } } const notF = x => x.id !== 'first-delivery' && x.id !== 'first-dashboard' && !x.page;
       const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
-      const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + list('customer')
+      const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + custMsgCard(share, st) + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + (!AMIGO_SOON.length ? '' : `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`))
         : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building' || (x.also || []).includes('building')).sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) + `<h2 class="audh internal" id="fal-clips">🎬 คลิปที่ใช้ระหว่าง LIVE <small>ภายใน · ห้ามส่งให้ร้าน</small></h2>` + AMIGO_GUIDES.filter(x => x.page === 'live' || (x.also || []).includes('live')).sort((x, y) => LIVE_ORDER.indexOf(x.id) - LIVE_ORDER.indexOf(y.id)).map(guide).join('') : pg === 'tools' ? `<h2 class="audh internal">🧰 Tools <small>โยน screenshot แล้วได้ไฟล์ · ภายใน</small></h2><div id="amtz"></div><div id="amtqr"></div>` : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-connect').concat(AMIGO_GUIDES.filter(x => x.id === 'first-dashboard' || (x.id !== 'first-connect' && (x.also || []).includes('billing')))).map(guide).join('') : storesCard() + credsCard();
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal' || (x.also || []).includes('internal')).length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; if (pg === 'tools') { mountTzTool(el.querySelector('#amtz')); mountTableQr(el.querySelector('#amtqr'), { getUrls, recorderTables: share && share.recorderTables, recorderDine: share && share.recorderDine }); } }
+    { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); }; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
@@ -2721,4 +2722,25 @@ function credSide(c, all) {
   d.getElementById('go').onclick = () => { const w = pop.opener ? pop.opener.open(c.url, 'lfyfa', `popup=yes,width=${sw - pw},height=${sh},left=${left},top=${top}`) : null; if (!w) pop.open(c.url, '_blank'); };
   if (!site) d.getElementById('go').style.outline = '3px solid #F59E0B';
   try { pop.focus(); } catch { }
+}
+
+/* For customer: one message to copy and send to the store — introduction + every customer how-to clip (new clips are added automatically) */
+function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: share && share.get && share.get(g.id) })); }
+function custMsgText(share, name) {
+  const all = custClips(share).filter(x => x.u); const hi = String(name || '').trim();
+  return [`Hi${hi ? ' ' + hi : ''} team,`, '',
+    'Welcome to your new online ordering system with Local For You!',
+    'Orders come into the Order Inbox app on your tablet. You can also open it on any device here:', FA_LOGIN, '',
+    'Here are short how-to videos for your team (1–3 minutes each):',
+    ...all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + ' min)' : ''}\n   ${x.u}`), '',
+    'If you have any questions, just reply to this message. We are happy to help!', '', 'Kind regards,', 'Local For You Support'].join('\n');
+}
+function custMsgCard(share, st) {
+  const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clips = custClips(share), miss = clips.filter(x => !x.u), t = custMsgText(share, st.custName || '');
+  return `<div class="card" style="border:2px solid #0F766E"><h2 style="margin:0 0 4px">💬 ข้อความแนะนำร้าน + วิธีใช้ <small>copy ไปส่งร้านได้เลย · คลิปใหม่ในหน้านี้จะถูกเพิ่มเข้าข้อความเองอัตโนมัติ</small></h2>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><label class="small">ชื่อร้าน <input id="cmname" value="${E(st.custName || '')}" placeholder="เช่น Nisa Thai (เว้นว่างได้)" style="min-width:240px"></label>
+      <button class="btn p" data-cmcopy data-amsh="${E(t)}">📋 Copy ข้อความทั้งหมด (${clips.length - miss.length} คลิป)</button></div>
+    <textarea id="cmtext" readonly rows="12" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;background:#F8FAFC">${E(t)}</textarea>
+    ${miss.length ? `<div class="small" style="color:#B45309;margin-top:6px">⚠️ ยังไม่ได้อยู่ในข้อความเพราะยังไม่มีลิงก์ Drive: ${miss.map(x => E(x.g.title)).join(', ')} — ใส่ลิงก์ด้วยปุ่ม ✏️ ใส่ลิงก์ Drive ที่คลิปนั้น</div>` : ''}</div>`;
 }
