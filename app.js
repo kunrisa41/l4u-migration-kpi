@@ -1371,7 +1371,7 @@ function activityModal(kind, a, pre) {
       <div class="afh">A · ส่ง How-to ให้ร้าน</div>
       ${afc('af_howto', 'howto', 'ส่ง How-to จาก respond.io แล้ว', 'a1')}${afc('af_mail', 'mail', 'ส่งอีเมล Grand Opening (Gmail Layout) แก้ Username / Password เป็นของร้านแล้ว', 'a2')}
       <div class="afh">B · Create & Send Flyers ${content('flyer_url') ? `<a class="small" href="${esc(content('flyer_url'))}" target="_blank" rel="noopener">🎨 เปิด Create Flyers</a>` : ''}${content('flyers_folder_url') ? ` · <a class="small" href="${esc(content('flyers_folder_url'))}" target="_blank" rel="noopener">📁 Keeping Flyers</a>` : ''}${content('qr_folder_url') ? ` · <a class="small" href="${esc(content('qr_folder_url'))}" target="_blank" rel="noopener">📁 Keeping QR Code</a>` : ''}</div>
-      ${afc('af_fl1', 'fl1', 'สร้างใบปลิวแล้ว', 'e1')}${afc('af_fl5', 'fl5', 'สร้าง Dine-in QR Code แล้ว', 'e5')}${afc('af_fl2', 'fl2', 'ส่งใบปลิว + ข้อความให้ร้านทาง respond.io แล้ว', 'e2')}${afc('af_fl3', 'fl3', 'เตรียมข้อความโพสต์ (โดเมน + % ส่วนลด) แล้ว', 'e3')}${afc('af_fl4', 'fl4', 'เก็บใบปลิว + QR Code ใน Customer File ของร้านแล้ว', 'e4')}
+      ${afc('af_fl1', 'fl1', 'สร้างใบปลิวแล้ว', 'e1')}<div id="af_drv_fl" class="afdrv">${drvBox(a.store_name, a.rid, 'flyer')}</div>${afc('af_fl5', 'fl5', 'สร้าง Dine-in QR Code แล้ว', 'e5')}<div id="af_drv_qr" class="afdrv">${drvBox(a.store_name, a.rid, 'qr', chk.fl5_na)}</div>${afc('af_fl2', 'fl2', 'ส่งใบปลิว + ข้อความให้ร้านทาง respond.io แล้ว', 'e2')}${afc('af_fl3', 'fl3', 'เตรียมข้อความโพสต์ (โดเมน + % ส่วนลด) แล้ว', 'e3')}${afc('af_fl4', 'fl4', 'เก็บใบปลิว + QR Code ใน Customer File ของร้านแล้ว', 'e4')}
       <div class="afh">C · เว็บไซต์ร้าน</div>
       <div class="ls"><span>เว็บไซต์ร้านเป็นแบบไหน? *</span><span class="seg"><label><input type="radio" name="af_site" value="${platOf(chk)}" id="af_site1" ${chk.site === 'CW' || chk.site === 'FA' ? 'checked' : ''}><b id="af_site1l">${platOf(chk) === 'FA' ? '🌐 เว็บ Food Amigo' : '🌐 CW'}</b></label><label><input type="radio" name="af_site" value="IT" ${chk.site === 'IT' ? 'checked' : ''}><b>🛠️ Template โดย IT</b></label><label><input type="radio" name="af_site" value="BTN" ${chk.site === 'BTN' ? 'checked' : ''}><b>🔘 Add button to other provider web</b></label><label><input type="radio" name="af_site" value="AREC" ${chk.site === 'AREC' ? 'checked' : ''}><b>📨 Send A record to shop's to update web</b></label></span></div>
       <div id="af_cw" class="subbox" style="${chk.site === 'CW' || chk.site === 'FA' ? '' : 'display:none'}">
@@ -1391,8 +1391,8 @@ function activityModal(kind, a, pre) {
         <div class="row"><button class="btn s" type="button" data-cpy="Please update your website's DNS: set the A record of your domain (and www) to 35.238.2.132. After the change, the website may take up to 24 hours to show the new ordering system.">📋 คัดลอกข้อความ A record</button></div></div>
       <div class="afh">D · 486 Monday <span class="small muted" style="font-weight:400">อัปเดตอัตโนมัติ</span></div>
       <label class="ci"><input type="checkbox" id="af_q" ${chk.m486 === 'Queue' ? 'checked' : ''}> <span>⏳ ยังมีเรื่องต้องตามต่อ (Back to queue to go live) <span class="small muted">— ติ๊กเฉพาะเมื่อร้านยังใช้ระบบใหม่ไม่ได้ครบ · ถ้าไม่ติ๊ก ตอนกดบันทึก ระบบเปลี่ยน 486 Monday เป็น <b>MIG Complete</b> ให้เอง</span></span></label>
-      <div id="af_fu" style="${chk.m486 === 'Queue' ? '' : 'display:none'}"><label>ต้องตามเรื่องอะไรต่อ? * <span class="small muted">(ระบบจะแจ้งเตือนเข้า Google Chat และขึ้นใน Dashboard จนกว่าจะเสร็จ)</span></label>
-        <textarea id="af_fut" placeholder="เช่น รอ IT อัปเดตปุ่ม Online order, ร้านยังไม่เชื่อม Stripe, รอเครื่องปริ้นใหม่">${esc(a.followup || '')}</textarea></div>
+      <div id="af_fu" style="${chk.m486 === 'Queue' ? '' : 'display:none'}"><div class="afpend"><b class="small">☑️ เรื่องที่ยังไม่เสร็จ (ข้อที่ยังไม่ได้ติ๊กข้างบน) — ติ๊กอันที่ต้องตามต่อ</b><div id="af_pend"></div></div><label>ต้องตามเรื่องอะไรต่อ? * <span class="small muted">(ระบบจะแจ้งเตือนเข้า Google Chat และขึ้นใน Dashboard จนกว่าจะเสร็จ)</span></label>
+        <textarea id="af_fut" placeholder="เช่น รอ IT อัปเดตปุ่ม Online order, ร้านยังไม่เชื่อม Stripe, รอเครื่องปริ้นใหม่">${esc(String(a.followup || '').split('\n').filter(l => !/^⬜/.test(l)).join('\n'))}</textarea></div>
       <div class="afh">E · ปิดระบบร้านเก่า (Gloria Food / PartnerNet) <span class="small" style="font-weight:400">🔗 หลังบ้านเก่า:${oldLinks()}</span></div>
       ${afc('af_os1', 'os1', 'ปิดทุก service: Pickup · Delivery · Table reservation · On premise · Scheduled orders', 'd1')}${afc('af_os2', 'os2', 'PartnerNet: กด Cancel ที่ Sales Optimized Website และ Online Payments', 'd2')}
       ${afc('af_os3', 'os3', 'Notifications: ปิด toggle ทั้งหมดของอีเมลร้าน', 'd3')}${afc('af_os4', 'os4', 'Alert call: ลบเบอร์โทรออก', 'd4')}
@@ -1426,7 +1426,24 @@ function activityModal(kind, a, pre) {
   if ($('#fa_go')) $('#fa_go').onclick = () => { closeModal(); S.amg = Object.assign(S.amg || {}, { page: 'live' }); S.tab = 'amigo'; render(); window.scrollTo(0, 0); };
   document.querySelectorAll('[name="af_site"]').forEach(x => x.onchange = () => { [['af_cw', x.value === 'FA' ? 'FA' : 'CW'], ['af_it', 'IT'], ['af_btn', 'BTN'], ['af_arec', 'AREC']].forEach(([id, v]) => { if ($('#' + id)) $('#' + id).style.display = x.value === v ? '' : 'none'; }); });
   document.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpy); toast('คัดลอกแล้ว'); } catch (e) { toast('คัดลอกไม่ได้', true); } });
-  if ($('#af_q')) $('#af_q').onchange = () => { $('#af_fu').style.display = $('#af_q').checked ? '' : 'none'; };
+  const PEND_OFF = new Set(); const PEND0 = new Set(chk.pending || []);
+  const pendList = () => { const L = []; const lab = el => ((el.closest('label') || {}).innerText || '').replace(/\s+/g, ' ').replace(/\s*\*\s*$/, '').replace(/🤖.*$/, '').trim();
+    document.querySelectorAll('[data-lpi]').forEach(x => { if (!x.checked) L.push('Pre-Live: ' + lab(x).replace(/^\d+\.\s*/, '')); });
+    document.querySelectorAll('[data-af]').forEach(x => { if (!x.checked && x.dataset.af !== 'fl5' || x.dataset.af === 'fl5' && !x.checked && !FL5NA) L.push(lab(x)); });
+    return L.filter(Boolean); };
+  const drawPend = () => { const e = $('#af_pend'); if (!e) return; const L = pendList();
+    e.innerHTML = L.length ? L.map((t, i) => `<label class="ci small"><input type="checkbox" data-pend="${i}" ${PEND_OFF.has(t) ? '' : 'checked'}> <span>${esc(t)}</span></label>`).join('') : '<div class="small muted">ข้างบนติ๊กครบแล้ว — ใส่เรื่องที่ต้องตามในช่องด้านล่าง</div>';
+    e.querySelectorAll('[data-pend]').forEach(x => x.onchange = () => { const t = L[+x.dataset.pend]; if (x.checked) PEND_OFF.delete(t); else PEND_OFF.add(t); }); };
+  S.pendSel = () => pendList().filter(t => !PEND_OFF.has(t));
+  if (chk.pending && chk.pending.length) { /* keep what was un-ticked last time */ setTimeout(() => { pendList().forEach(t => { if (!PEND0.has(t)) PEND_OFF.add(t); }); drawPend(); }, 0); }
+  document.querySelectorAll('[data-af],[data-lpi]').forEach(x => x.addEventListener('change', drawPend));
+  let FL5NA = !!chk.fl5_na;
+  const drvRedraw = () => { const n = ($('#a_r') || {}).value || a.store_name; if ($('#af_drv_fl')) $('#af_drv_fl').innerHTML = drvBox(n, null, 'flyer'); if ($('#af_drv_qr')) $('#af_drv_qr').innerHTML = drvBox(n, null, 'qr', FL5NA); bindNa(); };
+  const bindNa = () => document.querySelectorAll('[data-fl5na]').forEach(b => b.onclick = () => { FL5NA = !FL5NA; if (FL5NA && $('#af_fl5')) $('#af_fl5').checked = false; drvRedraw(); afn(); drawPend(); });
+  bindNa(); if ($('#a_r')) $('#a_r').addEventListener('change', drvRedraw);
+  S.fl5na = () => FL5NA;
+  if ($('#af_q')) $('#af_q').onchange = () => { $('#af_fu').style.display = $('#af_q').checked ? '' : 'none'; drawPend(); };
+  if ($('#af_q') && $('#af_q').checked) drawPend();
   document.querySelectorAll('[name="a_s"]').forEach(x => x.onchange = () => {
     const v = x.value; $('#iss').style.display = ISS_SHOW.includes(v) ? '' : 'none';
     document.querySelectorAll('.issreq').forEach(e => e.style.display = ISS_REQ.includes(v) ? '' : 'none');
@@ -1499,8 +1516,11 @@ function activityModal(kind, a, pre) {
       Object.assign(rec.checklist, { howto: g('af_howto'), ton: g('af_ton'), told_now: g('af_now'), told_24h: g('af_24'), monday_it: g('af_mit'), btn_done: g('af_btnd'), btn_told: g('af_btnt'), arec_sent: g('af_arecs'), arec_told: g('af_arect'),
         site: (document.querySelector('[name="af_site"]:checked') || {}).value || null, m486: $('#af_q') && $('#af_q').checked ? 'Queue' : 'Completed' });
       if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW / Food Amigo / Template โดย IT / Add button / A record)', true);
-      rec.followup = rec.checklist.m486 === 'Queue' ? ($('#af_fut').value.trim() || null) : null;
-      if (rec.checklist.m486 === 'Queue' && !rec.followup) return toast('กรุณาใส่ว่าต้องตามเรื่องอะไรต่อ', true);
+      rec.checklist.fl5_na = !!(S.fl5na && S.fl5na());
+      { const pend = rec.checklist.m486 === 'Queue' && S.pendSel ? S.pendSel() : []; rec.checklist.pending = pend;
+        const note = $('#af_fut').value.trim(); rec.followup = rec.checklist.m486 === 'Queue' ? ([pend.length ? '⬜ ' + pend.join(' · ⬜ ') : '', note].filter(Boolean).join('\n') || null) : null;
+        if (rec.checklist.m486 === 'Queue') $('#af_fut').dataset.note = note; }
+      if (rec.checklist.m486 === 'Queue' && !rec.followup) return toast('กรุณาติ๊กเรื่องที่ยังไม่เสร็จ หรือใส่ว่าต้องตามเรื่องอะไรต่อ', true);
       rec.followup_done_at = rec.checklist.m486 === 'Completed' && a.followup && !a.followup_done_at ? new Date().toISOString() : (rec.followup ? null : (a.followup_done_at || null));
       if (rec.checklist.m486 === 'Completed' && a.followup && !rec.followup) rec.followup = a.followup;
       { const miss = [...document.querySelectorAll('[data-lpi]')].filter(x => !x.checked && !PRELIVE.find(p => p.n === +x.dataset.lpi).optional).length;
@@ -2300,6 +2320,24 @@ function custDbFind(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name);
   const names = [...new Set([name || '', r ? r.name : ''].map(n => String(n).replace(/\([^)]*\)?/g, ' ').replace(/\s+/g, ' ').trim()).filter(n => n.length >= 3))];
   return (S.custdb || []).filter(f => (f.kind || 'custdb') === 'custdb' && names.some(n => nameMatch(n, f.name)));
+}
+/* Drive check for Flyers / Dine-in QR (same Drive scan as Customer Database, every 15 min) */
+function drvFind(name, rid, kind) {
+  const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name);
+  const names = [...new Set([name || '', r ? r.name : ''].map(n => String(n).replace(/\([^)]*\)?/g, ' ').replace(/\s+/g, ' ').trim()).filter(n => n.length >= 3))];
+  return (S.custdb || []).filter(f => f.kind === kind && names.some(n => nameMatch(n, kind === 'qr' ? (f.folder || f.name) : f.name) || nameMatch(n, f.name)));
+}
+function dineOf(name) { const p = plRecFor(name); const a = p && p.checks && p.checks.auto && p.checks.auto.i34; const t = String((a && a.new) || '');
+  if (/OLD On premise OFF/i.test(t)) return 'no'; if (/OLD On premise ON|OLD dine-in orders \d/i.test(t)) return 'yes'; return null; }
+function drvBox(name, rid, kind, na) {
+  if (!name) return ''; const at = S.custdbAt ? ` <span class="small muted">· เช็ก Drive ${fmtDT(S.custdbAt)}</span>` : '';
+  const L = drvFind(name, rid, kind); const what = kind === 'qr' ? 'Dine-in QR Code' : 'ใบปลิว (Flyers)';
+  let h = L.length ? `<span class="small" style="color:#166534">✅ มี${what}ใน Drive แล้ว:</span> ${L.slice(0, 2).map(f => `<a class="small" href="${esc(f.url || '#')}" target="_blank" rel="noopener">${esc(kind === 'qr' ? (f.folder || f.name) : f.name)}</a>`).join(' · ')}`
+    : `<span class="small" style="color:#B91C1C">❌ ยังไม่เจอ${what}ของร้านนี้ใน Drive</span>`;
+  if (kind === 'qr') { const d = dineOf(name);
+    h += `<div class="small" style="margin-top:3px">${d === 'no' ? '🍽️ ระบบเก่า: <b>ไม่มี Dine-in</b> (On premise OFF) → <b>ไม่ต้องสร้าง QR</b>' : d === 'yes' ? '🍽️ ระบบเก่า: <b>มี Dine-in</b> (On premise ON) → <b>ต้องสร้าง QR</b>' : '🍽️ ยังไม่รู้ว่าระบบเก่ามี Dine-in ไหม — รัน Recorder (Check Food Amigo) V19.13 ขึ้นไป'}
+      <button type="button" class="btn s ${na ? 'p' : ''}" data-fl5na="1" style="margin-left:6px">${na ? '🚫 No need ✓ (กดเพื่อยกเลิก)' : '🚫 No need'}</button></div>`; }
+  return `<div class="cdbox ${L.length || (kind === 'qr' && na) ? 'ok' : 'bad'}" style="margin:2px 0 8px 28px">${h}${at}</div>`;
 }
 function custDbBox(name, rid) {
   const r = rid ? S.rests.find(x => x.rid === rid) : findRest(name); rid = r ? r.rid : rid;

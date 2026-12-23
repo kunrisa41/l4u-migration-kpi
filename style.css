@@ -946,3 +946,6 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .tqr > .row:first-child .btn, #dnsbox .card > .row:first-child .btn { background: #fff; color: #1E40AF; border-color: #fff; }
 .tzt #tzdir,.tzt #tzdate{width:auto;display:inline-block}.tzt label.btn{display:inline-block;width:auto}
 .tqrrec{margin-top:16px;padding:12px;border:1px solid #BFDBFE;background:#EFF6FF;border-radius:10px}
+
+.afpend{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 10px;margin:6px 0 8px}
+.afpend .ci{display:flex;gap:6px;margin:3px 0}
