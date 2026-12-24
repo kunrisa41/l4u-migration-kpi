@@ -763,7 +763,8 @@ async function setBlocker(b, patch, msg) {
   if (patch.status === 'Resolved') Object.assign(patch, { res_date: t, fu_done: b.fu_done || t });
   if (patch.status === 'Follow-up Done' && !b.fu_done) patch.fu_done = t;
   if (patch.status && patch.status !== 'Resolved' && b.status === 'Resolved') patch.res_date = null;
-  await save(sb.from('blockers').update(patch).eq('id', b.id), msg);
+  const ids = [b.id, ...((S.blkDups || {})[b.id] || [])]; /* duplicates of the same problem change together */
+  await save(sb.from('blockers').update(patch).in('id', ids), msg);
 }
 /* LIVE follow-up fixed -> choose: LIVE done, or another call is needed */
 function liveOutcomeModal(b, name, onCancel) {
@@ -783,12 +784,18 @@ function viewBlockers() {
   const rn = b => (S.rests.find(r => r.rid === b.rid) || {}).name || b.store_name || b.rid || '';
   /* No-show is kept for KPI but not shown in Problems & Follow-up (it is not a problem to follow up) */
   const isNs = b => b.category === 'No-show'; const BL = S.blockers.filter(b => !isNs(b));
-  const openN = BL.filter(b => b.status !== 'Resolved').length;
+  let openN = 0;
   const isCdb = b => b.created_by === 'system:custdb';
-  const openL = BL.filter(b => b.status !== 'Resolved' && !isCdb(b));
+  /* the same problem logged twice (same store + type + text) shows once; ticking it closes all copies */
+  S.blkDups = {}; const dedupe = L => { const seen = {}; return L.slice().sort((x, y) => (x.id || 0) - (y.id || 0)).filter(b => {
+      const k = rkey(rn(b)) + '|' + (b.category || '') + '|' + String(b.description || '').toLowerCase().replace(/[^a-z0-9ก-๙]+/g, '');
+      if (seen[k]) { (S.blkDups[seen[k].id] = S.blkDups[seen[k].id] || []).push(b.id); return false; } seen[k] = b; return true; })
+    .sort((x, y) => L.indexOf(x) - L.indexOf(y)); };
+  const openL = dedupe(BL.filter(b => b.status !== 'Resolved' && !isCdb(b)));
+  openN = openL.length + BL.filter(b => b.status !== 'Resolved' && isCdb(b)).length;
   const cdbC = S.blockers.filter(b => b.status !== 'Resolved' && isCdb(b) && b.tag !== 'queue');
   const cdbQ = S.blockers.filter(b => b.status !== 'Resolved' && isCdb(b) && b.tag === 'queue');
-  const doneL = S.bOpen ? [] : BL.filter(b => b.status === 'Resolved').sort((x, y) => String(y.res_date || y.log_date || '').localeCompare(String(x.res_date || x.log_date || '')));
+  const doneL = S.bOpen ? [] : dedupe(BL.filter(b => b.status === 'Resolved')).sort((x, y) => String(y.res_date || y.log_date || '').localeCompare(String(x.res_date || x.log_date || '')));
   const brow = (b, span) => { const i = C.blockerInfo(b, a); const done = b.status === 'Resolved'; const days = Math.round((C.today() - C.parseD(b.log_date)) / C.DAY);
     const can = true; /* everyone in the team can open and edit a problem */
     return `<tr class="${done ? 'done' : ''}${S.blkHi === b.id ? ' blkhi' : ''}" data-blkrow="${b.id}"><td style="text-align:center"><input type="checkbox" class="tick" data-tick="${b.id}" ${done ? 'checked' : ''} ${can ? '' : 'disabled'} title="ติ๊กเมื่อแก้เสร็จ"></td>
@@ -1297,11 +1304,11 @@ async function syncBlocker(a, rid) {
   const bid = (a.checklist || {}).blocker_id;
   const need = a.status === 'No-show' || a.status === 'Problem';
   if (!need) { if (bid) await sb.from('blockers').update({ status: 'Resolved', res_date: C.iso(C.today()) }).eq('id', bid); return bid || null; }
-  const rec = { log_date: a.appt_at ? C.iso(new Date(a.appt_at)) : a.act_date, rid, employee: a.member_code,
+  const rec = { log_date: a.appt_at ? C.iso(new Date(a.appt_at)) : a.act_date, rid, employee: S.me.code || a.member_code,
     category: a.status === 'No-show' ? 'No-show' : (a.issue_category || 'Other'), party: a.status === 'No-show' ? 'Customer' : null,
     description: [a.status === 'No-show' ? 'No-show at appointment ' + fmtDT(a.appt_at) : null, a.issue_detail].filter(Boolean).join(' · ') || a.status, status: 'Open',
     fu_due: C.iso(C.addWorkdays(C.today(), 1, C.holidaySet(S.settings))) };
-  if (bid) { delete rec.fu_due; delete rec.party; const u = await sb.from('blockers').update(rec).eq('id', bid); return u.error ? null : bid; }
+  if (bid) { delete rec.fu_due; delete rec.party; delete rec.employee; const u = await sb.from('blockers').update(rec).eq('id', bid); return u.error ? null : bid; }
   const ins = await sb.from('blockers').insert(rec).select('id').single();
   return ins.error ? null : ins.data.id;
 }
