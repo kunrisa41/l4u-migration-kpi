@@ -1620,10 +1620,10 @@ function viewHome() {
       ${dLvX.length > 4 ? `<div class="small muted cdmore">+${dLvX.length - 4} LIVE</div>` : ''}
       <div class="cdm">${dAp.length ? `<span class="cdmn">${dAp.length}<small>นัด</small></span>` : ''}${dLv ? `<span class="cdml">🔴${dLv}</span>` : ''}${dAp.some(a => a.status === 'No-show' || a.status === 'Problem') ? '<span class="cdmx">!</span>' : ''}</div></div>`;
   }  { const dow = dn => new Date(cy, cm - 1, dn).getDay(); const wk = []; let row = null;
-    for (let dn = 1; dn <= days; dn++) { const w = dow(dn); if (!row || w === 1) { row = { d: {} }; wk.push(row); } row.d[w] = dn; }
+    for (let dn = 1; dn <= days; dn++) { const w = dow(dn); if (!row || w === 0) { row = { d: {} }; wk.push(row); } row.d[w] = dn; }
     wk.forEach(r => { let h = ''; for (let w = 1; w <= 5; w++) h += r.d[w] ? CELL[r.d[w]] : '<div class="cd empty"></div>';
-      const we = [6, 0].map(w => r.d[w]).filter(dn => dn && HAS[dn]);
-      cells += `<div class="calrow">${h}${we.length ? `<div class="cdwe n${we.length}">${we.map(dn => `<div class="wel">${dow(dn) === 6 ? 'เสาร์' : 'อาทิตย์'}</div>` + CELL[dn]).join('')}</div>` : ''}</div>`; }); }
+      const box = (w, side) => r.d[w] && HAS[r.d[w]] ? `<div class="cdwe ${side}"><div class="wel">${w === 6 ? 'เสาร์' : 'อาทิตย์'}</div>${CELL[r.d[w]]}</div>` : '';
+      cells += `<div class="calrow">${box(0, 'l')}${h}${box(6, 'r')}</div>`; }); }
 
   const dayAp = appts.filter(a => apptDay(a) === day).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
   const dayLv = lives.filter(a => a.act_date === day);
@@ -1649,7 +1649,7 @@ function viewHome() {
   <div class="card calcard"><div class="row calhead" style="align-items:center"><h2 style="flex:1;margin:0">ปฏิทินนัดหมาย & LIVE <small>กดชื่อร้านเพื่อเปิดนัด · กดช่องวันเพื่อดูรายการ</small></h2>
     <select id="calf" style="width:auto">${[['', 'ทั้งหมด'], ['open', '📅 ยังรออยู่'], ['noshow', '❌ มี No-show'], ['problem', '⚠️ มีปัญหา']].map(o => `<option value="${o[0]}" ${o[0] === (S.calF || '') ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
     <span class="calnav"><button class="btn s" id="cp">◀</button><b>${first.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}</b><button class="btn s" id="cn">▶</button><button class="btn s" id="ct">วันนี้</button></span></div>
-    <div class="cal5"><div class="calrow calhd">${['จ', 'อ', 'พ', 'พฤ', 'ศ'].map(x => `<div class="ch">${x}</div>`).join('')}</div>${cells}</div><div class="small muted" style="margin-top:6px">เสาร์–อาทิตย์ขึ้นเป็นกล่องด้านขวาของสัปดาห์นั้น เฉพาะวันที่มีนัดหรือ LIVE</div></div>
+    <div class="cal5"><div class="calrow calhd">${['จ', 'อ', 'พ', 'พฤ', 'ศ'].map(x => `<div class="ch">${x}</div>`).join('')}</div>${cells}</div><div class="small muted" style="margin-top:6px">อาทิตย์ขึ้นเป็นกล่องทางซ้าย · เสาร์ขึ้นเป็นกล่องทางขวา ของสัปดาห์นั้น เฉพาะวันที่มีนัดหรือ LIVE</div></div>
   <div class="card" id="daycard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${fd(day)} <small>นัด ${dayAp.length} · LIVE ${dayLv.length}</small></h2></div>
     <div class="daym">${dayAp.map(a => `<button class="dmc st-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}"><div class="dmt"><b>🇹🇭 ${hhmm(a.appt_at)}</b>${(a.checklist || {}).tz && a.checklist.tz !== 'Asia/Bangkok' ? ` <span class="small muted">${tzFlag(a.checklist.tz)} ${fmtHm(a.appt_at, a.checklist.tz)}</span>` : ''}<span style="flex:1"></span>${stBadge(a.status)}</div>
       <div class="dms">${laTag(a)}${esc(a.store_name)}</div><div class="small muted">👤 ${esc(memberName(a.member_code))}${a.live_agent ? ' · 🔴 LIVE โดย ' + esc(memberName(a.live_agent)) : ''}${a.contact ? ' · ' + esc(a.contact) : ''}</div>${a.status === 'No-show' || a.status === 'Problem' ? `<div class="small" style="color:var(--badT)">${esc([a.issue_category, a.issue_detail].filter(Boolean).join(' — '))}</div>` : ''}</button>`).join('') || '<div class="muted small" style="padding:8px 0">ไม่มีนัดในวันนี้</div>'}
