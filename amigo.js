@@ -2605,7 +2605,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
             <li>ตอนตัดเงิน Stripe <b>หักค่าส่ง (Delivery fee) ออกให้ทันที</b> ขึ้นเป็นรายการ <b>"Local For You fee"</b> ใน Payment breakdown ของออเดอร์นั้น — เงินส่วนนี้เข้า LFY</li>
             <li>ยอดที่เหลือ (Estimated net amount) เป็นของร้าน และไปรวมใน <b>payout ปกติ</b> ของร้าน</li>
             <li>✅ <b>ไม่ต้อง</b>เรียกเก็บค่าส่งจากร้านแยก และ<b>ไม่ต้อง</b>หักจาก payout เองอีกแล้ว</li></ol>
-          <div class="amdoc" style="max-width:980px;margin:6px 0"><img data-amimg="amigo/first-delivery/pay/flow-th.jpg" alt="เงินค่าส่ง 1 ออเดอร์ Delivery ไปไหน (ตัวอย่างจริง)" loading="lazy"></div>
+          <div class="amdoc" style="max-width:980px;margin:6px 0"><img data-amimg="amigo/first-delivery/pay/flow-th-v2.jpg" alt="เงินค่าส่ง 1 ออเดอร์ Delivery ไปไหน (ตัวอย่างจริง)" loading="lazy"></div>
           <div class="small"><b>เช็กยังไง:</b> Stripe › Transactions › เปิดรายการ › Payment breakdown ต้องมี <b>Local For You fee</b> = Delivery fee ของออเดอร์ (ดูได้ที่ Food Amigo › Sales › Orders › Order details › Price info)</div>
           <details class="small" style="margin-top:8px"><summary class="muted">📁 เอกสาร Billing flow เดิม (21 ธ.ค. · เลิกใช้แล้ว)</summary>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="bill-tab" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
@@ -2633,7 +2633,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       </div>`; };
     const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = BILL_PAGES.map(p => p[1]); if (!fd) return L;
       const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;
-      FD_SHOTS.filter((x, i) => i !== 3 && i !== 4).forEach(x => L.push(x)); L.unshift('amigo/first-delivery/pay/flow-th.jpg'); ex.slice(0, nf).forEach(a => L.push(...a)); if (fd.img) L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
+      FD_SHOTS.filter((x, i) => i !== 3 && i !== 4).forEach(x => L.push(x)); L.unshift('amigo/first-delivery/pay/flow-th-v2.jpg'); ex.slice(0, nf).forEach(a => L.push(...a)); if (fd.img) L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
     /* 🍽️ stores already on Food Amigo — names only, no Visitor password needed */
     const FA_CC = [['AUS', '🇦🇺'], ['NZ', '🇳🇿'], ['UK', '🇬🇧'], ['USA', '🇺🇸'], ['Other', '🌐']];
     const storesCard = () => { const S0 = st.faS; const can = !!(share && share.stores && share.stores.add), canDel = !!(share && share.stores && share.stores.del); const q = (st.faQ || '').toLowerCase();
