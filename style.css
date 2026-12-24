@@ -968,7 +968,7 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .fdflow .fdstep.stripe{border-left-color:#635BFF}
 .fdflow .fdwho{font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
 .fdflow .fdshots{margin-top:6px}
-.fdflow .fdshot{margin:0;max-width:640px}
+.fdflow .fdshot{margin:0;max-width:600px}
 .fdflow .fdshot img{width:100%;border:1px solid #CBD5E1;border-radius:8px;cursor:zoom-in}
 .fdflow .fdshot figcaption{font-size:12px;color:#64748B;margin-top:2px}
 

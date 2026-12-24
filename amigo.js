@@ -2459,7 +2459,7 @@ const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know',
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
-const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => `amigo/first-connect/v3/s0${i}.jpg`);
+const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => [4, 5].includes(i) ? `amigo/first-connect/v3/s0${i}.jpg` : `amigo/first-delivery/flow/c${i}.jpg`);
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
 // LIVE Process for Food Amigo (same order as the CW LIVE Project Flow; steps differ for the Order Inbox app)
 const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en';
