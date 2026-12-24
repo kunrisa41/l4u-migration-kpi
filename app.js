@@ -3821,7 +3821,7 @@ async function mondayCard() {
 
 /* ===== 📑 Report — operations report, export Excel / PDF (whole page or per section) ===== */
 const RP_SEC = [['sum', '📌 ภาพรวม'], ['live_t', '🚀 LIVE ตามช่วงเวลา'], ['live_l', '📋 รายชื่อร้านที่ LIVE'], ['appt', '📅 นัด & No-show ตามช่วงเวลา'], ['ns_l', '❌ รายการ No-show'],
-  ['prob', '🧩 ปัญหา แยกประเภท'], ['prob_l', '⏳ ปัญหาที่ยังไม่แก้ (ณ วันนี้)'], ['post', '📂 งานหลัง LIVE ที่ยังขาดไฟล์ — ต้องตาม (ณ วันนี้)'], ['team', '👥 ผลงานรายคน'], ['calls', '📞 การโทรหาร้าน ตามช่วงเวลา'], ['mig', '🏪 สถานะร้านทั้งหมด (ณ วันนี้)']];
+  ['prob', '🧩 ปัญหา แยกประเภท'], ['prob_l', '⏳ ปัญหาที่ยังไม่แก้ (ณ วันนี้)'], ['post', '📂 ร้านที่ยังขาดไฟล์ใน Drive — ร้านไหนขาดอะไร (ณ วันนี้)'], ['team', '👥 ผลงานรายคน'], ['calls', '📞 การโทรหาร้าน ตามช่วงเวลา'], ['mig', '🏪 สถานะร้านทั้งหมด (ณ วันนี้)']];
 function rpData() {
   const R = S.rp, inR = d => !!d && d >= R.from && d <= R.to, today = C.iso(C.today());
   const restOf = x => S.rests.find(r => x.rid && r.rid === x.rid) || S.rests.find(r => rkey(r.name) === rkey(x.store_name || '')) || {};
@@ -3846,13 +3846,15 @@ function rpData() {
   /* post-LIVE files still missing (system checks Drive every 15 min) */
   const post = {}; S.blockers.filter(b => isCdb(b) && b.status !== 'Resolved').forEach(b => { const n = nm(b), k = rkey(n); const p = post[k] = post[k] || { n, r: restOf(b), q: b.tag === 'queue', since: b.log_date, c: {} };
     p.c[b.category] = 1; if (b.log_date && (!p.since || b.log_date < p.since)) p.since = b.log_date; });
-  const postL = Object.values(post).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
-  const cdbN = postL.filter(p => p.c['Customer Data Export']).length, flN = postL.filter(p => p.c['Flyers Missing']).length, qrN = postL.filter(p => p.c['Dine-in QR Missing']).length;
+  const postL = Object.values(post).sort((a, b) => (a.q - b.q) || String(a.since || '').localeCompare(String(b.since || '')));
+  const pc = (cat, q) => postL.filter(p => p.c[cat] && (q == null || p.q === q)).length;
+  const pcs = cat => `${pc(cat)} ร้าน (LIVE แล้ว ${pc(cat, false)} · รอ LIVE ${pc(cat, true)})`;
   const nsAll = appts.filter(st('No-show'));
   T.sum = { cols: ['หัวข้อ', 'จำนวน'], rows: [['LIVE ทั้งหมด (ร้าน)', lives.length], ['  · CloudWaitress', cnt(lives, a => sysL(nm(a)) === 'CloudWaitress')], ['  · Food Amigo', cnt(lives, a => sysL(nm(a)) === 'Food Amigo')], ['  · ยังไม่ระบุระบบ', cnt(lives, a => sysL(nm(a)) === '-')],
     ['นัดทั้งหมด', appts.length], ['  · LIVE แล้ว', cnt(appts, st('LIVE Completed'))], ['  · No-show', nsAll.length], ['  · เลื่อนนัด (Rescheduled)', cnt(appts, st('Rescheduled'))], ['  · ติดปัญหา (Problem)', cnt(appts, st('Problem'))], ['  · ยังรอนัด (Scheduled)', cnt(appts, st('Scheduled'))],
     ['อัตรา No-show', pct(nsAll.length, appts.length)], ['ปัญหาที่ลงในช่วงนี้', probR.length], ['  · แก้แล้ว', cnt(probR, st('Resolved'))], ['  · ยังไม่แก้', cnt(probR, b => b.status !== 'Resolved')],
-    ['ปัญหาค้างทั้งหมด ณ วันนี้', probOpen.length], ['ร้านที่ยังขาดไฟล์หลัง LIVE ณ วันนี้', postL.length], ['  · ยังไม่มี Customer data export', cdbN], ['  · ยังไม่มี Flyers', flN], ['  · ยังไม่มี Dine-in QR', qrN], ['โทรหาร้านทั้งหมด (ครั้ง)', calls.length]] };
+    ['ปัญหาค้างทั้งหมด ณ วันนี้', probOpen.length], ['ร้านที่ยังขาดไฟล์ใน Drive ณ วันนี้ (ดูรายชื่อที่หัวข้อ 📂)', postL.length + ' ร้าน'], ['  · ร้านที่ LIVE แล้ว (MIG Complete) — ต้องตามก่อน', postL.filter(p => !p.q).length + ' ร้าน'], ['  · ร้านที่ยังรอ LIVE (MIG QUEUE to LIVE)', postL.filter(p => p.q).length + ' ร้าน'],
+    ['  📂 ยังไม่มี Customer data export', pcs('Customer Data Export')], ['  🎨 ยังไม่มี Flyers', pcs('Flyers Missing')], ['  🔳 ยังไม่มี Dine-in QR', pcs('Dine-in QR Missing')], ['โทรหาร้านทั้งหมด (ครั้ง)', calls.length]] };
   T.live_t = { cols: ['ช่วงเวลา', 'LIVE', 'CloudWaitress', 'Food Amigo', ...team.map(m => m.name)], bar: 1, rows: per.map(k => { const L = lives.filter(a => pk(a.act_date) === k);
     return [plab(k), L.length, cnt(L, a => sysL(nm(a)) === 'CloudWaitress'), cnt(L, a => sysL(nm(a)) === 'Food Amigo'), ...team.map(m => cnt(L, a => a.member_code === m.code))]; }).concat([['รวม', lives.length, cnt(lives, a => sysL(nm(a)) === 'CloudWaitress'), cnt(lives, a => sysL(nm(a)) === 'Food Amigo'), ...team.map(m => cnt(lives, a => a.member_code === m.code))]]) };
   T.live_l = { cols: ['#', 'วันที่ LIVE', 'ร้าน', 'ประเทศ', 'ระบบ', 'ผู้ทำ LIVE'], rows: lives.map((a, i) => [i + 1, a.act_date, nm(a), restOf(a).country || '', sysL(nm(a)), memberName(a.member_code)]) };
@@ -3865,7 +3867,7 @@ function rpData() {
   T.prob = { cols: ['ประเภทปัญหา', 'ทั้งหมด', 'แก้แล้ว', 'ยังไม่แก้', '% แก้แล้ว', 'เฉลี่ยวันที่ใช้แก้'], bar: 1, rows: cats.map(c => { const L = probR.filter(b => (b.category || 'อื่นๆ') === c);
     return [c, L.length, cnt(L, st('Resolved')), cnt(L, b => b.status !== 'Resolved'), pct(cnt(L, st('Resolved')), L.length), fixD(L)]; }).concat([['รวม', probR.length, cnt(probR, st('Resolved')), cnt(probR, b => b.status !== 'Resolved'), pct(cnt(probR, st('Resolved')), probR.length), fixD(probR)]]) };
   T.prob_l = { cols: ['#', 'วันที่ลง', 'ค้างมา (วัน)', 'ร้าน', 'ผู้ดูแล', 'ประเภท', 'รายละเอียด', 'สถานะ', 'ต้องตามภายใน'], rows: probOpen.sort((a, b) => String(a.log_date || '').localeCompare(String(b.log_date || ''))).map((b, i) => [i + 1, b.log_date || '', days(b.log_date), nm(b), memberName(b.employee), b.category || '', b.description || '', b.status || '', b.fu_due || '']) };
-  T.post = { cols: ['#', 'ร้าน', 'ประเทศ', 'ช่วง', 'Customer data export', 'Flyers', 'Dine-in QR', 'ค้างตั้งแต่', 'ค้างมา (วัน)'], rows: postL.map((p, i) => [i + 1, p.n, p.r.country || '', p.q ? 'MIG QUEUE to LIVE' : 'MIG Complete', p.c['Customer Data Export'] ? '❌ ยังไม่มี' : '✅', p.c['Flyers Missing'] ? '❌ ยังไม่มี' : '✅', p.c['Dine-in QR Missing'] ? '❌ ยังไม่มี' : '✅', p.since || '', days(p.since)]) };
+  T.post = { cols: ['#', 'ร้าน', 'ประเทศ', 'ช่วง', 'Customer data export', 'Flyers', 'Dine-in QR', 'ค้างตั้งแต่', 'ค้างมา (วัน)'], rows: postL.map((p, i) => [i + 1, p.n, p.r.country || '', p.q ? '⏳ รอ LIVE (MIG QUEUE to LIVE)' : '✅ LIVE แล้ว (MIG Complete)', p.c['Customer Data Export'] ? '❌ ยังไม่มี' : '✅', p.c['Flyers Missing'] ? '❌ ยังไม่มี' : '✅', p.c['Dine-in QR Missing'] ? '❌ ยังไม่มี' : '✅', p.since || '', days(p.since)]) };
   T.team = { cols: ['คน', 'LIVE', 'นัดที่ลง', 'No-show', 'อัตรา No-show', 'ปัญหาที่ลง', 'ปัญหาค้างที่ดูแล', 'โทรหาร้าน'], rows: team.map(m => { const A = appts.filter(a => a.member_code === m.code);
     return [m.name, cnt(lives, a => a.member_code === m.code), A.length, cnt(A, st('No-show')), pct(cnt(A, st('No-show')), A.length), cnt(probR, b => b.employee === m.code), cnt(probOpen, b => b.employee === m.code), cnt(calls, c => c.member_code === m.code)]; }) };
   const res = [...new Set(calls.map(c => c.result || '-'))].sort();
@@ -3874,7 +3876,8 @@ function rpData() {
   const ctr = [...new Set(S.rests.map(r => r.country || '-'))].sort(), mst = [...new Set(S.rests.map(r => r.mig_status || '-'))].sort();
   T.mig = { cols: ['สถานะ Migration', ...ctr, 'รวม'], rows: mst.map(s => [s, ...ctr.map(c => cnt(S.rests, r => (r.mig_status || '-') === s && (r.country || '-') === c)), cnt(S.rests, r => (r.mig_status || '-') === s)])
     .concat([['รวม', ...ctr.map(c => cnt(S.rests, r => (r.country || '-') === c)), S.rests.length]]) };
-  const notes = { live_l: 'นับจากการบันทึก LIVE', post: 'ระบบเช็ก Google Drive ทุก 15 นาที — ไฟล์ขึ้นแล้วจะหายจากรายการเอง', prob: 'ไม่รวม No-show และงานไฟล์หลัง LIVE · ปัญหาที่ซ้ำกันนับครั้งเดียว', prob_l: 'ไม่รวม No-show และงานไฟล์หลัง LIVE (ดูหัวข้อ 📂)', calls: S.rpCalls ? '' : 'กำลังโหลดข้อมูลการโทร…', sum: '' };
+  const notes = { live_l: 'นับจากการบันทึก LIVE', post: 'ไฟล์ที่ต้องมีของแต่ละร้าน: 📂 Customer data export = ไฟล์รายชื่อลูกค้าที่ export จากระบบเก่า → เก็บในโฟลเดอร์ "Customer Database (Migration)" · 🎨 Flyers = ไฟล์ใบปลิวของร้าน → โฟลเดอร์ "MIG - FLYERS ALL RESTUARANT" · 🔳 Dine-in QR = QR สั่งอาหารที่โต๊ะ (เฉพาะร้านที่มีทานที่ร้าน) → โฟลเดอร์ชื่อร้าน · ✅ = มีไฟล์แล้ว ❌ = ยังไม่มี · เรียงร้านที่ LIVE แล้วขึ้นก่อน (ต้องตามก่อน) · ระบบเช็ก Google Drive ทุก 15 นาที พอไฟล์ขึ้นจะหายจากรายการเอง',
+    sum: 'ร้านที่ยังขาดไฟล์: ดูว่าร้านไหนขาดไฟล์อะไร ที่หัวข้อ 📂 ด้านล่าง', prob: 'ไม่รวม No-show และงานไฟล์หลัง LIVE · ปัญหาที่ซ้ำกันนับครั้งเดียว', prob_l: 'ไม่รวม No-show และงานไฟล์หลัง LIVE (ดูหัวข้อ 📂)', calls: S.rpCalls ? '' : 'กำลังโหลดข้อมูลการโทร…' };
   return RP_SEC.map(([id, title]) => Object.assign({ id, title, note: notes[id] || '' }, T[id]));
 }
 const rpRange = () => `${S.rp.from} ถึง ${S.rp.to} · แยกตาม${{ week: 'สัปดาห์', month: 'เดือน', year: 'ปี' }[S.rp.grp]}`;
