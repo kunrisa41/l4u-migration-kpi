@@ -3626,7 +3626,7 @@ function viewAudit() {
         <div class="small muted" style="margin-top:4px">✅ ผ่าน: ${esc((r.checks || []).filter(c => c.status === 'PASS').map(c => String(c.field || '').replace(/^\[i\d+\]\s*/, '').split(':')[0]).join(' · ') || '–')}</div></td></tr>` : ''}`; };
   $('#main').innerHTML = `${recorderCard(true)}
   <div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📄 Audit Reports ทุกร้าน <small>แยกตามระบบ · ซ้าย CloudWaitress · ขวา Food Amigo</small></h2>
-    <label class="small" style="margin-right:8px;white-space:nowrap"><input type="checkbox" id="auall" ${S.auAll ? 'checked' : ''}> แสดงทุกครั้ง (ไม่ใช่แค่ผลล่าสุด)</label><input id="auq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.auQ || '')}" style="width:220px">${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอ Final Proof (Drive)</a>` : ''}</div>
+    <button class="btn s ${S.auAll ? 'p' : ''}" id="auall" style="margin-right:8px;white-space:nowrap">${S.auAll ? '🕘 แสดงทุกครั้ง · กดเพื่อดูแค่ผลล่าสุด' : '🕘 ดูทุกครั้ง (ประวัติ)'}</button><input id="auq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.auQ || '')}" style="width:220px">${content('mig_drive') ? `<a class="btn s" href="${esc(content('mig_drive'))}" target="_blank" rel="noopener">📁 วิดีโอ Final Proof (Drive)</a>` : ''}</div>
   <div class="ausplit">
    <div class="aucol cw"><div class="auhead"><b>☁️ CloudWaitress</b> <span class="small">Compare Report (PDF) · OLD vs NEW · ${S.auAll ? list.length + ' ไฟล์' : list.length + ' ร้าน · ผลล่าสุด'}</span></div>
     <div class="tw"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ตรวจโดย</th><th></th></tr></thead><tbody>
@@ -3641,7 +3641,7 @@ function viewAudit() {
     <div class="small muted" style="margin-top:6px">✅ ผ่าน · ❌ ต้องแก้ · 🔍 Recorder อ่านเองไม่ได้ ต้องเปิดดูเอง (เช่น หน้า Website editor) หรือต้องคุยกับร้านก่อน</div></div>
   </div></div>`;
   bindRecorder();
-  if ($('#auall')) $('#auall').onchange = e => { S.auAll = e.target.checked; viewAudit(); };
+  if ($('#auall')) $('#auall').onclick = () => { S.auAll = !S.auAll; viewAudit(); };
   $('#auq').onchange = e => { S.auQ = e.target.value; viewAudit(); };
   document.querySelectorAll('[data-aufa]').forEach(b => b.onclick = () => { S.auFa = S.auFa === +b.dataset.aufa ? null : +b.dataset.aufa; viewAudit(); });
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => openReport(b.dataset.dl));
