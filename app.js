@@ -44,6 +44,18 @@ const isMgr = () => !!(S.mgrOn && S.me && S.me.is_manager);
 const curUid = () => S.mgrOn ? S.mgrUid : S.session.user.id;
 const memberName = code => (S.members.find(m => m.code === code) || {}).name || code || '';
 /* who opens LIVE for this appointment (auto queue Ton ⇄ Phat) — short name shown before the shop name */
+/* CW / Food Amigo label per store — click to change: none → CW → FA → none · stores in the Food Amigo list show FA automatically */
+const sysOf = name => { const k = rkey(name); if (!k) return null; const x = (S.storeSys || {})[k]; if (x) return { sys: x };
+  return (S.faNames || []).some(f => f === k || (k.length >= 5 && (f.includes(k) || k.includes(f)))) ? { sys: 'FA', auto: true } : null; };
+const sysTag = name => { const v = sysOf(name); const lab = v ? (v.sys === 'FA' ? 'FA' : 'CW') : '＋';
+  return `<span class="systag ${v ? 'sys-' + v.sys.toLowerCase() : 'sys-none'}${v && v.auto ? ' auto' : ''}" data-sys="${esc(name)}" title="${v ? (v.sys === 'FA' ? 'Food Amigo' : 'CloudWaitress') + (v.auto ? ' (อัตโนมัติ จากรายชื่อร้าน Food Amigo)' : '') + ' · กดเพื่อเปลี่ยน' : 'กดเพื่อใส่ label CW / Food Amigo'}">${lab}</span> `; };
+if (!window.__sysTagBound) { window.__sysTagBound = true; document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sys]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  if (!S.me || S.me.is_visitor) return toast('บัญชี Visitor แก้ label ไม่ได้', true);
+  const name = t.dataset.sys, k = rkey(name), v = sysOf(name); const next = !v ? 'CW' : v.auto ? 'CW' : v.sys === 'CW' ? 'FA' : null;
+  const r = next ? await sb.from('store_sys').upsert({ k, name, sys: next, set_by: S.me.name || S.me.code || null, updated_at: new Date().toISOString() }) : await sb.from('store_sys').delete().eq('k', k);
+  if (r.error) return toast('บันทึก label ไม่ได้: ' + r.error.message, true);
+  S.storeSys = S.storeSys || {}; if (next) S.storeSys[k] = next; else delete S.storeSys[k];
+  toast(next ? `${name}: ${next === 'FA' ? 'Food Amigo' : 'CloudWaitress'} ✓` : `${name}: เอา label ออกแล้ว`); const y = window.scrollY; render(); window.scrollTo(0, y); }, true); }
 const laTag = a => a && a.kind === 'appointment' && a.live_agent ? `<span class="latag">${esc(memberName(a.live_agent).split(/[\s(]/)[0])}</span> ` : '';
 const asof = () => C.asOfDate(S.settings);
 function toast(msg, err) { if (err && S.me && S.me.is_visitor && /row-level security|violates|permission/i.test(String(msg))) msg = '👀 บัญชี Visitor ดูข้อมูลได้อย่างเดียว บันทึกหรือแก้ไขไม่ได้'; const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast hidden', err ? 6000 : 2800); }
@@ -102,6 +114,8 @@ async function loadAll() {
   { const x = await sb.from('menu_notices').select('msg_id,sent_at,sender,body,rid,store_name').gte('sent_at', new Date(Date.now() - 150 * C.DAY).toISOString()).order('sent_at', { ascending: false }).limit(800); S.notices = x.data || []; }
   { const x = await sb.from('custdb_files').select('id,name,folder,url,modified,k,kind').limit(3000); S.custdb = x.data || []; const st = await sb.rpc('custdb_status'); S.custdbAt = st.data || null; }
   { const x = await sb.from('day_off').select('member_code,d').gte('d', C.iso(new Date(Date.now() - 400 * C.DAY))); S.dayoff = x.data || []; }
+  { const x = await sb.from('store_sys').select('k,sys'); S.storeSys = Object.fromEntries((x.data || []).map(r => [r.k, r.sys])); }
+  { const x = await sb.from('fa_stores').select('name'); S.faNames = (x.data || []).map(r => rkey(r.name)).filter(k => k.length >= 5); }
   if (err) throw err.error;
   S.members = m.data; S.settings = s.data ? s.data.data : null; S.rests = r.data; S.blockers = b.data; S.daily = d.data; S.kpi = k.data;
   S.acts = ac.data; S.calls = cl.data; S.prelive = pl.data; S.feedback = fb.data; S.content = ct.data; S.reports = rp.data;
@@ -1595,9 +1609,9 @@ function viewHome() {
       ${dLv ? `<div class="cl2"><b>🔴 LIVE ${dLv}${!off && tgt.live ? '/' + tgt.live : ''}</b></div>` : (!off && tgt.live ? `<div class="cl2 muted">🔴 0/${tgt.live}</div>` : '')}
       ${dAp.slice(0, 4).map(a => { const old = greenOld.has(a.id); const st = ST[a.status] || ST.Scheduled;
         const tf = (a.status === 'Scheduled' || a.status === 'Rescheduled') ? tzFlagOf(a) : null;
-        return `<button class="ev ev-${old ? 'blue' : st.cls}" data-act="${a.id}" title="${esc(a.store_name)}${old ? ' · LIVE ครั้งล่าสุดอยู่วันอื่น' : ''}${tf ? ' · ' + esc(tf.t) : ''}">${old ? '📅' : st.icon} ${hhmm(a.appt_at)}${tf ? `<span class="tzq">${tf.i}</span>` : ''} ${laTag(a)}${esc(a.store_name)}</button>`; }).join('')}
+        return `<button class="ev ev-${old ? 'blue' : st.cls}" data-act="${a.id}" title="${esc(a.store_name)}${old ? ' · LIVE ครั้งล่าสุดอยู่วันอื่น' : ''}${tf ? ' · ' + esc(tf.t) : ''}">${old ? '📅' : st.icon} ${hhmm(a.appt_at)}${tf ? `<span class="tzq">${tf.i}</span>` : ''} ${laTag(a)}${sysTag(a.store_name)}${esc(a.store_name)}</button>`; }).join('')}
       ${dAp.length > 4 ? `<div class="small muted cdmore">+${dAp.length - 4} นัด</div>` : ''}
-      ${dLvX.slice(0, 4).map(l => `<button class="ev ev-good" data-act="${l.id}" title="LIVE แล้ว · ${esc(l.store_name)}">✅ LIVE <span class="latag">${esc(memberName(l.member_code).split(/[\s(]/)[0])}</span> ${esc(l.store_name)}</button>`).join('')}
+      ${dLvX.slice(0, 4).map(l => `<button class="ev ev-good" data-act="${l.id}" title="LIVE แล้ว · ${esc(l.store_name)}">✅ LIVE <span class="latag">${esc(memberName(l.member_code).split(/[\s(]/)[0])}</span> ${sysTag(l.store_name)}${esc(l.store_name)}</button>`).join('')}
       ${dLvX.length > 4 ? `<div class="small muted cdmore">+${dLvX.length - 4} LIVE</div>` : ''}
       <div class="cdm">${dAp.length ? `<span class="cdmn">${dAp.length}<small>นัด</small></span>` : ''}${dLv ? `<span class="cdml">🔴${dLv}</span>` : ''}${dAp.some(a => a.status === 'No-show' || a.status === 'Problem') ? '<span class="cdmx">!</span>' : ''}</div></div>`;
   }

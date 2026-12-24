@@ -980,3 +980,10 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .amcallout span{font-weight:600;font-size:17px}
 .amcallout small{display:block;font-size:15px;font-weight:500;color:#92400E;margin-top:4px}
 .amcallout small b{font-size:15px;color:#92400E}
+
+.systag{display:inline-block;font:800 10px/1.5 inherit;padding:0 5px;border-radius:5px;margin-right:2px;cursor:pointer;vertical-align:1px;border:1px solid transparent}
+.systag.sys-cw{background:#DBEAFE;color:#1D4ED8;border-color:#93C5FD}
+.systag.sys-fa{background:#FFEDD5;color:#C2410C;border-color:#FDBA74}
+.systag.sys-fa.auto{border-style:dashed}
+.systag.sys-none{background:transparent;color:#94A3B8;border:1px dashed #CBD5E1}
+.systag:hover{filter:brightness(.92)}
