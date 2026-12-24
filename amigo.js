@@ -2609,6 +2609,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal' || (x.also || []).includes('internal')).length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; if (pg === 'tools') { mountTzTool(el.querySelector('#amtz')); mountTableQr(el.querySelector('#amtqr'), { getUrls, recorderTables: share && share.recorderTables, recorderDine: share && share.recorderDine }); } }
+    el.querySelectorAll('[data-uphon]').forEach(b => b.onclick = () => { st.upHon = b.dataset.uphon; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-uplang]').forEach(b => b.onclick = () => { st.upLang = b.dataset.uplang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     { const ids = ['upcontact', 'upstore', 'upsender', 'upsite']; ids.forEach(id => { const n = el.querySelector('#' + id); if (n) n.oninput = () => { st[id] = n.value; const t = upgMsgText(st, st.upLang || 'th'); const ta = el.querySelector('#uptext'); if (ta) ta.value = t; el.querySelectorAll('[data-upcopy]').forEach(b => b.dataset.amsh = t); }; }); }
     el.querySelectorAll('[data-cmlang]').forEach(b => b.onclick = () => { st.custLang = b.dataset.cmlang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
@@ -2736,7 +2737,7 @@ function custMsgCard(share, st) {
 /* 📣 Upgrade invitation message (TH / EN) — copy and send to the store, shown above Building Process */
 const UPG_IOS = 'https://apps.apple.com/th/app/order-inbox-orders/id6813492152?l=th';
 function upgMsgText(st, lang) {
-  const c = (st.upcontact || '').trim(), n = (st.upstore || '').trim(), me = (st.upsender || '').trim(), site = (st.upsite || '').trim();
+  const h = st.upHon || 'พี่', c = (st.upcontact || '').trim(), n = (st.upstore || '').trim(), me = (st.upsender || '').trim(), site = (st.upsite || '').trim();
   if (lang === 'en') return `Hi ${c || '....'},
 
 This is ${me || 'Aom'} from the system upgrade team.
@@ -2756,7 +2757,7 @@ New website preview: ${site || '....'}
 • iPhone / iPad: ${UPG_IOS}
 
 Thank you very much!`;
-  return `สวัสดีค่ะ พี่${c || '....'} ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ
+  return `สวัสดีค่ะ ${h}${c || '....'} ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ
 
 ทางร้าน ${n || '.......'} ถึงคิวพร้อมอัปเกรดสู่ระบบ และ Website เวอร์ชันใหม่แล้ว
 
@@ -2764,7 +2765,7 @@ Thank you very much!`;
 
 ทีมงานจะดูแลการติดตั้งระบบใหม่และเชื่อมต่ออุปกรณ์เดิมของทางร้าน เพื่อให้พร้อมใช้งานอย่างราบรื่นค่ะ
 
-ไม่ทราบว่าพี่${c || '....'} และทางร้านสะดวกให้ทีมติดต่อไปเป็นวันไหนในอาทิตย์นี้ดีคะ ใช้เวลาประมาณ 30 นาทีค่ะ เป็นการทำ Test Order กับทีมและคอนเฟิร์มการใช้งาน Website ใหม่ค่ะ
+ไม่ทราบว่า${h}${c || '....'} และทางร้านสะดวกให้ทีมติดต่อไปเป็นวันไหนในอาทิตย์นี้ดีคะ ใช้เวลาประมาณ 30 นาทีค่ะ เป็นการทำ Test Order กับทีมและคอนเฟิร์มการใช้งาน Website ใหม่ค่ะ
 
 New Website looks: ${site || '....'}
 
@@ -2779,7 +2780,7 @@ function upgMsgCard(st) {
   const lang = st.upLang || 'th', t = upgMsgText(st, lang);
   const f = (id, lab, ph, w) => `<div class="small"><div style="font-weight:700;margin-bottom:2px">${lab}</div><input id="${id}" value="${E(st[id] || '')}" placeholder="${ph}" style="width:${w}px"></div>`;
   return `<div class="card" style="border:2px solid #2563EB"><h2 style="margin:0 0 4px">📣 ข้อความแจ้งเตือนอัปเกรดระบบ <small>ส่งร้านเพื่อนัดวันอัปเกรด · ใส่ชื่อแล้ว Copy ไปวางได้เลย</small></h2>
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">${f('upcontact', 'ชื่อผู้ติดต่อ (พี่...)', 'เช่น นิสา', 150)}${f('upstore', 'ชื่อร้าน', 'เช่น Nisa Thai', 200)}${f('upsender', 'ชื่อคนส่ง', 'ออม / Aom', 110)}${f('upsite', 'ลิงก์ New Website looks', 'https://…', 260)}</div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">${`<div class="small"><div style="font-weight:700;margin-bottom:2px">เรียกว่า</div><span class="row" style="gap:4px"><button class="btn s ${(st.upHon || 'พี่') === 'พี่' ? 'p' : ''}" data-uphon="พี่">พี่</button><button class="btn s ${st.upHon === 'คุณ' ? 'p' : ''}" data-uphon="คุณ">คุณ</button></span></div>` + f('upcontact', 'ชื่อผู้ติดต่อ', 'เช่น นิสา', 150)}${f('upstore', 'ชื่อร้าน', 'เช่น Nisa Thai', 200)}${f('upsender', 'ชื่อคนส่ง', 'ออม / Aom', 110)}${f('upsite', 'ลิงก์ New Website looks', 'https://…', 260)}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button class="btn s ${lang === 'th' ? 'p' : ''}" data-uplang="th">🇹🇭 ภาษาไทย</button><button class="btn s ${lang === 'en' ? 'p' : ''}" data-uplang="en">🇬🇧 English</button>
       <button class="btn p" data-upcopy data-amsh="${E(t)}">📋 Copy ข้อความ${lang === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ'}</button></div>
     <textarea id="uptext" readonly rows="14" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#F8FAFC">${E(t)}</textarea></div>`;
