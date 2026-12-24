@@ -2605,7 +2605,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
             <li>ตอนตัดเงิน Stripe <b>หักค่าส่ง (Delivery fee) ออกให้ทันที</b> ขึ้นเป็นรายการ <b>"Local For You fee"</b> ใน Payment breakdown ของออเดอร์นั้น — เงินส่วนนี้เข้า LFY</li>
             <li>ยอดที่เหลือ (Estimated net amount) เป็นของร้าน และไปรวมใน <b>payout ปกติ</b> ของร้าน</li>
             <li>✅ <b>ไม่ต้อง</b>เรียกเก็บค่าส่งจากร้านแยก และ<b>ไม่ต้อง</b>หักจาก payout เองอีกแล้ว</li></ol>
-          <div class="small" style="margin:4px 0"><a href="#" onclick="document.getElementById('fdpay4').scrollIntoView({behavior:'smooth',block:'start'});return false">📸 ดูหลักฐานจริง 3 รูป (Food Amigo → Stripe → Payout) ใน Flow ข้อ ④ ด้านล่าง ↓</a></div>
+          <div class="amdoc" style="max-width:980px;margin:6px 0"><img data-amimg="amigo/first-delivery/pay/flow-th.jpg" alt="เงินค่าส่ง 1 ออเดอร์ Delivery ไปไหน (ตัวอย่างจริง)" loading="lazy"></div>
           <div class="small"><b>เช็กยังไง:</b> Stripe › Transactions › เปิดรายการ › Payment breakdown ต้องมี <b>Local For You fee</b> = Delivery fee ของออเดอร์ (ดูได้ที่ Food Amigo › Sales › Orders › Order details › Price info)</div>
           <details class="small" style="margin-top:8px"><summary class="muted">📁 เอกสาร Billing flow เดิม (21 ธ.ค. · เลิกใช้แล้ว)</summary>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="bill-tab" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
@@ -2628,17 +2628,12 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         ${box('lfy', '7. เช็กผล', 'หน้า Brands ร้านขึ้น <b>Ready</b> · Order Methods › Delivery ขึ้น Ready', sh(6, 'Brands: ร้านขึ้น Ready'))}
         <div class="fdsec">③ มีออเดอร์ Delivery</div>
         <div class="small" style="margin:0 0 6px">ลูกค้าสั่ง → ร้านรับออเดอร์ → FIRST หาคนขับให้เอง · ดูสถานะได้ใน Food Amigo › Sales › Orders › Order details (Finding a courier → … → Delivered) · ดู Tracking คนขับที่ปุ่ม FIRST Dispatch ด้านบน</div>
-        <div class="fdsec" id="fdpay4">④ เงินค่าส่งไปไหน — หลักฐานจริง <span class="muted small">ออเดอร์ Delivery จ่ายออนไลน์ · ร้าน USA · 17 ธ.ค. 2026 · ปิดข้อมูลลูกค้าแล้ว</span></div>
-        <div class="fdpay3">
-          <div class="fdp"><b>1. Food Amigo · Order details</b><div class="small">ลูกค้าจ่าย <b>Total $55.97</b> ในนี้มี <b>Delivery fee $6.69</b> (อาหาร $44 + ค่าส่ง $6.69 + ทิป $2.20 + ภาษี $3.08)</div><figure class="fdshot"><img data-amimg="amigo/first-delivery/pay/order.jpg" alt="Food Amigo: Delivery fee $6.69 · Total $55.97" loading="lazy"><figcaption>Food Amigo: Delivery fee $6.69 · Total $55.97</figcaption></figure></div>
-          <div class="fdp"><b>2. Stripe · รายการชำระเงิน › Payment breakdown</b><div class="small">ตอนตัดเงิน Stripe หัก <b>Local For You fee −$6.69</b> (= Delivery fee) ไปให้ LFY ทันที พร้อมค่าธรรมเนียม Stripe −$1.92 · ร้านเหลือ <b>Estimated net amount $47.36</b> (ทิปไม่ถูกหัก)</div><figure class="fdshot"><img data-amimg="amigo/first-delivery/pay/stripe.jpg" alt="Stripe: Local For You fee −$6.69 → ร้านเหลือ $47.36" loading="lazy"><figcaption>Stripe: Local For You fee −$6.69 → ร้านเหลือ $47.36</figcaption></figure></div>
-          <div class="fdp"><b>3. Stripe · Payout เข้าบัญชีร้าน</b><div class="small">ใน Payout ออเดอร์นี้ขึ้น Fee <b>−$8.61</b> (= $1.92 + $6.69) และ Total <b>$47.36</b> ที่รวมไปกับ payout ของร้านแล้ว → <b>ไม่ต้องเก็บค่าส่งจากร้านแยก / ไม่ต้องหักเพิ่ม</b></div><figure class="fdshot"><img data-amimg="amigo/first-delivery/pay/payout.jpg" alt="Payout: Charge $55.97 · Fee −$8.61 · Total $47.36" loading="lazy"><figcaption>Payout: Charge $55.97 · Fee −$8.61 · Total $47.36</figcaption></figure></div>
-        </div>
-        <div class="small"><b>เช็กทุกออเดอร์ Delivery:</b> Local For You fee ใน Stripe ต้องเท่ากับ Delivery fee ใน Food Amigo</div>
+        <div class="fdsec" id="fdpay4">④ เก็บเงินค่าส่ง</div>
+        <div class="small" style="margin:0 0 6px">Stripe หัก Delivery fee เป็น <b>Local For You fee</b> ให้ทันทีตอนตัดเงินลูกค้า · ยอดที่เหลือเข้า payout ของร้าน · ไม่ต้องเก็บค่าส่งจากร้านแยก — ดูรูป flow เงินพร้อมหลักฐานจริงในกล่อง 💳 ด้านบน</div>
       </div>`; };
     const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = BILL_PAGES.map(p => p[1]); if (!fd) return L;
       const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;
-      FD_SHOTS.filter((x, i) => i !== 3 && i !== 4).forEach(x => L.push(x)); ['order', 'stripe', 'payout'].forEach(n => L.push(`amigo/first-delivery/pay/${n}.jpg`)); ex.slice(0, nf).forEach(a => L.push(...a)); if (fd.img) L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
+      FD_SHOTS.filter((x, i) => i !== 3 && i !== 4).forEach(x => L.push(x)); L.unshift('amigo/first-delivery/pay/flow-th.jpg'); ex.slice(0, nf).forEach(a => L.push(...a)); if (fd.img) L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
     /* 🍽️ stores already on Food Amigo — names only, no Visitor password needed */
     const FA_CC = [['AUS', '🇦🇺'], ['NZ', '🇳🇿'], ['UK', '🇬🇧'], ['USA', '🇺🇸'], ['Other', '🌐']];
     const storesCard = () => { const S0 = st.faS; const can = !!(share && share.stores && share.stores.add), canDel = !!(share && share.stores && share.stores.del); const q = (st.faQ || '').toLowerCase();
