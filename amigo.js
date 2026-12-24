@@ -2370,7 +2370,7 @@ export const AMIGO_GUIDES = [
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
-  { id: 'first-delivery', aud: 'internal', icon: '💰', title: 'ราคาค่าส่ง FIRST Delivery', sub: 'ราคาในตาราง + 1.50 ค่าบริการระบบหาคนขับ = ค่าส่งที่ลูกค้าเห็นตอน checkout (ระบบคิดให้เอง ไม่ต้องตั้งค่า)',
+  { id: 'first-delivery', aud: 'internal', icon: '💰', title: 'ราคาค่าส่ง FIRST Delivery', sub: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery', callout: '💵 ค่าส่งที่ลูกค้าจ่าย = <b>ราคาในตาราง + 1.50</b> <span>(ค่าบริการระบบหาคนขับ)</span><small>ระบบคำนวณและแสดงให้ลูกค้าเองที่หน้า checkout · <b>ไม่ต้องตั้งค่าอะไร</b></small>',
     added: '2026-12-24',
     extras: [
     { title: '💰 ราคาค่าส่ง FIRST Delivery (Pricing proposal · 16 Nov 2026)', added: '2026-12-15', tabs: true,
@@ -2488,6 +2488,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       return `<div class="card amguide aud-${d.aud || 'internal'}" id="amg-${d.id}">${audBar(d)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
         ${d.img ? `<div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a>` : ''}</div>
+        ${d.callout ? `<div class="amcallout">${d.callout}</div>` : ''}
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
           <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video></div>` : ''}
         ${(() => { const exs = (d.extras || []).map((x, xi) => { const P = x.pages.map(p => Array.isArray(p) ? p : ['', p]); const k = 'ex-' + d.id + '-' + xi; const cur = Math.min(+(st[k] || 0), P.length - 1);
