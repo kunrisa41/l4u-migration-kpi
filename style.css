@@ -991,3 +991,11 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 
 /* calendar wider than the page column on big screens, centred */
 @media (min-width:1200px){.calcard{width:min(96vw,2200px);max-width:none;position:relative;left:50%;transform:translateX(-50%)}}
+
+/* Mon–Fri calendar + a weekend column that only shows Sat/Sun when they have appointments or LIVE */
+.cal.cal5{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,.75fr)}
+.cal5 .chwe small{font-weight:400;font-size:10px}
+.cdwe{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cdwe.none{background:transparent}
+.cdwe .cd{flex:1}
+.cdwe .wel{font-size:11px;font-weight:700;color:#64748B;margin-bottom:-4px}

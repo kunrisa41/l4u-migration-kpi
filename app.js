@@ -1600,7 +1600,7 @@ function viewHome() {
       <div class="ml"><span>🗓️ นัดของวันนี้</span><b>${mine.length}${mine.filter(a => a.status === 'No-show').length ? ` · ❌ ${mine.filter(a => a.status === 'No-show').length}` : ''}</b></div></div>`; };
   const [cy, cm] = (S.calMonth || td.slice(0, 7)).split('-').map(Number);
   const first = new Date(cy, cm - 1, 1), days = new Date(cy, cm, 0).getDate();
-  let cells = ''; for (let i = 0; i < first.getDay(); i++) cells += '<div class="cd empty"></div>';
+  let cells = ''; const CELL = {}, HAS = {};
   for (let dn = 1; dn <= days; dn++) {
     const ds = C.iso(new Date(cy, cm - 1, dn)); const off = isOff(ds); const hol = (S.settings.holidays || []).find(h => h.date === ds);
     const dAp = appts.filter(a => apptDay(a) === ds).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
@@ -1608,7 +1608,8 @@ function viewHome() {
     // LIVE records of the day that are not already shown as a green appointment that day
     const dLvX = dLvA.filter(l => !greenOld.has(l.id) && !dAp.some(a => a.status === 'LIVE Completed' && sameStore(a, l)));
     const show = S.calF === 'noshow' ? dAp.some(a => a.status === 'No-show') : S.calF === 'problem' ? dAp.some(a => a.status === 'Problem') : S.calF === 'open' ? dAp.some(a => a.status === 'Scheduled' || a.status === 'Rescheduled') : true;
-    cells += `<div class="cd ${off ? 'off' : ''} ${ds === td ? 'today' : ''} ${ds === day ? 'sel' : ''} ${show ? '' : 'dim'}" data-day="${ds}"><div class="dn">${dn}${off ? ` <span class="small muted">☕ ${esc(hol ? (hol.name || 'วันหยุด') : '')}</span>` : ''}</div>
+    HAS[dn] = !!(dAp.length || dLvA.length);
+    CELL[dn] = `<div class="cd ${off ? 'off' : ''} ${ds === td ? 'today' : ''} ${ds === day ? 'sel' : ''} ${show ? '' : 'dim'}" data-day="${ds}"><div class="dn">${dn}${off ? ` <span class="small muted">☕ ${esc(hol ? (hol.name || 'วันหยุด') : '')}</span>` : ''}</div>
       ${(S.dayoff || []).filter(o => o.d === ds).map(o => `<div class="small dayoff">🏖 ${esc(memberName(o.member_code).split(/[\s(]/)[0])} off</div>`).join('')}
       ${dLv ? `<div class="cl2"><b>🔴 LIVE ${dLv}${!off && tgt.live ? '/' + tgt.live : ''}</b></div>` : (!off && tgt.live ? `<div class="cl2 muted">🔴 0/${tgt.live}</div>` : '')}
       ${dAp.slice(0, 4).map(a => { const old = greenOld.has(a.id); const st = ST[a.status] || ST.Scheduled;
@@ -1618,7 +1619,12 @@ function viewHome() {
       ${dLvX.slice(0, 4).map(l => `<button class="ev ev-good" data-act="${l.id}" title="LIVE แล้ว · ${esc(l.store_name)}">✅ LIVE <span class="latag">${esc(memberName(l.member_code).split(/[\s(]/)[0])}</span> ${sysTag(l.store_name)}${esc(l.store_name)}</button>`).join('')}
       ${dLvX.length > 4 ? `<div class="small muted cdmore">+${dLvX.length - 4} LIVE</div>` : ''}
       <div class="cdm">${dAp.length ? `<span class="cdmn">${dAp.length}<small>นัด</small></span>` : ''}${dLv ? `<span class="cdml">🔴${dLv}</span>` : ''}${dAp.some(a => a.status === 'No-show' || a.status === 'Problem') ? '<span class="cdmx">!</span>' : ''}</div></div>`;
-  }
+  }  { const dow = dn => new Date(cy, cm - 1, dn).getDay(); const wk = []; let row = null;
+    for (let dn = 1; dn <= days; dn++) { const w = dow(dn); if (!row || w === 1) { row = { d: {} }; wk.push(row); } row.d[w] = dn; }
+    wk.forEach(r => { for (let w = 1; w <= 5; w++) cells += r.d[w] ? CELL[r.d[w]] : '<div class="cd empty"></div>';
+      const we = [6, 0].map(w => r.d[w]).filter(dn => dn && HAS[dn]);
+      cells += we.length ? `<div class="cdwe">${we.map(dn => `<div class="wel">${dow(dn) === 6 ? 'เสาร์' : 'อาทิตย์'}</div>` + CELL[dn]).join('')}</div>` : '<div class="cdwe none"></div>'; }); }
+
   const dayAp = appts.filter(a => apptDay(a) === day).sort((x, y) => (x.appt_at || '').localeCompare(y.appt_at || ''));
   const dayLv = lives.filter(a => a.act_date === day);
   const apRow = a => `<tr class="clk" data-act="${a.id}"><td><b>🇹🇭 ${hhmm(a.appt_at)}</b>${(a.checklist || {}).tz && a.checklist.tz !== 'Asia/Bangkok' ? `<div class="small muted">${tzFlag(a.checklist.tz)} ${tzName(a.checklist.tz)} ${fmtHm(a.appt_at, a.checklist.tz)}</div>` : ''}</td><td>${laTag(a)}<b>${esc(a.store_name)}</b>${a.contact ? `<div class="small muted">${esc(a.contact)}</div>` : ''}</td><td>${esc(memberName(a.member_code))}</td>
@@ -1643,7 +1649,7 @@ function viewHome() {
   <div class="card calcard"><div class="row calhead" style="align-items:center"><h2 style="flex:1;margin:0">ปฏิทินนัดหมาย & LIVE <small>กดชื่อร้านเพื่อเปิดนัด · กดช่องวันเพื่อดูรายการ</small></h2>
     <select id="calf" style="width:auto">${[['', 'ทั้งหมด'], ['open', '📅 ยังรออยู่'], ['noshow', '❌ มี No-show'], ['problem', '⚠️ มีปัญหา']].map(o => `<option value="${o[0]}" ${o[0] === (S.calF || '') ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>
     <span class="calnav"><button class="btn s" id="cp">◀</button><b>${first.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' })}</b><button class="btn s" id="cn">▶</button><button class="btn s" id="ct">วันนี้</button></span></div>
-    <div class="cal">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map(x => `<div class="ch">${x}</div>`).join('')}${cells}</div></div>
+    <div class="cal cal5">${['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส–อา'].map((x, i) => `<div class="ch${i === 5 ? ' chwe' : ''}">${x}${i === 5 ? ' <small>(ขึ้นเมื่อมีนัด)</small>' : ''}</div>`).join('')}${cells}</div></div>
   <div class="card" id="daycard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${fd(day)} <small>นัด ${dayAp.length} · LIVE ${dayLv.length}</small></h2></div>
     <div class="daym">${dayAp.map(a => `<button class="dmc st-${(ST[a.status] || ST.Scheduled).cls}" data-act="${a.id}"><div class="dmt"><b>🇹🇭 ${hhmm(a.appt_at)}</b>${(a.checklist || {}).tz && a.checklist.tz !== 'Asia/Bangkok' ? ` <span class="small muted">${tzFlag(a.checklist.tz)} ${fmtHm(a.appt_at, a.checklist.tz)}</span>` : ''}<span style="flex:1"></span>${stBadge(a.status)}</div>
       <div class="dms">${laTag(a)}${esc(a.store_name)}</div><div class="small muted">👤 ${esc(memberName(a.member_code))}${a.live_agent ? ' · 🔴 LIVE โดย ' + esc(memberName(a.live_agent)) : ''}${a.contact ? ' · ' + esc(a.contact) : ''}</div>${a.status === 'No-show' || a.status === 'Problem' ? `<div class="small" style="color:var(--badT)">${esc([a.issue_category, a.issue_detail].filter(Boolean).join(' — '))}</div>` : ''}</button>`).join('') || '<div class="muted small" style="padding:8px 0">ไม่มีนัดในวันนี้</div>'}
