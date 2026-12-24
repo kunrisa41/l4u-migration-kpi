@@ -2750,8 +2750,10 @@ Our team will set up the new system for you and connect your existing devices, s
 Which day this week suits you and the restaurant for our team to call? It takes about 30 minutes: we place a test order with you and confirm the new website together.
 
 New website preview: ${site || '....'}
-Order taking app (Android): ${FA_PLAY}
-Order taking app (iPhone / iPad): ${UPG_IOS}
+
+📲 Before the upgrade call, please download our order-taking app "Order Inbox" onto the restaurant's tablet / device that receives orders:
+• Android: ${FA_PLAY}
+• iPhone / iPad: ${UPG_IOS}
 
 Thank you very much!`;
   return `สวัสดีค่ะ พี่${c || '....'} ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ
@@ -2765,8 +2767,10 @@ Thank you very much!`;
 ไม่ทราบว่าพี่${c || '....'} และทางร้านสะดวกให้ทีมติดต่อไปเป็นวันไหนในอาทิตย์นี้ดีคะ ใช้เวลาประมาณ 30 นาทีค่ะ เป็นการทำ Test Order กับทีมและคอนเฟิร์มการใช้งาน Website ใหม่ค่ะ
 
 New Website looks: ${site || '....'}
-Order Taking app Android: ${FA_PLAY}
-Order Taking app iOS: ${UPG_IOS}
+
+📲 ก่อนวันนัด รบกวนดาวน์โหลดแอปรับออเดอร์ "Order Inbox" ลงเครื่องที่ร้านใช้รับออเดอร์ (แท็บเล็ต / มือถือของร้าน) ไว้ก่อนนะคะ
+• Android: ${FA_PLAY}
+• iPhone / iPad: ${UPG_IOS}
 
 ขอบคุณมากค่ะ`;
 }
