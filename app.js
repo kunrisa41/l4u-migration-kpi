@@ -781,12 +781,14 @@ function liveOutcomeModal(b, name, onCancel) {
 function viewBlockers() {
   const a = asof();
   const rn = b => (S.rests.find(r => r.rid === b.rid) || {}).name || b.store_name || b.rid || '';
-  const openN = S.blockers.filter(b => b.status !== 'Resolved').length;
+  /* No-show is kept for KPI but not shown in Problems & Follow-up (it is not a problem to follow up) */
+  const isNs = b => b.category === 'No-show'; const BL = S.blockers.filter(b => !isNs(b));
+  const openN = BL.filter(b => b.status !== 'Resolved').length;
   const isCdb = b => b.created_by === 'system:custdb';
-  const openL = S.blockers.filter(b => b.status !== 'Resolved' && !isCdb(b));
+  const openL = BL.filter(b => b.status !== 'Resolved' && !isCdb(b));
   const cdbC = S.blockers.filter(b => b.status !== 'Resolved' && isCdb(b) && b.tag !== 'queue');
   const cdbQ = S.blockers.filter(b => b.status !== 'Resolved' && isCdb(b) && b.tag === 'queue');
-  const doneL = S.bOpen ? [] : S.blockers.filter(b => b.status === 'Resolved').sort((x, y) => String(y.res_date || y.log_date || '').localeCompare(String(x.res_date || x.log_date || '')));
+  const doneL = S.bOpen ? [] : BL.filter(b => b.status === 'Resolved').sort((x, y) => String(y.res_date || y.log_date || '').localeCompare(String(x.res_date || x.log_date || '')));
   const brow = (b, span) => { const i = C.blockerInfo(b, a); const done = b.status === 'Resolved'; const days = Math.round((C.today() - C.parseD(b.log_date)) / C.DAY);
     const can = true; /* everyone in the team can open and edit a problem */
     return `<tr class="${done ? 'done' : ''}${S.blkHi === b.id ? ' blkhi' : ''}" data-blkrow="${b.id}"><td style="text-align:center"><input type="checkbox" class="tick" data-tick="${b.id}" ${done ? 'checked' : ''} ${can ? '' : 'disabled'} title="ติ๊กเมื่อแก้เสร็จ"></td>
