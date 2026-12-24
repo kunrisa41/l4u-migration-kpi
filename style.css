@@ -988,3 +988,6 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .systag.sys-fa.auto{background:#FFEDD5;color:#C2410C;border:1px dashed #F97316}
 .systag.sys-none{background:#F1F5F9;color:#64748B;border:1px dashed #94A3B8}
 .systag:hover{filter:brightness(.92)}
+
+/* calendar wider than the page column on big screens, centred */
+@media (min-width:1200px){.calcard{width:min(96vw,2200px);max-width:none;position:relative;left:50%;transform:translateX(-50%)}}

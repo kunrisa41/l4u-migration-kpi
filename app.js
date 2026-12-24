@@ -47,7 +47,7 @@ const memberName = code => (S.members.find(m => m.code === code) || {}).name || 
 /* CW / Food Amigo label per store — click to change: none → CW → FA → none · stores in the Food Amigo list show FA automatically */
 const sysOf = name => { const k = rkey(name); if (!k) return null; const x = (S.storeSys || {})[k]; if (x) return { sys: x };
   return (S.faNames || []).some(f => f === k || (k.length >= 5 && (f.includes(k) || k.includes(f)))) ? { sys: 'FA', auto: true } : null; };
-const sysTag = name => { const v = sysOf(name); const lab = v ? (v.sys === 'FA' ? 'FA' : 'CW') : 'CW/FA?';
+const sysTag = name => { const v = sysOf(name); const lab = v ? (v.sys === 'FA' ? 'FA' : 'CW') : '?';
   return `<span class="systag ${v ? 'sys-' + v.sys.toLowerCase() : 'sys-none'}${v && v.auto ? ' auto' : ''}" data-sys="${esc(name)}" title="${v ? (v.sys === 'FA' ? 'Food Amigo' : 'CloudWaitress') + (v.auto ? ' (อัตโนมัติ จากรายชื่อร้าน Food Amigo)' : '') + ' · กดเพื่อเปลี่ยน' : 'กดเพื่อใส่ label CW / Food Amigo'}">${lab}</span> `; };
 const sysRow = name => { const v = name ? sysOf(name) : null; const b = (val, lab) => `<button type="button" class="btn s ${(v && v.sys) === val || (!v && !val) ? 'p' : ''}" data-sysset="${val}">${lab}</button>`;
   return `<div class="row small" style="gap:6px;margin-top:6px;align-items:center"><b>ระบบของร้าน:</b>${b('CW', '☁️ CloudWaitress')}${b('FA', '🍽️ Food Amigo')}${b('', 'ไม่ระบุ')}${v && v.auto ? '<span class="muted">(อัตโนมัติ จากรายชื่อร้าน Food Amigo)</span>' : ''}</div>`; };
