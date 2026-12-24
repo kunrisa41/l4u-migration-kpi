@@ -2738,42 +2738,30 @@ function custMsgCard(share, st) {
 const UPG_IOS = 'https://apps.apple.com/th/app/order-inbox-orders/id6813492152?l=th';
 function upgMsgText(st, lang) {
   const h = st.upHon || 'พี่', c = (st.upcontact || '').trim(), n = (st.upstore || '').trim(), me = (st.upsender || '').trim(), site = (st.upsite || '').trim();
-  if (lang === 'en') return `Hi ${c || '....'},
+  if (lang === 'en') return `Hi ${c || '....'}, this is ${me || 'Aom'} from the system upgrade team 😊
+${n || '.......'} is now ready to move to our new ordering system and new website. The old system will stop working in 30 days, so please book your upgrade with us soon.
 
-This is ${me || 'Aom'} from the system upgrade team.
+Our team will set it up, connect your current devices, and do a test order and website check with you. It takes about 15–20 minutes.
+Which day this week works for you?
 
-${n || '.......'} is now ready to upgrade to our new ordering system and the new version of your website.
+🌐 New website: ${site || '....'}
+📲 Please download the order app "Order Inbox" on the restaurant's order device:
+Android: ${FA_PLAY}
+iPhone/iPad: ${UPG_IOS}
 
-To keep your online ordering running without interruption, please book your upgrade as soon as possible. The old system will stop working in 30 days.
+Thank you 🙏`;
+  return `สวัสดีค่ะ ${h}${c || '....'} ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ 😊
+ร้าน ${n || '.......'} ถึงคิวอัปเกรดเป็นระบบและเว็บไซต์ใหม่แล้วค่ะ ระบบเก่าจะหยุดใช้งานในอีก 30 วัน รบกวนนัดวันอัปเกรดกับทีมได้เลยนะคะ
 
-Our team will set up the new system for you and connect your existing devices, so everything is ready to use.
+ทีมจะติดตั้งระบบใหม่ เชื่อมอุปกรณ์เดิมของร้าน แล้วทำ Test Order กับเช็กเว็บไซต์ใหม่ไปด้วยกัน ใช้เวลาประมาณ 15–20 นาทีค่ะ
+${h}${c || '....'}สะดวกวันไหนในสัปดาห์นี้คะ?
 
-Which day this week suits you and the restaurant for our team to call? It takes about 30 minutes: we place a test order with you and confirm the new website together.
+🌐 เว็บไซต์ใหม่: ${site || '....'}
+📲 รบกวนโหลดแอปรับออเดอร์ "Order Inbox" ลงเครื่องรับออเดอร์ของร้านไว้ก่อนนะคะ
+Android: ${FA_PLAY}
+iPhone/iPad: ${UPG_IOS}
 
-New website preview: ${site || '....'}
-
-📲 Before the upgrade call, please download our order-taking app "Order Inbox" onto the restaurant's tablet / device that receives orders:
-• Android: ${FA_PLAY}
-• iPhone / iPad: ${UPG_IOS}
-
-Thank you very much!`;
-  return `สวัสดีค่ะ ${h}${c || '....'} ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ
-
-ทางร้าน ${n || '.......'} ถึงคิวพร้อมอัปเกรดสู่ระบบ และ Website เวอร์ชันใหม่แล้ว
-
-เพื่อให้ร้านสามารถใช้งานระบบได้อย่างต่อเนื่อง กรุณานัดหมายอัปเกรดระบบโดยเร็วที่สุด ระบบเก่าจะสิ้นสุดการใช้งานในอีก 30 วันค่ะ
-
-ทีมงานจะดูแลการติดตั้งระบบใหม่และเชื่อมต่ออุปกรณ์เดิมของทางร้าน เพื่อให้พร้อมใช้งานอย่างราบรื่นค่ะ
-
-ไม่ทราบว่า${h}${c || '....'} และทางร้านสะดวกให้ทีมติดต่อไปเป็นวันไหนในอาทิตย์นี้ดีคะ ใช้เวลาประมาณ 30 นาทีค่ะ เป็นการทำ Test Order กับทีมและคอนเฟิร์มการใช้งาน Website ใหม่ค่ะ
-
-New Website looks: ${site || '....'}
-
-📲 ก่อนวันนัด รบกวนดาวน์โหลดแอปรับออเดอร์ "Order Inbox" ลงเครื่องที่ร้านใช้รับออเดอร์ (แท็บเล็ต / มือถือของร้าน) ไว้ก่อนนะคะ
-• Android: ${FA_PLAY}
-• iPhone / iPad: ${UPG_IOS}
-
-ขอบคุณมากค่ะ`;
+ขอบคุณค่ะ 🙏`;
 }
 function upgMsgCard(st) {
   const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
