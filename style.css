@@ -1001,3 +1001,17 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .cdwe.l{right:100%;margin-right:6px}
 .cdwe .wel{font-size:11px;font-weight:700;color:#64748B}
 .cdwe .cd{flex:1;min-width:0;box-shadow:0 2px 10px rgba(15,23,42,.12);border-color:#94A3B8}
+/* Report page */
+.rpsec.rpoff{opacity:.55}
+.rptw{max-height:440px;overflow:auto;margin-top:8px}
+table.rpt{width:100%;border-collapse:collapse;font-size:13px}
+table.rpt th{background:#1E293B;color:#fff;text-align:left;padding:6px 8px;position:sticky;top:0;white-space:nowrap}
+table.rpt td{padding:5px 8px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
+.rpbar{display:inline-block;height:9px;background:#0EA5E9;border-radius:3px;margin-right:6px;vertical-align:middle}
+.rppdf{width:1080px;background:#fff;color:#0f172a;font-family:'IBM Plex Sans Thai',Tahoma,sans-serif;padding:4px}
+.rppdf .rpph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1E293B;padding-bottom:8px;margin-bottom:10px}
+.rppdf .rpphb{font-size:11px;letter-spacing:2px;color:#0EA5E9;font-weight:700}.rppdf .rpppt{font-size:22px;font-weight:700}
+.rppdf .rpphs{font-size:12px;color:#475569;text-align:right}
+.rppdf .rpps{margin:14px 0 6px}.rppdf h3{margin:0 0 4px;font-size:16px;color:#1E293B}.rppdf .rppn{font-size:11px;color:#64748B;margin-bottom:4px}
+.rppdf table.rpt th{position:static;white-space:normal}.rppdf table.rpt{font-size:12px}

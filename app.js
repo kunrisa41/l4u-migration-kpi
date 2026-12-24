@@ -537,10 +537,10 @@ function toolsEditor() {
 
 // ---------------- shell ----------------
 const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['audit', 'Audit Reports'], ['flow', 'LIVE Process Flow'],
-  ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['hbank', '⏳ Hour Bank'], ['perf', 'Team Performance'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
+  ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 How-to'], ['hbank', '⏳ Hour Bank'], ['perf', 'Team Performance'], ['report', '📑 Report'], ['amigo', '🍽️ Food Amigo'], ['health', '🌱 Health Check']];
 const KPI_TABS = [['score', '⭐ Scorecard & ประเมินเดือน'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['alog', '🕵️ Log การเข้าใช้'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
-  perf: () => viewPerf(), audit: () => viewAudit(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), alog: () => viewAlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
+  perf: () => viewPerf(), audit: () => viewAudit(), report: () => viewReport(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), alog: () => viewAlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
 function render() {
   S.charts.forEach(c => c.destroy()); S.charts = [];
   document.documentElement.classList.remove('noscroll');
@@ -3817,4 +3817,123 @@ async function mondayCard() {
         toast(r2.ok ? `✅ ${r2.item_name}: ${r2.msg}` : '⚠️ ' + r2.msg, !r2.ok); mondayCard(); })); });
     $('#mn_qs').onclick = go; go(); };
   $$('[data-mnfix]').forEach(b => b.onclick = () => picker(b.dataset.mnfix, b.dataset.mnrid));
+}
+
+/* ===== 📑 Report — operations report, export Excel / PDF (whole page or per section) ===== */
+const RP_SEC = [['sum', '📌 ภาพรวม'], ['live_t', '🚀 LIVE ตามช่วงเวลา'], ['live_l', '📋 รายชื่อร้านที่ LIVE'], ['appt', '📅 นัด & No-show ตามช่วงเวลา'], ['ns_l', '❌ รายการ No-show'],
+  ['prob', '🧩 ปัญหา แยกประเภท'], ['prob_l', '⏳ ปัญหาที่ยังไม่แก้ (ณ วันนี้)'], ['post', '📂 งานหลัง LIVE ที่ยังขาดไฟล์ — ต้องตาม (ณ วันนี้)'], ['team', '👥 ผลงานรายคน'], ['calls', '📞 การโทรหาร้าน ตามช่วงเวลา'], ['mig', '🏪 สถานะร้านทั้งหมด (ณ วันนี้)']];
+function rpData() {
+  const R = S.rp, inR = d => !!d && d >= R.from && d <= R.to, today = C.iso(C.today());
+  const restOf = x => S.rests.find(r => x.rid && r.rid === x.rid) || S.rests.find(r => rkey(r.name) === rkey(x.store_name || '')) || {};
+  const nm = x => x.store_name || restOf(x).name || x.rid || '';
+  const sysL = n => { const v = sysOf(n); return v ? (v.sys === 'FA' ? 'Food Amigo' : 'CloudWaitress') : '-'; };
+  const pk = d => { if (R.grp === 'year') return d.slice(0, 4); if (R.grp === 'month') return d.slice(0, 7); const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() - t.getDay()); return C.iso(t); };
+  const plab = k => R.grp === 'week' ? 'สัปดาห์เริ่ม ' + k : R.grp === 'month' ? new Date(k + '-01T00:00:00').toLocaleDateString('th-TH-u-ca-gregory', { month: 'short', year: 'numeric' }) : k;
+  const days = d => d ? Math.max(0, Math.round((C.today() - C.parseD(d)) / C.DAY)) : '';
+  const apD = a => a.act_date || String(a.appt_at || '').slice(0, 10);
+  const lives = (S.acts || []).filter(a => a.kind === 'live' && inR(a.act_date)).sort((a, b) => a.act_date.localeCompare(b.act_date));
+  const appts = (S.acts || []).filter(a => a.kind === 'appointment' && inR(apD(a)));
+  const calls = (S.rpCalls || []).filter(c => inR(c.call_date));
+  const isCdb = b => b.created_by === 'system:custdb';
+  const seen = {}; const probs = S.blockers.slice().sort((a, b) => (a.id || 0) - (b.id || 0)).filter(b => { if (b.category === 'No-show' || isCdb(b)) return false;
+    const k = rkey(nm(b)) + '|' + (b.category || '') + '|' + String(b.description || '').toLowerCase().replace(/[^a-z0-9ก-๙]+/g, ''); if (seen[k]) return false; return seen[k] = true; });
+  const probR = probs.filter(b => inR(b.log_date)), probOpen = probs.filter(b => b.status !== 'Resolved');
+  const per = [...new Set([...lives.map(a => a.act_date), ...appts.map(apD), ...calls.map(c => c.call_date), ...probR.map(b => b.log_date)].filter(Boolean).map(pk))].sort();
+  const team = S.members.filter(m => m.active !== false && !m.is_visitor && (m.is_team || lives.some(a => a.member_code === m.code) || appts.some(a => a.member_code === m.code)));
+  const cnt = (L, f) => L.filter(f).length, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+  const st = s => a => a.status === s;
+  const T = {};
+  /* post-LIVE files still missing (system checks Drive every 15 min) */
+  const post = {}; S.blockers.filter(b => isCdb(b) && b.status !== 'Resolved').forEach(b => { const n = nm(b), k = rkey(n); const p = post[k] = post[k] || { n, r: restOf(b), q: b.tag === 'queue', since: b.log_date, c: {} };
+    p.c[b.category] = 1; if (b.log_date && (!p.since || b.log_date < p.since)) p.since = b.log_date; });
+  const postL = Object.values(post).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
+  const cdbN = postL.filter(p => p.c['Customer Data Export']).length, flN = postL.filter(p => p.c['Flyers Missing']).length, qrN = postL.filter(p => p.c['Dine-in QR Missing']).length;
+  const nsAll = appts.filter(st('No-show'));
+  T.sum = { cols: ['หัวข้อ', 'จำนวน'], rows: [['LIVE ทั้งหมด (ร้าน)', lives.length], ['  · CloudWaitress', cnt(lives, a => sysL(nm(a)) === 'CloudWaitress')], ['  · Food Amigo', cnt(lives, a => sysL(nm(a)) === 'Food Amigo')], ['  · ยังไม่ระบุระบบ', cnt(lives, a => sysL(nm(a)) === '-')],
+    ['นัดทั้งหมด', appts.length], ['  · LIVE แล้ว', cnt(appts, st('LIVE Completed'))], ['  · No-show', nsAll.length], ['  · เลื่อนนัด (Rescheduled)', cnt(appts, st('Rescheduled'))], ['  · ติดปัญหา (Problem)', cnt(appts, st('Problem'))], ['  · ยังรอนัด (Scheduled)', cnt(appts, st('Scheduled'))],
+    ['อัตรา No-show', pct(nsAll.length, appts.length)], ['ปัญหาที่ลงในช่วงนี้', probR.length], ['  · แก้แล้ว', cnt(probR, st('Resolved'))], ['  · ยังไม่แก้', cnt(probR, b => b.status !== 'Resolved')],
+    ['ปัญหาค้างทั้งหมด ณ วันนี้', probOpen.length], ['ร้านที่ยังขาดไฟล์หลัง LIVE ณ วันนี้', postL.length], ['  · ยังไม่มี Customer data export', cdbN], ['  · ยังไม่มี Flyers', flN], ['  · ยังไม่มี Dine-in QR', qrN], ['โทรหาร้านทั้งหมด (ครั้ง)', calls.length]] };
+  T.live_t = { cols: ['ช่วงเวลา', 'LIVE', 'CloudWaitress', 'Food Amigo', ...team.map(m => m.name)], bar: 1, rows: per.map(k => { const L = lives.filter(a => pk(a.act_date) === k);
+    return [plab(k), L.length, cnt(L, a => sysL(nm(a)) === 'CloudWaitress'), cnt(L, a => sysL(nm(a)) === 'Food Amigo'), ...team.map(m => cnt(L, a => a.member_code === m.code))]; }).concat([['รวม', lives.length, cnt(lives, a => sysL(nm(a)) === 'CloudWaitress'), cnt(lives, a => sysL(nm(a)) === 'Food Amigo'), ...team.map(m => cnt(lives, a => a.member_code === m.code))]]) };
+  T.live_l = { cols: ['#', 'วันที่ LIVE', 'ร้าน', 'ประเทศ', 'ระบบ', 'ผู้ทำ LIVE'], rows: lives.map((a, i) => [i + 1, a.act_date, nm(a), restOf(a).country || '', sysL(nm(a)), memberName(a.member_code)]) };
+  T.appt = { cols: ['ช่วงเวลา', 'นัดทั้งหมด', 'LIVE แล้ว', 'No-show', 'เลื่อนนัด', 'ติดปัญหา', 'ยังรอนัด', 'อัตรา No-show'], bar: 1, rows: per.map(k => { const L = appts.filter(a => pk(apD(a)) === k);
+    return [plab(k), L.length, cnt(L, st('LIVE Completed')), cnt(L, st('No-show')), cnt(L, st('Rescheduled')), cnt(L, st('Problem')), cnt(L, st('Scheduled')), pct(cnt(L, st('No-show')), L.length)]; })
+    .concat([['รวม', appts.length, cnt(appts, st('LIVE Completed')), nsAll.length, cnt(appts, st('Rescheduled')), cnt(appts, st('Problem')), cnt(appts, st('Scheduled')), pct(nsAll.length, appts.length)]]) };
+  T.ns_l = { cols: ['#', 'วันที่นัด', 'ร้าน', 'ประเทศ', 'ผู้ลงนัด', 'หมายเหตุ'], rows: nsAll.sort((a, b) => apD(a).localeCompare(apD(b))).map((a, i) => [i + 1, apD(a), nm(a), restOf(a).country || '', memberName(a.member_code), a.notes || a.issue_detail || '']) };
+  const cats = [...new Set(probR.map(b => b.category || 'อื่นๆ'))].sort();
+  const fixD = L => { const v = L.filter(b => b.status === 'Resolved' && b.res_date && b.log_date).map(b => (C.parseD(b.res_date) - C.parseD(b.log_date)) / C.DAY); return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '-'; };
+  T.prob = { cols: ['ประเภทปัญหา', 'ทั้งหมด', 'แก้แล้ว', 'ยังไม่แก้', '% แก้แล้ว', 'เฉลี่ยวันที่ใช้แก้'], bar: 1, rows: cats.map(c => { const L = probR.filter(b => (b.category || 'อื่นๆ') === c);
+    return [c, L.length, cnt(L, st('Resolved')), cnt(L, b => b.status !== 'Resolved'), pct(cnt(L, st('Resolved')), L.length), fixD(L)]; }).concat([['รวม', probR.length, cnt(probR, st('Resolved')), cnt(probR, b => b.status !== 'Resolved'), pct(cnt(probR, st('Resolved')), probR.length), fixD(probR)]]) };
+  T.prob_l = { cols: ['#', 'วันที่ลง', 'ค้างมา (วัน)', 'ร้าน', 'ผู้ดูแล', 'ประเภท', 'รายละเอียด', 'สถานะ', 'ต้องตามภายใน'], rows: probOpen.sort((a, b) => String(a.log_date || '').localeCompare(String(b.log_date || ''))).map((b, i) => [i + 1, b.log_date || '', days(b.log_date), nm(b), memberName(b.employee), b.category || '', b.description || '', b.status || '', b.fu_due || '']) };
+  T.post = { cols: ['#', 'ร้าน', 'ประเทศ', 'ช่วง', 'Customer data export', 'Flyers', 'Dine-in QR', 'ค้างตั้งแต่', 'ค้างมา (วัน)'], rows: postL.map((p, i) => [i + 1, p.n, p.r.country || '', p.q ? 'MIG QUEUE to LIVE' : 'MIG Complete', p.c['Customer Data Export'] ? '❌ ยังไม่มี' : '✅', p.c['Flyers Missing'] ? '❌ ยังไม่มี' : '✅', p.c['Dine-in QR Missing'] ? '❌ ยังไม่มี' : '✅', p.since || '', days(p.since)]) };
+  T.team = { cols: ['คน', 'LIVE', 'นัดที่ลง', 'No-show', 'อัตรา No-show', 'ปัญหาที่ลง', 'ปัญหาค้างที่ดูแล', 'โทรหาร้าน'], rows: team.map(m => { const A = appts.filter(a => a.member_code === m.code);
+    return [m.name, cnt(lives, a => a.member_code === m.code), A.length, cnt(A, st('No-show')), pct(cnt(A, st('No-show')), A.length), cnt(probR, b => b.employee === m.code), cnt(probOpen, b => b.employee === m.code), cnt(calls, c => c.member_code === m.code)]; }) };
+  const res = [...new Set(calls.map(c => c.result || '-'))].sort();
+  T.calls = { cols: ['ช่วงเวลา', 'โทรทั้งหมด', ...res], bar: 1, rows: per.map(k => { const L = calls.filter(c => pk(c.call_date) === k); return [plab(k), L.length, ...res.map(r => cnt(L, c => (c.result || '-') === r))]; })
+    .concat([['รวม', calls.length, ...res.map(r => cnt(calls, c => (c.result || '-') === r))]]) };
+  const ctr = [...new Set(S.rests.map(r => r.country || '-'))].sort(), mst = [...new Set(S.rests.map(r => r.mig_status || '-'))].sort();
+  T.mig = { cols: ['สถานะ Migration', ...ctr, 'รวม'], rows: mst.map(s => [s, ...ctr.map(c => cnt(S.rests, r => (r.mig_status || '-') === s && (r.country || '-') === c)), cnt(S.rests, r => (r.mig_status || '-') === s)])
+    .concat([['รวม', ...ctr.map(c => cnt(S.rests, r => (r.country || '-') === c)), S.rests.length]]) };
+  const notes = { live_l: 'นับจากการบันทึก LIVE', post: 'ระบบเช็ก Google Drive ทุก 15 นาที — ไฟล์ขึ้นแล้วจะหายจากรายการเอง', prob: 'ไม่รวม No-show และงานไฟล์หลัง LIVE · ปัญหาที่ซ้ำกันนับครั้งเดียว', prob_l: 'ไม่รวม No-show และงานไฟล์หลัง LIVE (ดูหัวข้อ 📂)', calls: S.rpCalls ? '' : 'กำลังโหลดข้อมูลการโทร…', sum: '' };
+  return RP_SEC.map(([id, title]) => Object.assign({ id, title, note: notes[id] || '' }, T[id]));
+}
+const rpRange = () => `${S.rp.from} ถึง ${S.rp.to} · แยกตาม${{ week: 'สัปดาห์', month: 'เดือน', year: 'ปี' }[S.rp.grp]}`;
+const rpTable = (t, full) => { const mx = t.bar ? Math.max(1, ...t.rows.slice(0, -1).map(r => +r[t.bar] || 0)) : 0;
+  return `<table class="rpt"><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.length ? t.rows.map((r, i) => `<tr class="${r[0] === 'รวม' ? 'rptot' : ''}">${r.map((v, j) =>
+    `<td>${j === t.bar && r[0] !== 'รวม' && mx ? `<span class="rpbar" style="width:${Math.round((+v || 0) / mx * 80)}px"></span>` : ''}${esc(String(v))}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${t.cols.length}" class="muted">ไม่มีข้อมูลในช่วงนี้</td></tr>`}</tbody></table>`; };
+async function rpXlsx(tabs, fname) {
+  const EX = await hrLoad('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js', 'ExcelJS'); const wb = new EX.Workbook(); wb.creator = 'L4U Migration Tracker';
+  const used = {}; tabs.forEach(t => { let sn = t.title.replace(/[^\p{L}\p{N} &\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 28) || t.id; while (used[sn]) sn = sn.slice(0, 26) + '_' + (used[sn]++); used[sn] = 1;
+    const ws = wb.addWorksheet(sn); const F = { name: 'Tahoma', size: 10 };
+    ws.mergeCells(1, 1, 1, Math.max(2, t.cols.length)); Object.assign(ws.getCell(1, 1), { value: t.title.replace(/^\S+\s/, ''), font: { name: 'Tahoma', size: 14, bold: true, color: { argb: 'FF1E293B' } } });
+    ws.getCell(2, 1).value = rpRange() + ' · สร้างเมื่อ ' + new Date().toLocaleString('th-TH') + (t.note ? ' · ' + t.note : ''); ws.getCell(2, 1).font = { ...F, color: { argb: 'FF64748B' } };
+    const h = ws.getRow(4); t.cols.forEach((c, i) => { const x = h.getCell(i + 1); x.value = c; x.font = { ...F, bold: true, color: { argb: 'FFFFFFFF' } }; x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } }; x.alignment = { vertical: 'middle', wrapText: true }; });
+    t.rows.forEach((r, i) => { const row = ws.getRow(5 + i); r.forEach((v, j) => { const x = row.getCell(j + 1); x.value = v; x.font = { ...F, bold: r[0] === 'รวม' }; x.alignment = { vertical: 'top', wrapText: true };
+      if (r[0] === 'รวม') x.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } }; x.border = { bottom: { style: 'hair', color: { argb: 'FFCBD5E1' } } }; }); });
+    ws.columns.forEach((col, i) => { const L = [t.cols[i], ...t.rows.map(r => r[i])].map(v => String(v ?? '').length); col.width = Math.min(60, Math.max(8, ...L) + 2); });
+    ws.views = [{ state: 'frozen', ySplit: 4 }]; if (t.rows.length) ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + t.rows.length, column: t.cols.length } }; });
+  const buf = await wb.xlsx.writeBuffer(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = fname + '.xlsx'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+async function rpPdf(tabs, fname) {
+  await hrLoad('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js', 'html2pdf');
+  const hold = document.createElement('div'); hold.style.cssText = 'position:fixed;left:-10000px;top:0'; const wrap = document.createElement('div'); wrap.className = 'rppdf';
+  wrap.innerHTML = `<div class="rpph"><div><div class="rpphb">LOCAL FOR YOU · OPERATIONS REPORT</div><div class="rpppt">Project &amp; Onboarding — Migration</div></div><div class="rpphs">${esc(rpRange())}<br>สร้างเมื่อ ${esc(new Date().toLocaleString('th-TH'))}</div></div>`
+    + tabs.map(t => `<div class="rpps"><h3>${esc(t.title)}</h3>${t.note ? `<div class="rppn">${esc(t.note)}</div>` : ''}${rpTable(t, true)}</div>`).join('');
+  hold.appendChild(wrap); document.body.appendChild(hold); try { await document.fonts.ready; } catch { }
+  try { await html2pdf().set({ margin: [8, 8, 10, 8], filename: fname + '.pdf', image: { type: 'jpeg', quality: .95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }, pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', 'h3', '.rppn'] } }).from(wrap).save(); }
+  finally { hold.remove(); }
+}
+function viewReport() {
+  const t0 = C.iso(C.today());
+  if (!S.rp) { const f = (S.acts || []).map(a => a.act_date).filter(Boolean).sort()[0] || t0.slice(0, 4) + '-01-01'; S.rp = { from: f.slice(0, 8) + '01', to: t0, grp: 'month', off: {} }; }
+  if (!S.rpCalls && !S.rpCallsL) { S.rpCallsL = 1; sb.from('call_log').select('member_code,call_date,result,rid,store_name').order('call_date').limit(20000).then(x => { S.rpCalls = x.data || []; if (S.tab === 'report') viewReport(); }); }
+  const D = rpData(), R = S.rp, fn = id => `L4U-Report_${id}_${R.from}_to_${R.to}`;
+  const sel = () => D.filter(t => !R.off[t.id]);
+  const pre = (lab, f, to) => `<button class="btn s" data-rpq="${f}|${to}">${lab}</button>`;
+  const y = t0.slice(0, 4), m0 = t0.slice(0, 8) + '01', ws = (() => { const d = C.today(); d.setDate(d.getDate() - d.getDay()); return C.iso(d); })();
+  const pm = (() => { const d = new Date(m0 + 'T00:00:00'); d.setMonth(d.getMonth() - 1); const e = new Date(m0 + 'T00:00:00'); e.setDate(0); return [C.iso(d), C.iso(e)]; })();
+  $('#main').innerHTML = `<div class="card"><h2 style="margin:0 0 6px">📑 Report — ข้อมูล Operation</h2>
+    <div class="small muted">เลือกช่วงวันที่ + แยกตามสัปดาห์/เดือน/ปี · ติ๊กเลือกหัวข้อที่ต้องการ แล้วกดดึงเป็น Excel หรือ PDF · หรือกดปุ่มในแต่ละหัวข้อเพื่อดึงเฉพาะหัวข้อนั้น</div>
+    <div class="row" style="align-items:flex-end;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <label class="small" style="margin:0">ตั้งแต่<input type="date" id="rpf" value="${R.from}"></label><label class="small" style="margin:0">ถึง<input type="date" id="rpt" value="${R.to}"></label>
+      <label class="small" style="margin:0">แยกตาม<select id="rpg">${[['week', 'สัปดาห์'], ['month', 'เดือน'], ['year', 'ปี']].map(([v, l]) => `<option value="${v}" ${R.grp === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <div class="row" style="gap:4px;flex-wrap:wrap">${pre('สัปดาห์นี้', ws, t0)}${pre('เดือนนี้', m0, t0)}${pre('เดือนที่แล้ว', pm[0], pm[1])}${pre('ปีนี้', y + '-01-01', t0)}${pre('ทั้งหมด', '2020-01-01', t0)}</div></div>
+    <div class="row" style="align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line,#e2e8f0)">
+      <b class="small">หัวข้อที่เลือก ${sel().length}/${D.length}</b><button class="btn s" id="rpall">☑ เลือกทั้งหมด</button><button class="btn s" id="rpnone">☐ ไม่เลือกเลย</button><div style="flex:1"></div>
+      <button class="btn p" id="rpxa">📊 ดึง Excel (หัวข้อที่เลือก)</button><button class="btn p" id="rppa" style="background:#B91C1C;border-color:#B91C1C">📄 ดึง PDF (หัวข้อที่เลือก)</button></div></div>
+  ${D.map(t => `<div class="card rpsec ${R.off[t.id] ? 'rpoff' : ''}"><div class="row" style="align-items:center;gap:8px"><label style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-rpck="${t.id}" style="width:auto" ${R.off[t.id] ? '' : 'checked'}><b>${esc(t.title)}</b></label>
+    <span class="small muted">${t.id.endsWith('_l') || t.id === 'post' ? t.rows.length + ' รายการ' : ''}</span><div style="flex:1"></div><button class="btn s" data-rpx="${t.id}">📊 Excel</button><button class="btn s" data-rpp="${t.id}">📄 PDF</button></div>
+    ${t.note ? `<div class="small muted" style="margin:4px 0 0">${esc(t.note)}</div>` : ''}<div class="tw rptw">${rpTable(t)}</div></div>`).join('')}`;
+  const upd = () => { const f = $('#rpf').value, to = $('#rpt').value; if (f && to && f <= to) { R.from = f; R.to = to; } R.grp = $('#rpg').value; viewReport(); };
+  $('#rpf').onchange = upd; $('#rpt').onchange = upd; $('#rpg').onchange = upd;
+  document.querySelectorAll('[data-rpq]').forEach(b => b.onclick = () => { [R.from, R.to] = b.dataset.rpq.split('|'); viewReport(); });
+  document.querySelectorAll('[data-rpck]').forEach(c => c.onchange = () => { R.off[c.dataset.rpck] = !c.checked; viewReport(); });
+  $('#rpall').onclick = () => { R.off = {}; viewReport(); }; $('#rpnone').onclick = () => { D.forEach(t => R.off[t.id] = true); viewReport(); };
+  const run = async (b, f) => { const o = b.textContent; b.disabled = true; b.textContent = '⏳ กำลังสร้าง…'; try { await f(); } catch (e) { toast('สร้างไฟล์ไม่ได้: ' + (e.message || e), true); } finally { b.disabled = false; b.textContent = o; } };
+  $('#rpxa').onclick = e => { const L = sel(); if (!L.length) return toast('ยังไม่ได้เลือกหัวข้อ', true); run(e.target, () => rpXlsx(L, fn(L.length === D.length ? 'All' : 'Selected'))); };
+  $('#rppa').onclick = e => { const L = sel(); if (!L.length) return toast('ยังไม่ได้เลือกหัวข้อ', true); run(e.target, () => rpPdf(L, fn(L.length === D.length ? 'All' : 'Selected'))); };
+  document.querySelectorAll('[data-rpx]').forEach(b => b.onclick = () => run(b, () => rpXlsx([D.find(t => t.id === b.dataset.rpx)], fn(b.dataset.rpx))));
+  document.querySelectorAll('[data-rpp]').forEach(b => b.onclick = () => run(b, () => rpPdf([D.find(t => t.id === b.dataset.rpx || t.id === b.dataset.rpp)], fn(b.dataset.rpp))));
 }
