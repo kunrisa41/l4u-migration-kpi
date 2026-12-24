@@ -1518,6 +1518,7 @@ function activityModal(kind, a, pre) {
         site: (document.querySelector('[name="af_site"]:checked') || {}).value || null, m486: $('#af_q') && $('#af_q').checked ? 'Queue' : 'Completed' });
       if (!rec.checklist.site) return toast('กรุณาเลือกประเภทเว็บไซต์ (CW / Food Amigo / Template โดย IT / Add button / A record)', true);
       rec.checklist.fl5_na = !!(S.fl5na && S.fl5na());
+      if (rec.checklist.m486 === 'Queue' && S.pendSel && !S.pendSel().length && confirm('ติ๊กครบทุกข้อแล้ว ✅\n\nปิดเรื่องที่ต้องตาม (Back to queue) แล้วเปลี่ยน 486 Monday เป็น MIG Complete เลยไหม?\n\nOK = เสร็จแล้ว ปิดเรื่อง · Cancel = ยังมีเรื่องต้องตามต่อ')) { rec.checklist.m486 = 'Completed'; if ($('#af_q')) $('#af_q').checked = false; }
       { const pend = rec.checklist.m486 === 'Queue' && S.pendSel ? S.pendSel() : []; rec.checklist.pending = pend;
         const note = $('#af_fut').value.trim(); rec.followup = rec.checklist.m486 === 'Queue' ? ([pend.length ? '⬜ ' + pend.join(' · ⬜ ') : '', note].filter(Boolean).join('\n') || null) : null;
         if (rec.checklist.m486 === 'Queue') $('#af_fut').dataset.note = note; }
