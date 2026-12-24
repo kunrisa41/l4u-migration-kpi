@@ -2459,7 +2459,7 @@ const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know',
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
-const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => [4, 5].includes(i) ? `amigo/first-connect/v3/s0${i}.jpg` : `amigo/first-delivery/flow/c${i}.jpg`);
+const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => [4, 5].includes(i) ? `amigo/first-connect/v3/s0${i}.jpg` : [1, 2, 7].includes(i) ? `amigo/first-delivery/flow/d${i}.jpg` : `amigo/first-delivery/flow/c${i}.jpg`);
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
 // LIVE Process for Food Amigo (same order as the CW LIVE Project Flow; steps differ for the Order Inbox app)
 const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en';
@@ -2619,13 +2619,13 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       return `<div class="amextra fdflow"><h3 class="amsec" style="margin:14px 0 4px">🚚 FIRST Delivery × Food Amigos — Flow ใหม่ <small>อัปเดต 24 ธ.ค. 2026 · ตามคลิป How to connect FIRST Delivery · ใช้แทน Flow เดิมทั้งหมด</small></h3>
         <div class="small muted" style="margin-bottom:6px">ไม่ต้องสร้าง Merchant ใน FIRST dashboard · ไม่ต้องส่ง API key ให้ใคร · บัญชี FIRST ของ LFY เชื่อมกับ Food Amigo ไว้แล้ว (หน้า Brands ขึ้น FIRST <b>Connected</b>) · กดที่รูปเพื่อดูเต็มจอ</div>
         <div class="fdsec">① เปิด FIRST ให้ร้าน <span class="muted small">ทำทุกร้าน · ใน restaurant.orders-portal.com</span></div>
-        ${box('lfy', '1. เลือกร้าน', 'เลือกร้านที่ช่องซ้ายบน · หน้า Brands คอลัมน์ FIRST ของร้านยังเป็น <b>Off</b>', sh(0, 'Brands: ร้านยังเป็น Off'))}
-        ${box('lfy', '2. Delivery mode: FIRST', 'Order settings › Order Methods › แท็บ Delivery · เลือก <b>External drivers fleet (FIRST)</b> · เปิดสวิตช์ FIRST · Save › Confirm', sh(1, 'External drivers fleet (FIRST) + เปิด FIRST'))}
+        ${box('lfy', '1. เลือกร้าน', 'กดช่อง Search restaurant ซ้ายบน › เลือกร้าน · ในหน้า Brands คอลัมน์ FIRST ของร้านยังเป็น <b>Off</b>', sh(0, 'ซ้ายบน: เลือกร้าน · Brands: ร้านยังเป็น Off'))}
+        ${box('lfy', '2. Delivery mode: FIRST', 'เมนูซ้าย Order settings › Order Methods › แท็บ Delivery · เลือก <b>External drivers fleet (FIRST)</b> · เปิดสวิตช์ FIRST · Save › Confirm', sh(1, 'External drivers fleet (FIRST) + เปิด FIRST'))}
         ${box('fa', '3. รอจนขึ้น Ready', 'ขึ้น Setting up at FIRST แล้วรอสักครู่จนขึ้น <b>"Ready. FIRST couriers deliver this location\'s orders."</b>', sh(2, 'Setting up at FIRST → Ready'))}
         <div class="fdsec">② โซนส่ง <span class="muted small">ร้านที่ใช้ FIRST เหลือโซนเดียว</span></div>
         ${box('lfy', '4–5. ลบโซนส่งเดิม', 'Delivery zones: ลบโซนเดิมให้หมด (ถังขยะ › Confirm) · ถ้ายังไม่เห็นโซน External delivery ให้ปิดแล้วเปิด FIRST ใหม่ แล้ว Save')}
         ${box('fa', '6. โซน External delivery', 'ระบบสร้างโซนให้ (วงกลม 5 km) · เช็ก Fee paid by restaurant <b>0</b> · Minimum order <b>20</b> · Maximum order <b>750</b> · Save', sh(5, 'External delivery: 0 · 20 · 750'))}
-        ${box('lfy', '7. เช็กผล', 'หน้า Brands ร้านขึ้น <b>Ready</b> · Order Methods › Delivery ขึ้น Ready', sh(6, 'Brands: ร้านขึ้น Ready'))}
+        ${box('lfy', '7. เช็กผล', 'เมนูซ้าย Brands › ร้านขึ้น <b>Ready</b> · Order Methods › Delivery ขึ้น Ready', sh(6, 'Brands: ร้านขึ้น Ready'))}
         <div class="fdsec">③ มีออเดอร์ Delivery</div>
         <div class="small" style="margin:0 0 6px">ลูกค้าสั่ง → ร้านรับออเดอร์ → FIRST หาคนขับให้เอง · ดูสถานะได้ใน Food Amigo › Sales › Orders › Order details (Finding a courier → … → Delivered) · ดู Tracking คนขับที่ปุ่ม FIRST Dispatch ด้านบน</div>
         <div class="fdsec" id="fdpay4">④ เก็บเงินค่าส่ง</div>
