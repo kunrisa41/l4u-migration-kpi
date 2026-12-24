@@ -11,7 +11,7 @@ export const AMIGO_GUIDES = [
 ],
 "title": "How to connect FIRST Delivery to Food Amigo",
 "sub": "ภายใน · แบบใหม่ (24 ธ.ค. 2026) · Order Methods › Delivery: External drivers fleet (FIRST) + เปิด FIRST → ลบโซนส่งเดิมทั้งหมด → เหลือโซน External delivery → Brands ขึ้น Ready",
-"video": "amigo/first-connect/video3.mp4",
+"video": "amigo/first-connect/video4.mp4",
 "mins": 2,
 "sections": [
 {
@@ -38,7 +38,7 @@ export const AMIGO_GUIDES = [
 "en": "Pick the restaurant",
 "ed": "Open restaurant.orders-portal.com and choose the restaurant at the top left. In Brands, its FIRST column still shows Off.",
 "img": "amigo/first-connect/v3/s01.jpg",
-"at": 0.5
+"at": 3.5
 },
 {
 "n": 2,
@@ -47,7 +47,7 @@ export const AMIGO_GUIDES = [
 "en": "Delivery mode: FIRST",
 "ed": "Open Order settings, Order Methods, then the Delivery tab. In Delivery mode, choose External drivers fleet, FIRST. Turn on the FIRST toggle, click Save, then Confirm.",
 "img": "amigo/first-connect/v3/s02.jpg",
-"at": 10.3
+"at": 13.3
 },
 {
 "n": 3,
@@ -56,7 +56,7 @@ export const AMIGO_GUIDES = [
 "en": "Wait for Ready",
 "ed": "It says Setting up at FIRST. Wait a few seconds until it says: Ready. FIRST couriers deliver this location's orders.",
 "img": "amigo/first-connect/v3/s03.jpg",
-"at": 21.4
+"at": 24.4
 },
 {
 "n": 4,
@@ -65,7 +65,7 @@ export const AMIGO_GUIDES = [
 "en": "Delete the old delivery zones",
 "ed": "Scroll down to Delivery zones. Delete every old zone: open it, click the bin, then Confirm. Keep going until no zones are left.",
 "img": "amigo/first-connect/v3/s04.jpg",
-"at": 30.7
+"at": 33.7
 },
 {
 "n": 5,
@@ -74,7 +74,7 @@ export const AMIGO_GUIDES = [
 "en": "Switch FIRST off and on again",
 "ed": "If the External delivery zone does not show yet, choose Restaurant drivers fleet and Save. Refresh the page. Then choose External drivers fleet, FIRST again, turn it on, and Save until it says Ready.",
 "img": "amigo/first-connect/v3/s05.jpg",
-"at": 41.6
+"at": 44.6
 },
 {
 "n": 6,
@@ -83,7 +83,7 @@ export const AMIGO_GUIDES = [
 "en": "Check the External delivery zone",
 "ed": "Delivery zones now has one zone, External delivery. Open it and check the values: fee paid by restaurant 0, minimum order 20, maximum order 750. Then click Save.",
 "img": "amigo/first-connect/v3/s06.jpg",
-"at": 56.7
+"at": 59.7
 },
 {
 "n": 7,
@@ -92,7 +92,7 @@ export const AMIGO_GUIDES = [
 "en": "Check Ready in Brands",
 "ed": "Open Brands. The restaurant now shows Ready in the FIRST column. In Order Methods, Delivery says Ready, and the only zone is External delivery, five kilometres.",
 "img": "amigo/first-connect/v3/s07.jpg",
-"at": 70.5
+"at": 73.5
 }
 ]
 },
@@ -1683,83 +1683,11 @@ export const AMIGO_GUIDES = [
 ]
 },
 {
-"id": "delivery-area",
-"aud": "internal",
-"page": "building",
-"title": "How to transfer Delivery Area from Gloria Food",
-"sub": "ภายใน · คลิปเดียวกับ Final check · copy โซนส่ง (วงกลม / วาดเอง · ค่าส่ง · ขั้นต่ำ) จากระบบเก่าเข้า Food Amigo แล้วเช็กว่าโซนขึ้นครบ · กดขั้นตอนเพื่อข้ามไปช่วงนั้น",
-"video": "amigo/final-check-v3/video.mp4",
-"mins": 2,
-"sections": [
-{
-"t": "How to transfer Delivery Area from Gloria Food",
-"from": 1,
-"to": 6
-}
-],
-"steps": [
-{
-"n": 1,
-"t": "เริ่ม Recorder",
-"d": "เปิด localhost:3210 › พิมพ์ชื่อร้าน › Run mode: Check Food Amigo — OLD + NEW › กด START AUDIT",
-"en": "Start the Recorder",
-"ed": "Open localhost:3210, type the restaurant name, choose Run mode Check Food Amigo — OLD + NEW, then press Start Audit.",
-"img": "amigo/final-check-v3/s01.jpg",
-"at": 4.8
-},
-{
-"n": 2,
-"t": "เปิดร้านในระบบเก่า",
-"d": "login › PartnerNet › เปิดร้าน › Recorder ดึงโซนจากระบบเก่าเอง (วงกลม / วาดเอง · ค่าส่ง · ขั้นต่ำ) ไม่ต้องเปิดหน้า Delivery ของระบบเก่า",
-"en": "Open the restaurant",
-"ed": "In PartnerNet, go to Restaurants, Management, search the restaurant name and open it.",
-"img": "amigo/final-check-v3/s03.jpg",
-"at": 21.3
-},
-{
-"n": 3,
-"t": "Sign in Food Amigo",
-"d": "ใช้ login admin ของประเทศนั้น จากแท็บ All Credentials ใน Tracker",
-"en": "Sign in to Food Amigo",
-"ed": "Use the country admin login from All Credentials in the Tracker.",
-"img": "amigo/final-check-v3/s05.jpg",
-"at": 38.4
-},
-{
-"n": 4,
-"t": "Popup Delivery zones",
-"d": "ถึงขั้น Delivery › popup บอกว่า Food Amigo มีโซนกี่โซน › กด Copy zones from OLD",
-"en": "Delivery zones popup",
-"ed": "Press Copy zones from OLD, check the table, then Create.",
-"img": "amigo/final-check-v3/s08.jpg",
-"at": 59.7
-},
-{
-"t": "เช็กตาราง แล้วกด Create",
-"d": "ชื่อร้านตรงกันไหม · ชื่อโซน รูปโซน ค่าส่ง ขั้นต่ำ › Create · โซนเดิมใน Food Amigo ไม่ถูกแก้",
-"en": "Check the table, then Create",
-"ed": "Same restaurant? Check zone name, shape, delivery fee and minimum order, then Create.",
-"at": 63.6,
-"n": 5,
-"img": "amigo/final-check-v3/s09.jpg"
-},
-{
-"t": "เสร็จแล้ว — โซนขึ้นใน Food Amigo เลย",
-"d": "กด Create แล้วโซนถูกสร้างใน Food Amigo ทันที ไม่ต้องทำอะไรเพิ่ม · ชื่อโซน รูปโซน ค่าส่ง ยอดขั้นต่ำ มาครบ · ถ้าแผนที่ยังว่างให้รีเฟรชหน้า",
-"en": "Done — the zones are in Food Amigo",
-"ed": "Nothing else to do. Every zone is created with its fee and minimum order. If the map is still empty, reload the page.",
-"at": 69.9,
-"n": 6,
-"img": "amigo/final-check-v3/s10.jpg"
-}
-]
-},
-{
 "id": "final-check",
 "aud": "internal",
 "page": "building",
 "title": "Final check — Food Amigo (OLD + NEW)",
-"sub": "ภายใน · ตรวจร้านก่อน LIVE ด้วย LFY Recorder: Check Food Amigo — OLD + NEW · copy Delivery zones จากระบบเก่า · รายงาน PASS / FAIL / REVIEW · ตรวจซ้ำใน Tracker",
+"sub": "ภายใน · รวม How to transfer Delivery Area from Gloria Food ไว้ในคลิปนี้ · ตรวจร้านก่อน LIVE ด้วย LFY Recorder: Check Food Amigo — OLD + NEW · copy Delivery zones จากระบบเก่า · รายงาน PASS / FAIL / REVIEW · ตรวจซ้ำใน Tracker",
 "video": "amigo/final-check-v3/video.mp4",
 "mins": 2,
 "sections": [
@@ -2532,7 +2460,7 @@ function faLiveCard(share) {
     </div></div>`;
 }
 const LIVE_ORDER = ['live-phone', 'dinein-qr', 'own-delivery'];
-const BUILD_ORDER = ['create-store', 'dinein-qr', 'table-reservation', 'own-delivery', 'delivery-area', 'first-connect', 'customer-db', 'connect-domain', 'final-check'];
+const BUILD_ORDER = ['create-store', 'dinein-qr', 'table-reservation', 'own-delivery', 'first-connect', 'customer-db', 'connect-domain', 'final-check'];
 const AMPAGES = [['creds', '🔑', 'All Credentials', 'Backend login · UK / USA / AUS', '#273B91'], ['customer', '🤝', 'For customer', 'All How-to clips · ส่งให้ร้านได้', '#0F766E'], ['internal', '🔒', 'Internal', 'All How-to clips · ทีมใช้ตั้งค่า', '#475569'],
   ['billing', '🚚', 'FIRST Delivery', 'Billing · Dashboard · Onboarding', '#9A3412'], ['building', '🏗️', 'Building Process', 'สร้างร้าน · โดเมน · QR · Delivery · ลูกค้า', '#6D28D9'], ['live', '🔴', 'LIVE Process', 'พาร้านเปิดระบบ Food Amigo ในสาย', '#B91C1C'], ['tools', '🧰', 'Tools', 'เวลาร้าน → เวลาไทย · Table QR CSV', '#0E7490']];
 const pageOf = id => { if (id === 'live') return 'live'; const pg0 = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id && z.page); if (pg0) return pg0.page; if (id === 'first-delivery' || id === 'first-dashboard') return 'billing'; const x = [...AMIGO_DOCS, ...AMIGO_GUIDES].find(z => z.id === id); return x && x.aud === 'customer' ? 'customer' : 'internal'; };
