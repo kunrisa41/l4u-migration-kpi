@@ -2442,11 +2442,9 @@ export const AMIGO_GUIDES = [
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
-  { id: 'first-delivery', aud: 'internal', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST) · ⚠️ ช่วง B การเก็บเงิน เป็นแบบเดิม ดูกล่อง 💳 วิธีเก็บค่าส่งแบบใหม่',
-    added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th-v3.png', en: 'amigo/first-delivery/flow-en-v3.png' }, extrasFirst: 1,
-    extras: [{ title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
-      pages: ['amigo/first-delivery/onboarding-p1.png', 'amigo/first-delivery/onboarding-p2.png'],
-      note: '⚠️ ตั้งแต่ 22 ธ.ค. 2026 ไม่ต้องสร้าง Merchant / บัญชีใน FIRST dashboard แล้ว — ใช้คลิป How to connect FIRST Delivery แบบใหม่ (Order Methods › Delivery: FIRST → ลบโซนเดิม → โซน External delivery) · หัวข้อ ค่าบริการ ในหน้า 2 เป็นแบบเดิม ตอนนี้ Stripe หักค่าส่งเป็น Local For You fee ให้เอง · ข้อมูลด้านล่างเป็นแบบเดิม — หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
+  { id: 'first-delivery', aud: 'internal', icon: '💰', title: 'ราคาค่าส่ง FIRST Delivery', sub: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery',
+    added: '2026-12-24',
+    extras: [
     { title: '💰 ราคาค่าส่ง FIRST Delivery (Pricing proposal · 16 Nov 2026)', added: '2026-12-15', tabs: true,
       pages: [['🇦🇺 Australia (AUD · ราคาตาม km)', 'amigo/first-delivery/pricing-au.png'], ['🇬🇧 United Kingdom (GBP · ราคาตาม mile)', 'amigo/first-delivery/pricing-uk.png'],
         ['🇺🇸 United States (USD · ราคาตาม mile)', 'amigo/first-delivery/pricing-us-1.png'], ['🇺🇸 United States · Catering', 'amigo/first-delivery/pricing-us-2.png']],
@@ -2461,6 +2459,7 @@ const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know',
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
+const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => `amigo/first-connect/v3/s0${i}.jpg`);
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
 // LIVE Process for Food Amigo (same order as the CW LIVE Project Flow; steps differ for the Order Inbox app)
 const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en';
@@ -2559,8 +2558,8 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           : `<div class="amtoc">${g.sections.map(sec => `<a href="#" data-amto="${g.id}-${sec.from}">${esc(sec.t)}</a>`).join('')}</div>${doc}`}</div>`; };
     const docCard = d => { const lang = st['doc-' + d.id] || 'th';
       return `<div class="card amguide aud-${d.aud || 'internal'}" id="amg-${d.id}">${audBar(d)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
-        <div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
-        <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a></div>
+        ${d.img ? `<div class="seg"><button class="${lang === 'th' ? 'on' : ''}" data-amlang="${d.id}" data-v="th">ไทย</button><button class="${lang === 'en' ? 'on' : ''}" data-amlang="${d.id}" data-v="en">English</button></div>
+        <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a>` : ''}</div>
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
           <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video></div>` : ''}
         ${(() => { const exs = (d.extras || []).map((x, xi) => { const P = x.pages.map(p => Array.isArray(p) ? p : ['', p]); const k = 'ex-' + d.id + '-' + xi; const cur = Math.min(+(st[k] || 0), P.length - 1);
@@ -2571,7 +2570,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
             ${x.tabs ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">${P.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="${k}" data-i="${i}">${esc(p[0])}</button>`).join('')}
               <a class="btn s" data-amopen="${esc(P[cur][1])}" href="#" target="_blank" rel="noopener">🔍 เต็มจอ / ดาวน์โหลด</a></div>` : ''}
             ${show.map(p => `<div class="amdoc"><img data-amimg="${esc(p[1])}" alt="${esc(p[0] || x.title)}" loading="lazy"></div>`).join('')}</div>`; });
-          const nf = d.extrasFirst || 0; const main = `${nf ? `<h3 class="amsec" style="margin:16px 0 4px">${esc(d.title)}</h3>` : ''}<div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div>`;
+          const nf = d.extrasFirst || 0; const main = !d.img ? '' : `${nf ? `<h3 class="amsec" style="margin:16px 0 4px">${esc(d.title)}</h3>` : ''}<div class="amdoc"><img data-amimg="${esc(d.img[lang])}" alt="${esc(d.title)}" loading="lazy"></div>`;
           return exs.slice(0, nf).join('') + main + exs.slice(nf).join(''); })()}</div>`; };
     const libCard = () => { if (!getLib) return '';
       const D = st.libData; const q = (st.libQ || '').toLowerCase().trim(); const lv = st.libLv || '';
@@ -2596,7 +2595,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const grp = (a, t, d) => { const L = [...AMIGO_DOCS.filter(x => x.id !== 'first-delivery').filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(pick(a)).map(guide)]; return L.length && (!af || af === a) ? `<h2 class="audh ${a}">${t} <small>${d}</small></h2>` + L.join('') : ''; };
     const firstGroup = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const cur = Math.min(+(st['bill-tab'] || 0), BILL_PAGES.length - 1); const B = BILL_PAGES[cur];
       const nest = fd ? docCard(fd).replace('class="card amguide', 'class="amguide amnest').replace(/<a class="btn s" data-amopen="[^"]*" href="#" target="_blank" rel="noopener">🔍[^<]*<\/a>/g, '') : '';
-      return `<div class="card amguide aud-internal" id="amg-billing"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="flex:1;margin:0">🚚 FIRST Delivery × Food Amigos <small>Billing flow · Onboarding · Flow ทั้งหมด · ราคาค่าส่ง</small></h2>
+      return `<div class="card amguide aud-internal" id="amg-billing"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h2 style="flex:1;margin:0">🚚 FIRST Delivery × Food Amigos <small>วิธีเก็บค่าส่ง · Flow ใหม่ (เปิด FIRST ให้ร้าน) · ราคาค่าส่ง</small></h2>
           <button class="btn s p" data-amdlall="1">⬇️ ดาวน์โหลดทุกหน้า (PDF ไฟล์เดียว)</button></div>
         <a class="amfirst" href="https://dispatch.firstdelivery.com/merchants" target="_blank" rel="noopener"><span class="ic">🚚</span><span><b>FIRST Dispatch</b><small>ดู Tracking คนขับ · ข้อมูลร้าน (Merchants) · Refund</small></span><span class="go">เปิด ↗</span></a>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span><span class="small muted">กดที่รูปเพื่อดูเต็มจอ</span></div>
@@ -2615,11 +2614,30 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="bill-tab" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
           <div class="small muted" style="margin-bottom:6px">⚠️ แบบเดิม — ตอนนี้ใช้วิธีด้านบนแทน</div>
           <div class="amdoc"><img data-amimg="${esc(B[1])}" alt="${esc(B[0])}" loading="lazy"></div></details></div>
-        ${nest}</div>`; };
+        ${fdFlow()}${nest}</div>`; };
     // every image on the Billing page, in page order, for the one-file PDF download
+    /* 🚚 FIRST × Food Amigos — new flow (24 Dec 2026), from the connect video, with screenshots */
+    const fdFlow = () => { const sh = (i, cap) => `<figure class="fdshot"><img data-amimg="${FD_SHOTS[i]}" alt="${esc(cap)}" loading="lazy"><figcaption>${esc(cap)}</figcaption></figure>`;
+      const box = (who, t, d, shots) => `<div class="fdstep ${who}"><div class="fdwho">${who === 'lfy' ? 'LFY ทำ' : who === 'fa' ? 'ระบบ Food Amigo / FIRST ทำเอง' : 'Stripe ทำเอง'}</div><b>${t}</b><div class="small">${d}</div>${shots ? `<div class="fdshots">${shots}</div>` : ''}</div>`;
+      return `<div class="amextra fdflow"><h3 class="amsec" style="margin:14px 0 4px">🚚 FIRST Delivery × Food Amigos — Flow ใหม่ <small>อัปเดต 24 ธ.ค. 2026 · ตามคลิป How to connect FIRST Delivery · ใช้แทน Flow เดิมทั้งหมด</small></h3>
+        <div class="small muted" style="margin-bottom:6px">ไม่ต้องสร้าง Merchant ใน FIRST dashboard · ไม่ต้องส่ง API key ให้ใคร · บัญชี FIRST ของ LFY เชื่อมกับ Food Amigo ไว้แล้ว (หน้า Brands ขึ้น FIRST <b>Connected</b>) · กดที่รูปเพื่อดูเต็มจอ</div>
+        <div class="fdsec">① เปิด FIRST ให้ร้าน <span class="muted small">ทำทุกร้าน · ใน restaurant.orders-portal.com</span></div>
+        ${box('lfy', '1. เลือกร้าน', 'เลือกร้านที่ช่องซ้ายบน · หน้า Brands คอลัมน์ FIRST ของร้านยังเป็น <b>Off</b>', sh(0, 'Brands: ร้านยังเป็น Off'))}
+        ${box('lfy', '2. Delivery mode: FIRST', 'Order settings › Order Methods › แท็บ Delivery · เลือก <b>External drivers fleet (FIRST)</b> · เปิดสวิตช์ FIRST · Save › Confirm', sh(1, 'External drivers fleet (FIRST) + เปิด FIRST'))}
+        ${box('fa', '3. รอจนขึ้น Ready', 'ขึ้น Setting up at FIRST แล้วรอสักครู่จนขึ้น <b>"Ready. FIRST couriers deliver this location\'s orders."</b>', sh(2, 'Setting up at FIRST → Ready'))}
+        <div class="fdsec">② โซนส่ง <span class="muted small">ร้านที่ใช้ FIRST เหลือโซนเดียว</span></div>
+        ${box('lfy', '4. ลบโซนส่งเดิมทั้งหมด', 'Delivery zones › เปิดแต่ละโซน › ถังขยะ › Confirm · ทำจนไม่เหลือโซนเดิม', sh(3, 'ลบโซนเดิมทีละโซน'))}
+        ${box('lfy', '5. ถ้ายังไม่เห็นโซน External delivery', 'เลือก Restaurant drivers fleet › Save › รีเฟรชหน้า › เลือก External drivers fleet (FIRST) เปิดสวิตช์ › Save จนขึ้น Ready', sh(4, 'ปิดแล้วเปิด FIRST ใหม่'))}
+        ${box('fa', '6. โซน External delivery', 'ระบบสร้างโซนให้ (วงกลม 5 km) · เช็ก Fee paid by restaurant <b>0</b> · Minimum order <b>20</b> · Maximum order <b>750</b> · Save', sh(5, 'External delivery: 0 · 20 · 750'))}
+        ${box('lfy', '7. เช็กผล', 'หน้า Brands ร้านขึ้น <b>Ready</b> · Order Methods › Delivery ขึ้น Ready', sh(6, 'Brands: ร้านขึ้น Ready'))}
+        <div class="fdsec">③ มีออเดอร์ Delivery</div>
+        ${box('fa', 'ลูกค้าสั่ง → ร้านรับออเดอร์ → FIRST หาคนขับให้เอง', 'สถานะใน Order details: Finding a courier → On the way to the restaurant → At the restaurant → On the way to the customer → At the customer → Delivered · ดู Tracking คนขับได้ที่ปุ่ม FIRST Dispatch ด้านบน')}
+        <div class="fdsec">④ เก็บเงินค่าส่ง</div>
+        ${box('stripe', 'Stripe หักค่าส่งเป็น "Local For You fee" ให้ทันที', 'ลูกค้าจ่ายยอดเต็ม → Stripe หัก Delivery fee ออกเป็น Local For You fee → ยอดที่เหลือเข้า payout ของร้าน · ไม่ต้องเก็บค่าส่งจากร้านแยก (รายละเอียดในกล่อง 💳 ด้านบน)')}
+      </div>`; };
     const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = BILL_PAGES.map(p => p[1]); if (!fd) return L;
       const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;
-      ex.slice(0, nf).forEach(a => L.push(...a)); L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
+      FD_SHOTS.forEach(x => L.push(x)); ex.slice(0, nf).forEach(a => L.push(...a)); if (fd.img) L.push(fd.img.th, fd.img.en); ex.slice(nf).forEach(a => L.push(...a)); return L; };
     /* 🍽️ stores already on Food Amigo — names only, no Visitor password needed */
     const FA_CC = [['AUS', '🇦🇺'], ['NZ', '🇳🇿'], ['UK', '🇬🇧'], ['USA', '🇺🇸'], ['Other', '🌐']];
     const storesCard = () => { const S0 = st.faS; const can = !!(share && share.stores && share.stores.add), canDel = !!(share && share.stores && share.stores.del); const q = (st.faQ || '').toLowerCase();

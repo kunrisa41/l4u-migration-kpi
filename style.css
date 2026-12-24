@@ -961,3 +961,13 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 .fdex td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .fdex tr.t td{border-top:1px solid #CBD5E1;font-weight:700}
 .fdex tr.hl td{color:#B91C1C}
+
+.fdflow .fdsec{font-weight:800;margin:14px 0 6px;color:#0F172A}
+.fdflow .fdstep{border:1px solid #E2E8F0;border-left:5px solid #4F46E5;border-radius:10px;padding:8px 12px;margin:6px 0;background:#fff}
+.fdflow .fdstep.fa{border-left-color:#10B981}
+.fdflow .fdstep.stripe{border-left-color:#635BFF}
+.fdflow .fdwho{font-size:11px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em}
+.fdflow .fdshots{margin-top:6px}
+.fdflow .fdshot{margin:0;max-width:640px}
+.fdflow .fdshot img{width:100%;border:1px solid #CBD5E1;border-radius:8px;cursor:zoom-in}
+.fdflow .fdshot figcaption{font-size:12px;color:#64748B;margin-top:2px}
