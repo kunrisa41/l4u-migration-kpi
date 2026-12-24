@@ -47,15 +47,19 @@ const memberName = code => (S.members.find(m => m.code === code) || {}).name || 
 /* CW / Food Amigo label per store — click to change: none → CW → FA → none · stores in the Food Amigo list show FA automatically */
 const sysOf = name => { const k = rkey(name); if (!k) return null; const x = (S.storeSys || {})[k]; if (x) return { sys: x };
   return (S.faNames || []).some(f => f === k || (k.length >= 5 && (f.includes(k) || k.includes(f)))) ? { sys: 'FA', auto: true } : null; };
-const sysTag = name => { const v = sysOf(name); const lab = v ? (v.sys === 'FA' ? 'FA' : 'CW') : '＋';
+const sysTag = name => { const v = sysOf(name); const lab = v ? (v.sys === 'FA' ? 'FA' : 'CW') : 'CW/FA?';
   return `<span class="systag ${v ? 'sys-' + v.sys.toLowerCase() : 'sys-none'}${v && v.auto ? ' auto' : ''}" data-sys="${esc(name)}" title="${v ? (v.sys === 'FA' ? 'Food Amigo' : 'CloudWaitress') + (v.auto ? ' (อัตโนมัติ จากรายชื่อร้าน Food Amigo)' : '') + ' · กดเพื่อเปลี่ยน' : 'กดเพื่อใส่ label CW / Food Amigo'}">${lab}</span> `; };
-if (!window.__sysTagBound) { window.__sysTagBound = true; document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sys]'); if (!t) return; e.preventDefault(); e.stopPropagation();
-  if (!S.me || S.me.is_visitor) return toast('บัญชี Visitor แก้ label ไม่ได้', true);
-  const name = t.dataset.sys, k = rkey(name), v = sysOf(name); const next = !v ? 'CW' : v.auto ? 'CW' : v.sys === 'CW' ? 'FA' : null;
+const sysRow = name => { const v = name ? sysOf(name) : null; const b = (val, lab) => `<button type="button" class="btn s ${(v && v.sys) === val || (!v && !val) ? 'p' : ''}" data-sysset="${val}">${lab}</button>`;
+  return `<div class="row small" style="gap:6px;margin-top:6px;align-items:center"><b>ระบบของร้าน:</b>${b('CW', '☁️ CloudWaitress')}${b('FA', '🍽️ Food Amigo')}${b('', 'ไม่ระบุ')}${v && v.auto ? '<span class="muted">(อัตโนมัติ จากรายชื่อร้าน Food Amigo)</span>' : ''}</div>`; };
+async function sysSet(name, next) { if (!S.me || S.me.is_visitor) { toast('บัญชี Visitor แก้ label ไม่ได้', true); return false; } const k = rkey(name); if (!k) { toast('ใส่ชื่อร้านก่อน', true); return false; }
   const r = next ? await sb.from('store_sys').upsert({ k, name, sys: next, set_by: S.me.name || S.me.code || null, updated_at: new Date().toISOString() }) : await sb.from('store_sys').delete().eq('k', k);
-  if (r.error) return toast('บันทึก label ไม่ได้: ' + r.error.message, true);
-  S.storeSys = S.storeSys || {}; if (next) S.storeSys[k] = next; else delete S.storeSys[k];
-  toast(next ? `${name}: ${next === 'FA' ? 'Food Amigo' : 'CloudWaitress'} ✓` : `${name}: เอา label ออกแล้ว`); const y = window.scrollY; render(); window.scrollTo(0, y); }, true); }
+  if (r.error) { toast('บันทึก label ไม่ได้: ' + r.error.message, true); return false; }
+  S.storeSys = S.storeSys || {}; if (next) S.storeSys[k] = next; else delete S.storeSys[k]; toast(next ? `${name}: ${next === 'FA' ? 'Food Amigo' : 'CloudWaitress'} ✓` : `${name}: ไม่ระบุระบบ`); return true; }
+if (!window.__sysSetBound) { window.__sysSetBound = true; document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sysset]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const inp = document.getElementById('a_r'); const name = inp ? inp.value.trim() : ''; if (await sysSet(name, t.dataset.sysset || null)) { const row = document.getElementById('a_sysrow'); if (row) row.innerHTML = sysRow(name); if (S.tab === 'home') { const y = window.scrollY; render(); window.scrollTo(0, y); } } }, true); }
+if (!window.__sysTagBound) { window.__sysTagBound = true; document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sys]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+  const name = t.dataset.sys, v = sysOf(name); const next = !v ? 'CW' : v.auto ? 'CW' : v.sys === 'CW' ? 'FA' : null;
+  if (await sysSet(name, next)) { const y = window.scrollY; render(); window.scrollTo(0, y); } }, true); }
 const laTag = a => a && a.kind === 'appointment' && a.live_agent ? `<span class="latag">${esc(memberName(a.live_agent).split(/[\s(]/)[0])}</span> ` : '';
 const asof = () => C.asOfDate(S.settings);
 function toast(msg, err) { if (err && S.me && S.me.is_visitor && /row-level security|violates|permission/i.test(String(msg))) msg = '👀 บัญชี Visitor ดูข้อมูลได้อย่างเดียว บันทึกหรือแก้ไขไม่ได้'; const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast hidden', err ? 6000 : 2800); }
@@ -1347,7 +1351,7 @@ function activityModal(kind, a, pre) {
       <div class="small muted" style="margin-top:4px">กดแล้วบันทึกทันที · นัดถัดไปจะเรียงคิวใหม่ให้สมดุลเอง</div></div>` : ''}${restList()}
   <div class="fg">
     <div><label>${isAp ? 'ผู้ทำนัด / ผู้ดูแลนัด' : 'ผู้เปิด LIVE'} *</label><select id="a_m" ${meOnly() ? 'disabled' : ''}>${memberOpts(a.member_code, false)}</select></div>
-    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}${isAp ? '' : '<div id="a_notice" style="margin-top:6px"></div>'}</div>
+    <div style="grid-column:span 2"><label>ชื่อร้าน *</label>${isAp ? `<input id="a_r" list="restlist" value="${esc(a.store_name || '')}" placeholder="พิมพ์ชื่อร้าน (ร้านใหม่ระบบเพิ่มให้เอง)">` : storePick('a_r', a.store_name, true)}${isAp ? '' : '<div id="a_notice" style="margin-top:6px"></div>'}<div id="a_sysrow">${sysRow(a.store_name)}</div></div>
     ${isAp ? `<div><label>🔴 คนเปิด LIVE (คิวอัตโนมัติ)</label><select id="a_la"><option value="">🔄 อัตโนมัติ (ตามคิว)${!isNew && a.live_agent && !(a.checklist || {}).la_manual ? ' — ตอนนี้: ' + esc(memberName(a.live_agent)) : ''}</option>${S.members.filter(m => m.active !== false && !m.is_team).map(m => `<option value="${esc(m.code)}" ${(a.checklist || {}).la_manual && m.code === a.live_agent ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></div>` : ''}
     ${isAp ? `<div><label>เขตเวลาของร้าน</label><select id="a_tz">${TZS.map(t => `<option value="${t[0]}" ${t[0] === (chk.tz || S.lastTz || 'Australia/Sydney') ? 'selected' : ''}>${t[1]}</option>`).join('')}</select></div>
       <div><label>วันเวลานัด (เวลาของร้าน) *</label><input id="a_at" type="datetime-local" value="${esc(a.appt_at ? utcToZonedInput(a.appt_at, chk.tz || S.lastTz || 'Australia/Sydney') : '')}"></div>
