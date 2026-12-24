@@ -2743,7 +2743,7 @@ Good news: ${n || '.......'} is next in line for our new ordering system and a f
 The old system will be switched off in 30 days, so let's book your upgrade now and keep everything running smoothly.
 
 No stress at all, our team takes care of everything: we set up the new system, connect the devices you already have, and do a quick test order and website check with you. It only takes about 15–20 minutes.
-Which day this week suits you best? 😊
+Which day and time this week suits you and the restaurant? 😊
 
 🌐 Have a peek at your new website: ${site || '....'}
 📲 If you can, please download our order app "Order Inbox" on the device you use to take orders:
@@ -2753,10 +2753,10 @@ iPhone/iPad: ${UPG_IOS}
 Thanks so much 🙏`;
   return `สวัสดีค่ะ ${h}${c || '....'} 😊 ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ
 มีข่าวดีมาบอกค่ะ ร้าน ${n || '.......'} ได้คิวอัปเกรดเป็นระบบและเว็บไซต์ใหม่แล้วนะคะ ✨
-เพราะระบบเก่าจะปิดใช้งานในอีก 30 วัน เลยอยากชวนนัดวันอัปเกรดกันไว้เลยค่ะ ร้านจะได้ใช้งานต่อเนื่องไม่สะดุด
+ระบบเก่าของทางร้านจะปิดใช้งานในอีก 30 วัน ${me || 'ออม'}เลยจะรบกวนขอนัดวันอัปเกรดระบบกับทางร้าน เพื่อให้ใช้งานได้อย่างต่อเนื่องค่ะ
 
-ไม่ต้องห่วงเลยนะคะ ทีมเราดูแลให้ทั้งหมด ทั้งติดตั้งระบบใหม่ เชื่อมกับอุปกรณ์เดิมของร้าน แล้วลองสั่ง Test Order กับดูเว็บไซต์ใหม่ไปด้วยกัน ใช้เวลาแค่ 15–20 นาทีเองค่ะ
-อาทิตย์นี้${h}${c || '....'}สะดวกวันไหน บอกได้เลยนะคะ 😊
+ทีมเราจะช่วยดูแลทั้งติดตั้งระบบใหม่ เชื่อมกับอุปกรณ์เดิมของร้าน แล้วลองสั่ง Test Order กับดูเว็บไซต์ใหม่ไปด้วยกัน ใช้เวลาแค่ 15–20 นาทีค่ะ
+อาทิตย์นี้${h}${c || '....'}และทางร้านสะดวกวันไหนเวลาไหนดีคะ 😊
 
 🌐 ลองดูหน้าตาเว็บไซต์ใหม่ได้ที่นี่ค่ะ: ${site || '....'}
 📲 ถ้าสะดวก โหลดแอปรับออเดอร์ "Order Inbox" ลงเครื่องที่ร้านใช้รับออเดอร์ไว้ก่อนได้เลยนะคะ
