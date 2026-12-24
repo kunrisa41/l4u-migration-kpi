@@ -1433,8 +1433,9 @@ function activityModal(kind, a, pre) {
     document.querySelectorAll('[data-af]').forEach(x => { if (!x.checked && x.dataset.af !== 'fl5' || x.dataset.af === 'fl5' && !x.checked && !FL5NA) L.push(lab(x)); });
     return L.filter(Boolean); };
   const drawPend = () => { const e = $('#af_pend'); if (!e) return; const L = pendList();
-    e.innerHTML = L.length ? L.map((t, i) => `<label class="ci small"><input type="checkbox" data-pend="${i}" ${PEND_OFF.has(t) ? '' : 'checked'}> <span>${esc(t)}</span></label>`).join('') : '<div class="small muted">ข้างบนติ๊กครบแล้ว — ใส่เรื่องที่ต้องตามในช่องด้านล่าง</div>';
-    e.querySelectorAll('[data-pend]').forEach(x => x.onchange = () => { const t = L[+x.dataset.pend]; if (x.checked) PEND_OFF.delete(t); else PEND_OFF.add(t); }); };
+    e.innerHTML = L.length ? L.map((t, i) => `<label class="ci small"><input type="checkbox" data-pend="${i}" ${PEND_OFF.has(t) ? '' : 'checked'}> <span>${esc(t)}</span></label>`).join('') : '<div class="small" style="color:#047857;font-weight:700">✅ ข้างบนติ๊กครบแล้ว</div><div class="small muted" style="margin:2px 0 6px">ถ้าทำเสร็จแล้ว ไม่มีเรื่องต้องตามต่อ ให้กดปุ่มนี้ (เอาติ๊ก Back to queue ออก) แล้วกดบันทึก · ถ้ายังมีเรื่องนอกรายการ (เช่น รอ IT) ให้พิมพ์ในช่องด้านล่าง</div><button type="button" class="btn s p" id="af_done">✅ เสร็จแล้ว — ไม่ต้อง queue · เปลี่ยนเป็น MIG Complete</button>';
+    e.querySelectorAll('[data-pend]').forEach(x => x.onchange = () => { const t = L[+x.dataset.pend]; if (x.checked) PEND_OFF.delete(t); else PEND_OFF.add(t); });
+    const dn = e.querySelector('#af_done'); if (dn) dn.onclick = () => { const q = $('#af_q'); if (q) { q.checked = false; $('#af_fu').style.display = 'none'; } toast('เอาติ๊ก Back to queue ออกแล้ว · กดบันทึกเพื่อปิดเรื่อง ✅'); }; };
   S.pendSel = () => pendList().filter(t => !PEND_OFF.has(t));
   if (chk.pending && chk.pending.length) { /* keep what was un-ticked last time */ setTimeout(() => { pendList().forEach(t => { if (!PEND0.has(t)) PEND_OFF.add(t); }); drawPend(); }, 0); }
   document.querySelectorAll('[data-af],[data-lpi]').forEach(x => x.addEventListener('change', drawPend));
