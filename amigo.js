@@ -2605,10 +2605,12 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       const list = a => [...AMIGO_DOCS.filter(notF).filter(pick(a)).map(docCard), ...AMIGO_GUIDES.filter(notF).filter(pick(a)).map(guide)].join('') || `<div class="card"><p class="muted">ไม่มีหัวข้อที่ตรงกับคำค้น</p></div>`;
       const body = pg === 'customer' ? `<h2 class="audh customer">🤝 All How-to Clips · For customer <small>ส่งให้ร้านได้ · ใช้ปุ่ม 🔗 Copy ลิงก์ส่งร้าน (ลิงก์ Google Drive)</small></h2>` + custMsgCard(share, st) + list('customer')
         : pg === 'internal' ? `<h2 class="audh internal">🔒 All How-to Clips · Internal <small>ขั้นตอนที่ทีมใช้ตั้งค่าร้าน · ห้ามส่งให้ร้าน</small></h2>` + list('internal') + (qw.length ? '' : libCard() + (!AMIGO_SOON.length ? '' : `<div class="card"><h2>🗂️ คู่มือที่กำลังเตรียม <small>จะเพิ่มในหน้านี้เร็วๆ นี้</small></h2><div class="amsoon">${AMIGO_SOON.map(t => `<span>⏳ ${esc(t)}</span>`).join('')}</div></div>`))
-        : pg === 'building' ? `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building' || (x.also || []).includes('building')).sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) + `<h2 class="audh internal" id="fal-clips">🎬 คลิปที่ใช้ระหว่าง LIVE <small>ภายใน · ห้ามส่งให้ร้าน</small></h2>` + AMIGO_GUIDES.filter(x => x.page === 'live' || (x.also || []).includes('live')).sort((x, y) => LIVE_ORDER.indexOf(x.id) - LIVE_ORDER.indexOf(y.id)).map(guide).join('') : pg === 'tools' ? `<h2 class="audh internal">🧰 Tools <small>โยน screenshot แล้วได้ไฟล์ · ภายใน</small></h2><div id="amtz"></div><div id="amtqr"></div>` : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-connect').concat(AMIGO_GUIDES.filter(x => x.id === 'first-dashboard' || (x.id !== 'first-connect' && (x.also || []).includes('billing')))).map(guide).join('') : storesCard() + credsCard();
+        : pg === 'building' ? upgMsgCard(st) + `<h2 class="audh internal">🏗️ Building Process <small>เตรียมร้านก่อน LIVE · ภายใน ห้ามส่งให้ร้าน</small></h2>` + (AMIGO_GUIDES.filter(x => x.page === 'building' || (x.also || []).includes('building')).sort((x, y) => BUILD_ORDER.indexOf(x.id) - BUILD_ORDER.indexOf(y.id)).map(guide).join('') || '<div class="card muted">ยังไม่มีหัวข้อ</div>') : pg === 'live' ? faLiveCard(share) + `<h2 class="audh internal" id="fal-clips">🎬 คลิปที่ใช้ระหว่าง LIVE <small>ภายใน · ห้ามส่งให้ร้าน</small></h2>` + AMIGO_GUIDES.filter(x => x.page === 'live' || (x.also || []).includes('live')).sort((x, y) => LIVE_ORDER.indexOf(x.id) - LIVE_ORDER.indexOf(y.id)).map(guide).join('') : pg === 'tools' ? `<h2 class="audh internal">🧰 Tools <small>โยน screenshot แล้วได้ไฟล์ · ภายใน</small></h2><div id="amtz"></div><div id="amtqr"></div>` : pg === 'billing' ? firstGroup() + AMIGO_GUIDES.filter(x => x.id === 'first-connect').concat(AMIGO_GUIDES.filter(x => x.id === 'first-dashboard' || (x.id !== 'first-connect' && (x.also || []).includes('billing')))).map(guide).join('') : storesCard() + credsCard();
       const cnt = { customer: AMIGO_GUIDES.filter(x => x.aud === 'customer').length + AMIGO_DOCS.filter(x => x.aud === 'customer').length, internal: AMIGO_GUIDES.filter(notF).filter(x => (x.aud || 'internal') === 'internal' || (x.also || []).includes('internal')).length + AMIGO_DOCS.filter(notF).filter(x => (x.aud || 'internal') === 'internal').length };
       const nav = AMPAGES.map(([k, ic, t, d, c]) => `<a href="#" data-ampage="${k}" class="${pg === k ? 'on' : ''}" style="--tc:${c}"><b>${ic} ${esc(t)}${cnt[k] != null ? ` · ${cnt[k]}` : ''}</b><span>${esc(d)}</span></a>`).join('');
       el.innerHTML = `<div class="amgrid"><nav class="amside">${nav}</nav><div class="amcol">${SEARCH}${results}${body}</div></div>`; if (pg === 'tools') { mountTzTool(el.querySelector('#amtz')); mountTableQr(el.querySelector('#amtqr'), { getUrls, recorderTables: share && share.recorderTables, recorderDine: share && share.recorderDine }); } }
+    el.querySelectorAll('[data-uplang]').forEach(b => b.onclick = () => { st.upLang = b.dataset.uplang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
+    { const ids = ['upcontact', 'upstore', 'upsender', 'upsite']; ids.forEach(id => { const n = el.querySelector('#' + id); if (n) n.oninput = () => { st[id] = n.value; const t = upgMsgText(st, st.upLang || 'th'); const ta = el.querySelector('#uptext'); if (ta) ta.value = t; el.querySelectorAll('[data-upcopy]').forEach(b => b.dataset.amsh = t); }; }); }
     el.querySelectorAll('[data-cmlang]').forEach(b => b.onclick = () => { st.custLang = b.dataset.cmlang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value, st.custLang || 'en'); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); }; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
@@ -2729,4 +2731,52 @@ function custMsgCard(share, st) {
       <button class="btn p" data-cmcopy data-amsh="${E(t)}">📋 Copy ข้อความ${lang === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ'} (${clips.length - miss.length} คลิป)</button></div>
     <textarea id="cmtext" readonly rows="12" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;background:#F8FAFC">${E(t)}</textarea>
     ${miss.length ? `<div class="small" style="color:#B45309;margin-top:6px">⚠️ ยังไม่ได้อยู่ในข้อความเพราะยังไม่มีลิงก์ Drive: ${miss.map(x => E(x.g.title)).join(', ')} — ใส่ลิงก์ด้วยปุ่ม ✏️ ใส่ลิงก์ Drive ที่คลิปนั้น</div>` : ''}</div>`;
+}
+
+/* 📣 Upgrade invitation message (TH / EN) — copy and send to the store, shown above Building Process */
+const UPG_IOS = 'https://apps.apple.com/th/app/order-inbox-orders/id6813492152?l=th';
+function upgMsgText(st, lang) {
+  const c = (st.upcontact || '').trim(), n = (st.upstore || '').trim(), me = (st.upsender || '').trim(), site = (st.upsite || '').trim();
+  if (lang === 'en') return `Hi ${c || '....'},
+
+This is ${me || 'Aom'} from the system upgrade team.
+
+${n || '.......'} is now ready to upgrade to our new ordering system and the new version of your website.
+
+To keep your online ordering running without interruption, please book your upgrade as soon as possible. The old system will stop working in 30 days.
+
+Our team will set up the new system for you and connect your existing devices, so everything is ready to use.
+
+Which day this week suits you and the restaurant for our team to call? It takes about 30 minutes: we place a test order with you and confirm the new website together.
+
+New website preview: ${site || '....'}
+Order taking app (Android): ${FA_PLAY}
+Order taking app (iPhone / iPad): ${UPG_IOS}
+
+Thank you very much!`;
+  return `สวัสดีค่ะ พี่${c || '....'} ${me || 'ออม'}จากทีมอัปเกรดระบบนะคะ
+
+ทางร้าน ${n || '.......'} ถึงคิวพร้อมอัปเกรดสู่ระบบ และ Website เวอร์ชันใหม่แล้ว
+
+เพื่อให้ร้านสามารถใช้งานระบบได้อย่างต่อเนื่อง กรุณานัดหมายอัปเกรดระบบโดยเร็วที่สุด ระบบเก่าจะสิ้นสุดการใช้งานในอีก 30 วันค่ะ
+
+ทีมงานจะดูแลการติดตั้งระบบใหม่และเชื่อมต่ออุปกรณ์เดิมของทางร้าน เพื่อให้พร้อมใช้งานอย่างราบรื่นค่ะ
+
+ไม่ทราบว่าพี่${c || '....'} และทางร้านสะดวกให้ทีมติดต่อไปเป็นวันไหนในอาทิตย์นี้ดีคะ ใช้เวลาประมาณ 30 นาทีค่ะ เป็นการทำ Test Order กับทีมและคอนเฟิร์มการใช้งาน Website ใหม่ค่ะ
+
+New Website looks: ${site || '....'}
+Order Taking app Android: ${FA_PLAY}
+Order Taking app iOS: ${UPG_IOS}
+
+ขอบคุณมากค่ะ`;
+}
+function upgMsgCard(st) {
+  const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lang = st.upLang || 'th', t = upgMsgText(st, lang);
+  const f = (id, lab, ph, w) => `<div class="small"><div style="font-weight:700;margin-bottom:2px">${lab}</div><input id="${id}" value="${E(st[id] || '')}" placeholder="${ph}" style="width:${w}px"></div>`;
+  return `<div class="card" style="border:2px solid #2563EB"><h2 style="margin:0 0 4px">📣 ข้อความแจ้งเตือนอัปเกรดระบบ <small>ส่งร้านเพื่อนัดวันอัปเกรด · ใส่ชื่อแล้ว Copy ไปวางได้เลย</small></h2>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">${f('upcontact', 'ชื่อผู้ติดต่อ (พี่...)', 'เช่น นิสา', 150)}${f('upstore', 'ชื่อร้าน', 'เช่น Nisa Thai', 200)}${f('upsender', 'ชื่อคนส่ง', 'ออม / Aom', 110)}${f('upsite', 'ลิงก์ New Website looks', 'https://…', 260)}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button class="btn s ${lang === 'th' ? 'p' : ''}" data-uplang="th">🇹🇭 ภาษาไทย</button><button class="btn s ${lang === 'en' ? 'p' : ''}" data-uplang="en">🇬🇧 English</button>
+      <button class="btn p" data-upcopy data-amsh="${E(t)}">📋 Copy ข้อความ${lang === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ'}</button></div>
+    <textarea id="uptext" readonly rows="14" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#F8FAFC">${E(t)}</textarea></div>`;
 }
