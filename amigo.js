@@ -2370,13 +2370,13 @@ export const AMIGO_GUIDES = [
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
-  { id: 'first-delivery', aud: 'internal', icon: '💰', title: 'ราคาค่าส่ง FIRST Delivery', sub: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery',
+  { id: 'first-delivery', aud: 'internal', icon: '💰', title: 'ราคาค่าส่ง FIRST Delivery', sub: 'ราคาในตาราง + 1.50 ค่าบริการระบบหาคนขับ = ค่าส่งที่ลูกค้าเห็นตอน checkout (ระบบคิดให้เอง ไม่ต้องตั้งค่า)',
     added: '2026-12-24',
     extras: [
     { title: '💰 ราคาค่าส่ง FIRST Delivery (Pricing proposal · 16 Nov 2026)', added: '2026-12-15', tabs: true,
       pages: [['🇦🇺 Australia (AUD · ราคาตาม km)', 'amigo/first-delivery/pricing-au.png'], ['🇬🇧 United Kingdom (GBP · ราคาตาม mile)', 'amigo/first-delivery/pricing-uk.png'],
         ['🇺🇸 United States (USD · ราคาตาม mile)', 'amigo/first-delivery/pricing-us-1.png'], ['🇺🇸 United States · Catering', 'amigo/first-delivery/pricing-us-2.png']],
-      note: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery (= fleet ที่ถูกที่สุด + ค่า dispatch) · FIRST ไม่เก็บเงินจากร้าน · ฝั่งร้าน: ตั้งแต่ 24 ธ.ค. 2026 Stripe หักค่าส่งเป็น Local For You fee ให้อัตโนมัติ (ดูกล่อง 💳 ด้านบน) · ข้อมูลภายใน ห้ามส่งให้ร้าน' }] }
+      note: '💵 ค่าส่งที่ลูกค้าเห็น = ราคาในตารางนี้ + 1.50 (ค่าบริการระบบหาคนขับ) · ระบบคำนวณและแสดงให้ลูกค้าเองที่หน้า checkout ไม่ต้องตั้งค่าอะไร · ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery (= fleet ที่ถูกที่สุด + ค่า dispatch) · FIRST ไม่เก็บเงินจากร้าน · ฝั่งร้าน: ตั้งแต่ 24 ธ.ค. 2026 Stripe หักค่าส่งเป็น Local For You fee ให้อัตโนมัติ (ดูกล่อง 💳 ด้านบน) · ข้อมูลภายใน ห้ามส่งให้ร้าน' }] }
 ];
 export const AMIGO_SOON = [];
 
@@ -2387,7 +2387,7 @@ const LV = { 'Core': ['⭐ Core', 'core'], 'Good to know': ['💡 Good to know',
 const vimeoEmbed = u => { const m = String(u || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?/i); return m ? `https://player.vimeo.com/video/${m[1]}?${m[2] ? 'h=' + m[2] + '&' : ''}autoplay=1&dnt=1` : ''; };
 // getLib() -> Promise<{at, rows:[{id,module,title,covers,level,status,url}]}>  (live from Food Amigo's own sheet)
 // Billing flow · Food Amigos × FIRST Delivery — original images (internal), shown in the folded FIRST group
-const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => [4, 5].includes(i) ? `amigo/first-connect/v3/s0${i}.jpg` : [1, 2, 7].includes(i) ? `amigo/first-delivery/flow/d${i}.jpg` : `amigo/first-delivery/flow/c${i}.jpg`);
+const FD_SHOTS = [1, 2, 3, 4, 5, 6, 7].map(i => [4, 5].includes(i) ? `amigo/first-connect/v3/s0${i}.jpg` : [1, 2, 6, 7].includes(i) ? `amigo/first-delivery/flow/d${i}.jpg` : `amigo/first-delivery/flow/c${i}.jpg`);
 const BILL_PAGES = [['💳 ใครจ่ายเงินใคร (Option B)', 'amigo/first-delivery/billing-optb.png'], ['📊 เทียบ A vs B + ขั้นตอนเปิดร้าน', 'amigo/first-delivery/billing-p1.png'], ['💵 เส้นทางเงิน 1 ออเดอร์ + ข้อดี/ข้อเสีย', 'amigo/first-delivery/billing-p2.png']];
 // LIVE Process for Food Amigo (same order as the CW LIVE Project Flow; steps differ for the Order Inbox app)
 const FA_PLAY = 'https://play.google.com/store/apps/details?id=com.ordersportalgeneric.oms&hl=en';
@@ -2552,7 +2552,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         ${box('fa', '3. รอจนขึ้น Ready', 'ขึ้น Setting up at FIRST แล้วรอสักครู่จนขึ้น <b>"Ready. FIRST couriers deliver this location\'s orders."</b>', sh(2, 'Setting up at FIRST → Ready'))}
         <div class="fdsec">② โซนส่ง <span class="muted small">ร้านที่ใช้ FIRST เหลือโซนเดียว</span></div>
         ${box('lfy', '4–5. ลบโซนส่งเดิม', 'Delivery zones: ลบโซนเดิมให้หมด (ถังขยะ › Confirm) · ถ้ายังไม่เห็นโซน External delivery ให้ปิดแล้วเปิด FIRST ใหม่ แล้ว Save')}
-        ${box('fa', '6. โซน External delivery', 'ระบบสร้างโซนให้ (วงกลม 5 km) · เช็ก Fee paid by restaurant <b>0</b> · Minimum order <b>20</b> · Maximum order <b>750</b> · Save', sh(5, 'External delivery: 0 · 20 · 750'))}
+        ${box('fa', '6. โซน External delivery', 'ระบบสร้างโซนให้ (วงกลม 5 km) · เช็ก Fee paid by restaurant <b>0</b> · Minimum order <b>20</b> · Maximum order <b>750</b> · Save', sh(5, 'โซน External delivery วงกลม 5 km · ค่า 0 · 20 · 750'))}
         ${box('lfy', '7. เช็กผล', 'เมนูซ้าย Brands › ร้านขึ้น <b>Ready</b> · Order Methods › Delivery ขึ้น Ready', sh(6, 'Brands: ร้านขึ้น Ready'))}
         <div class="fdsec">③ มีออเดอร์ Delivery</div>
         <div class="small" style="margin:0 0 6px">ลูกค้าสั่ง → ร้านรับออเดอร์ → FIRST หาคนขับให้เอง · ดูสถานะได้ใน Food Amigo › Sales › Orders › Order details (Finding a courier → … → Delivered) · ดู Tracking คนขับที่ปุ่ม FIRST Dispatch ด้านบน</div>
