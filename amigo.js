@@ -10,66 +10,89 @@ export const AMIGO_GUIDES = [
 "billing"
 ],
 "title": "How to connect FIRST Delivery to Food Amigo",
-"sub": "ภายใน · แบบใหม่ ไม่ต้องสร้างบัญชีใน FIRST dashboard · Brands › Switch on FIRST → รอ Ready → Order Methods › Delivery: External drivers fleet (FIRST) + เปิด FIRST → Save",
-"video": "amigo/first-connect/video2.mp4",
-"mins": 1,
+"sub": "ภายใน · แบบใหม่ (24 ธ.ค. 2026) · Order Methods › Delivery: External drivers fleet (FIRST) + เปิด FIRST → ลบโซนส่งเดิมทั้งหมด → เหลือโซน External delivery → Brands ขึ้น Ready",
+"video": "amigo/first-connect/video3.mp4",
+"mins": 2,
 "sections": [
 {
-"t": "เปิด FIRST ที่ Brands",
+"t": "เปิด FIRST",
 "from": 1,
-"to": 2
+"to": 3
 },
 {
-"t": "ตั้ง Delivery mode",
-"from": 3,
-"to": 5
+"t": "โซนส่ง",
+"from": 4,
+"to": 6
+},
+{
+"t": "เช็กผล",
+"from": 7,
+"to": 7
 }
 ],
 "steps": [
 {
 "n": 1,
-"t": "เปิด FIRST ที่ Brands",
-"d": "เมนู Brands หาแถวของร้าน กดจุด 3 จุดท้ายแถว แล้วกด Switch on FIRST",
-"en": "Switch on FIRST",
-"ed": "In Brands, find the restaurant. Click the three dots at the end of its row, then click Switch on FIRST.",
-"img": "amigo/first-connect/v2/s01.jpg",
-"at": 4.9
+"t": "เลือกร้าน",
+"d": "เปิด restaurant.orders-portal.com แล้วเลือกร้านที่ช่องซ้ายบน · ในหน้า Brands คอลัมน์ FIRST ของร้านยังเป็น Off",
+"en": "Pick the restaurant",
+"ed": "Open restaurant.orders-portal.com and choose the restaurant at the top left. In Brands, its FIRST column still shows Off.",
+"img": "amigo/first-connect/v3/s01.jpg",
+"at": 0.5
 },
 {
 "n": 2,
-"t": "รอจนขึ้น Ready",
-"d": "จะมีแถบสีฟ้าบอกว่าเปิดแล้ว รอจนคอลัมน์ FIRST ของร้านขึ้น Ready ไม่ต้องสร้างบัญชีใน FIRST dashboard",
-"en": "Wait for Ready",
-"ed": "A blue note says the restaurant is switched on. Wait until the FIRST column shows Ready. You do not need to create anything in the FIRST dashboard.",
-"img": "amigo/first-connect/v2/s02.jpg",
-"at": 11.9
+"t": "Delivery mode: FIRST",
+"d": "Order settings › Order Methods › แท็บ Delivery · Delivery mode เลือก External drivers fleet (FIRST) · เปิดสวิตช์ FIRST · กด Save แล้วกด Confirm",
+"en": "Delivery mode: FIRST",
+"ed": "Open Order settings, Order Methods, then the Delivery tab. In Delivery mode, choose External drivers fleet, FIRST. Turn on the FIRST toggle, click Save, then Confirm.",
+"img": "amigo/first-connect/v3/s02.jpg",
+"at": 10.3
 },
 {
 "n": 3,
-"t": "Delivery mode: FIRST",
-"d": "Order settings › Order Methods › แท็บ Delivery · ที่ Delivery mode เลือก External drivers fleet (FIRST)",
-"en": "Delivery mode: FIRST",
-"ed": "Open Order settings, then Order Methods, then the Delivery tab. In Delivery mode, choose External drivers fleet, FIRST.",
-"img": "amigo/first-connect/v2/s03.jpg",
-"at": 21.2
+"t": "รอจนขึ้น Ready",
+"d": "จะขึ้น Setting up at FIRST · รอสักครู่จนขึ้น \"Ready. FIRST couriers deliver this location's orders.\"",
+"en": "Wait for Ready",
+"ed": "It says Setting up at FIRST. Wait a few seconds until it says: Ready. FIRST couriers deliver this location's orders.",
+"img": "amigo/first-connect/v3/s03.jpg",
+"at": 21.4
 },
 {
 "n": 4,
-"t": "เปิดสวิตช์ FIRST",
-"d": "เปิดสวิตช์ FIRST ในการ์ดเดียวกัน",
-"en": "Turn on the FIRST toggle",
-"ed": "Turn on the FIRST toggle in the same card.",
-"img": "amigo/first-connect/v2/s04.jpg",
-"at": 29.5
+"t": "ลบโซนส่งเดิมทั้งหมด",
+"d": "เลื่อนลงไปที่ Delivery zones · ลบโซนเดิมทุกโซน: เปิดโซน › กดถังขยะ › Confirm · ทำจนไม่เหลือโซน",
+"en": "Delete the old delivery zones",
+"ed": "Scroll down to Delivery zones. Delete every old zone: open it, click the bin, then Confirm. Keep going until no zones are left.",
+"img": "amigo/first-connect/v3/s04.jpg",
+"at": 30.7
 },
 {
 "n": 5,
-"t": "กด Save แล้วรอ",
-"d": "กด Save แล้วรอสักครู่จนเสร็จ ผลสำเร็จหรือไม่จะขึ้นในการ์ดเดียวกัน",
-"en": "Save and wait",
-"ed": "Click Save, and wait a few seconds until it finishes. You see if it succeeded in the same card.",
-"img": "amigo/first-connect/v2/s05.jpg",
-"at": 33.0
+"t": "ปิดแล้วเปิด FIRST ใหม่",
+"d": "ถ้ายังไม่เห็นโซน External delivery: เลือก Restaurant drivers fleet › Save › รีเฟรชหน้า › เลือก External drivers fleet (FIRST) เปิดสวิตช์ › Save จนขึ้น Ready",
+"en": "Switch FIRST off and on again",
+"ed": "If the External delivery zone does not show yet, choose Restaurant drivers fleet and Save. Refresh the page. Then choose External drivers fleet, FIRST again, turn it on, and Save until it says Ready.",
+"img": "amigo/first-connect/v3/s05.jpg",
+"at": 41.6
+},
+{
+"n": 6,
+"t": "เช็กโซน External delivery",
+"d": "Delivery zones จะเหลือโซนเดียวชื่อ External delivery · เปิดดู: Fee paid by restaurant 0 · Minimum order 20 · Maximum order 750 · กด Save",
+"en": "Check the External delivery zone",
+"ed": "Delivery zones now has one zone, External delivery. Open it and check the values: fee paid by restaurant 0, minimum order 20, maximum order 750. Then click Save.",
+"img": "amigo/first-connect/v3/s06.jpg",
+"at": 56.7
+},
+{
+"n": 7,
+"t": "เช็กว่า Brands ขึ้น Ready",
+"d": "เปิด Brands · ร้านขึ้น Ready ในคอลัมน์ FIRST · Order Methods › Delivery ขึ้น Ready และเหลือโซนเดียว External delivery (5 km)",
+"en": "Check Ready in Brands",
+"ed": "Open Brands. The restaurant now shows Ready in the FIRST column. In Order Methods, Delivery says Ready, and the only zone is External delivery, five kilometres.",
+"img": "amigo/first-connect/v3/s07.jpg",
+"at": 70.5
 }
 ]
 },
@@ -2419,15 +2442,15 @@ export const AMIGO_GUIDES = [
 ];
 // Flow sheets (one image per language), shown above the step-by-step guides
 export const AMIGO_DOCS = [
-  { id: 'first-delivery', aud: 'internal', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST)',
+  { id: 'first-delivery', aud: 'internal', icon: '🚚', title: 'FIRST Delivery × FoodAmigos — Flow ทั้งหมด', sub: 'Delivery · เชื่อมระบบ → เปิดร้าน → เก็บเงิน · ใครทำอะไร (LFY / FoodAmigos / FIRST) · ⚠️ ช่วง B การเก็บเงิน เป็นแบบเดิม ดูกล่อง 💳 วิธีเก็บค่าส่งแบบใหม่',
     added: '2026-12-01', img: { th: 'amigo/first-delivery/flow-th-v3.png', en: 'amigo/first-delivery/flow-en-v3.png' }, extrasFirst: 1,
     extras: [{ title: '🏪 ขั้นตอนเพิ่มร้านใหม่บน FIRST Delivery (New Merchant Onboarding · EN/TH)', added: '2026-12-14',
       pages: ['amigo/first-delivery/onboarding-p1.png', 'amigo/first-delivery/onboarding-p2.png'],
-      note: '⚠️ ตั้งแต่ 22 ธ.ค. 2026 ไม่ต้องสร้าง Merchant / บัญชีใน FIRST dashboard แล้ว — ใช้คลิป How to connect FIRST Delivery แบบใหม่ (Brands › Switch on FIRST → Order Methods › Delivery) · ข้อมูลด้านล่างเป็นแบบเดิม — หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
+      note: '⚠️ ตั้งแต่ 22 ธ.ค. 2026 ไม่ต้องสร้าง Merchant / บัญชีใน FIRST dashboard แล้ว — ใช้คลิป How to connect FIRST Delivery แบบใหม่ (Order Methods › Delivery: FIRST → ลบโซนเดิม → โซน External delivery) · หัวข้อ ค่าบริการ ในหน้า 2 เป็นแบบเดิม ตอนนี้ Stripe หักค่าส่งเป็น Local For You fee ให้เอง · ข้อมูลด้านล่างเป็นแบบเดิม — หน้า 1: ใครทำอะไร · ก่อนเริ่ม (ทำครั้งเดียวต่อ operator) · เพิ่มร้านใหม่ 8 ขั้น — หน้า 2: delivery ทำงานยังไง · ตั้ง dispatch strategy · เปิด auto-dispatch · ค่าบริการ · ติดต่อ' },
     { title: '💰 ราคาค่าส่ง FIRST Delivery (Pricing proposal · 16 Nov 2026)', added: '2026-12-15', tabs: true,
       pages: [['🇦🇺 Australia (AUD · ราคาตาม km)', 'amigo/first-delivery/pricing-au.png'], ['🇬🇧 United Kingdom (GBP · ราคาตาม mile)', 'amigo/first-delivery/pricing-uk.png'],
         ['🇺🇸 United States (USD · ราคาตาม mile)', 'amigo/first-delivery/pricing-us-1.png'], ['🇺🇸 United States · Catering', 'amigo/first-delivery/pricing-us-2.png']],
-      note: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery (= fleet ที่ถูกที่สุด + ค่า dispatch) · FIRST ไม่เก็บเงินจากร้าน — LFY เก็บค่าส่งจากร้านหรือหักจากยอดที่จ่ายให้ร้าน · ข้อมูลภายใน ห้ามส่งให้ร้าน' }] }
+      note: 'ราคาที่ FIRST เก็บ LFY ต่อ 1 delivery (= fleet ที่ถูกที่สุด + ค่า dispatch) · FIRST ไม่เก็บเงินจากร้าน · ฝั่งร้าน: ตั้งแต่ 24 ธ.ค. 2026 Stripe หักค่าส่งเป็น Local For You fee ให้อัตโนมัติ (ดูกล่อง 💳 ด้านบน) · ข้อมูลภายใน ห้ามส่งให้ร้าน' }] }
 ];
 export const AMIGO_SOON = [];
 
@@ -2577,11 +2600,22 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
           <button class="btn s p" data-amdlall="1">⬇️ ดาวน์โหลดทุกหน้า (PDF ไฟล์เดียว)</button></div>
         <a class="amfirst" href="https://dispatch.firstdelivery.com/merchants" target="_blank" rel="noopener"><span class="ic">🚚</span><span><b>FIRST Dispatch</b><small>ดู Tracking คนขับ · ข้อมูลร้าน (Merchants) · Refund</small></span><span class="go">เปิด ↗</span></a>
         <div class="audbar int"><span class="audtag">🔒 INTERNAL · ข้อมูลภายใน ห้ามส่งให้ร้าน</span><span class="small muted">กดที่รูปเพื่อดูเต็มจอ</span></div>
-        <div class="amextra"><h3 class="amsec" style="margin:8px 0 4px">💳 Billing flow process · Food Amigos × FIRST Delivery <small>เพิ่ม 2026-12-21</small></h3>
+        <div class="amextra fdpay"><h3 class="amsec" style="margin:8px 0 4px">💳 วิธีเก็บค่าส่ง FIRST แบบใหม่ <small>อัปเดต 24 ธ.ค. 2026 · ใช้แทน Billing flow เดิม</small></h3>
+          <ol class="fdl">
+            <li>ลูกค้าสั่ง <b>Delivery</b> และจ่ายออนไลน์ → Stripe ตัดเงินลูกค้า<b>ยอดเต็ม</b> (อาหาร + Delivery fee + ทิป + ภาษี)</li>
+            <li>ตอนตัดเงิน Stripe <b>หักค่าส่ง (Delivery fee) ออกให้ทันที</b> ขึ้นเป็นรายการ <b>"Local For You fee"</b> ใน Payment breakdown ของออเดอร์นั้น — เงินส่วนนี้เข้า LFY</li>
+            <li>ยอดที่เหลือ (Estimated net amount) เป็นของร้าน และไปรวมใน <b>payout ปกติ</b> ของร้าน</li>
+            <li>✅ <b>ไม่ต้อง</b>เรียกเก็บค่าส่งจากร้านแยก และ<b>ไม่ต้อง</b>หักจาก payout เองอีกแล้ว</li></ol>
+          <div class="fdex"><b class="small">ตัวอย่างออเดอร์จริง (ร้าน USA · 17 ธ.ค. 2026)</b>
+            <table class="small"><tr><td>ค่าอาหาร</td><td>$44.00</td></tr><tr><td>Delivery fee</td><td>$6.69</td></tr><tr><td>Tip</td><td>$2.20</td></tr><tr><td>Taxes</td><td>$3.08</td></tr><tr class="t"><td>ลูกค้าจ่าย (Stripe Payment amount)</td><td>$55.97</td></tr>
+            <tr><td>− Processing fee (Stripe)</td><td>−$1.92</td></tr><tr class="hl"><td>− <b>Local For You fee</b> (= Delivery fee)</td><td>−$6.69</td></tr><tr class="t"><td>ร้านได้ (Estimated net amount → payout)</td><td>$47.36</td></tr></table>
+            <div class="small muted">ทิป $2.20 ไม่ถูกหัก อยู่ในยอดของร้าน · ในหน้า Payout ช่อง Fee ของออเดอร์นี้จึงเป็น −$8.61 (= $1.92 + $6.69)</div></div>
+          <div class="small"><b>เช็กยังไง:</b> Stripe › Transactions › เปิดรายการ › Payment breakdown ต้องมี <b>Local For You fee</b> = Delivery fee ของออเดอร์ (ดูได้ที่ Food Amigo › Sales › Orders › Order details › Price info)</div>
+          <details class="small" style="margin-top:8px"><summary class="muted">📁 เอกสาร Billing flow เดิม (21 ธ.ค. · เลิกใช้แล้ว)</summary>
           <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0">${BILL_PAGES.map((p, i) => `<button class="btn s ${i === cur ? 'p' : ''}" data-amex="bill-tab" data-i="${i}">${esc(p[0])}</button>`).join('')}</div>
-          <div class="small muted" style="margin-bottom:6px">${cur === 0 ? 'รับเงิน (ขั้น 1–8) + คืนค่าส่ง (ขั้น 1–6) · ตัวอย่างออเดอร์ $40 · ด้านล่าง: Onboarding · Flow ทั้งหมด · ราคาค่าส่ง' : 'เอกสาร FIRST: เทียบแบบเดิม (A) กับ FIRST ใน Food Amigos (B) · ตัวอย่างออเดอร์ $40'}</div>
-          <div class="amdoc"><img data-amimg="${esc(B[1])}" alt="${esc(B[0])}" loading="lazy"></div></div>
-        ${cur === 0 ? nest : ''}</div>`; };
+          <div class="small muted" style="margin-bottom:6px">⚠️ แบบเดิม — ตอนนี้ใช้วิธีด้านบนแทน</div>
+          <div class="amdoc"><img data-amimg="${esc(B[1])}" alt="${esc(B[0])}" loading="lazy"></div></details></div>
+        ${nest}</div>`; };
     // every image on the Billing page, in page order, for the one-file PDF download
     const billAll = () => { const fd = AMIGO_DOCS.find(x => x.id === 'first-delivery'); const L = BILL_PAGES.map(p => p[1]); if (!fd) return L;
       const ex = (fd.extras || []).map(x => x.pages.map(p => Array.isArray(p) ? p[1] : p)); const nf = fd.extrasFirst || 0;

@@ -2181,7 +2181,7 @@ const PL_FA_ADD = [
   { n: 37, t: 'Order Methods: เปิด Live orders · ASAP orders · Scheduled orders · Pickup ทั้งหมด' },
   { n: 38, t: 'เว็บไซต์ › Theme › Navigation Bar: ต้องมีปุ่ม Online Ordering (Online Ordering Button เปิด)' },
   { n: 39, t: 'เว็บไซต์ (ร้าน Migrate): Open editor › หน้า Home › ลบ Modal "Promo Code" (VIP MEMBERS) ให้หมดทุกอัน แล้ว Publish · ร้านใหม่ไม่ต้องลบ ติ๊กได้เลย' },
-  { n: 40, t: 'Delivery zones: ครบตามระบบเก่า (ใช้ Recorder › Check Food Amigo › ป๊อปอัป Copy zones from OLD) · ชื่อ / ค่าส่ง / ขั้นต่ำตรง' }];
+  { n: 40, t: 'Delivery zones: ร้านส่งเอง = ครบตามระบบเก่า (Recorder › Copy zones from OLD) · ชื่อ / ค่าส่ง / ขั้นต่ำตรง · ร้านใช้ FIRST = เหลือโซนเดียว External delivery (ลบโซนเดิมทั้งหมด)' }];
 /* where to check the shared items in Food Amigo (compare with the old system) */
 const PL_FA_NOTE = { 0: 'Food Amigo: Order settings › Fees · ตามระบบเก่า', 18: 'Food Amigo: Marketing › Promo codes · ตามระบบเก่า', 8: 'Food Amigo: Order settings › Payment methods · ตามระบบเก่า',
   15: 'Food Amigo: Opening hours › Schedule Exceptions · การปิดร้านพิเศษดูจากระบบเก่า (Close Availability)' };
