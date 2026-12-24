@@ -2613,7 +2613,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-uplang]').forEach(b => b.onclick = () => { st.upLang = b.dataset.uplang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     { const ids = ['upcontact', 'upstore', 'upsender', 'upsite']; ids.forEach(id => { const n = el.querySelector('#' + id); if (n) n.oninput = () => { st[id] = n.value; const t = upgMsgText(st, st.upLang || 'th'); const ta = el.querySelector('#uptext'); if (ta) ta.value = t; el.querySelectorAll('[data-upcopy]').forEach(b => b.dataset.amsh = t); }; }); }
     el.querySelectorAll('[data-cmlang]').forEach(b => b.onclick = () => { st.custLang = b.dataset.cmlang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
-    { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value, st.custLang || 'en'); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); }; }
+    { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value, st.custLang || 'en'); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); const m = custEmailText(share, n.value); el.querySelectorAll('[data-cmmail]').forEach(b => b.dataset.amsh = m); const g = el.querySelector('#cmgmail'); if (g) g.href = 'https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent(CUST_SUBJ) + '&body=' + encodeURIComponent(m); }; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
@@ -2711,16 +2711,34 @@ function credSide(c, all) {
 
 /* For customer: one message to copy and send to the store — introduction + every customer how-to clip (new clips are added automatically) */
 function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: share && share.get && share.get(g.id) })); }
+function custList(all, lang) { return all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + (lang === 'th' ? ' นาที' : ' min') + ')' : ''}\n   ${x.u}`).flatMap((l, i) => i ? ['', l] : [l]); }
+const CUST_SUBJ = 'Welcome to your new Local For You ordering system · ยินดีต้อนรับสู่ระบบสั่งอาหารใหม่';
+/* formal email: English first, then Thai */
+function custEmailText(share, name) {
+  const all = custClips(share).filter(x => x.u); const hi = String(name || '').trim();
+  return [`Dear ${hi ? hi + ' ' : ''}team,`, '',
+    'Congratulations! 🎉 Your restaurant has been successfully upgraded to the new Local For You online ordering system, and everything is ready to use.', '',
+    'From now on, new orders will arrive in the Order Inbox app on your restaurant\'s tablet. Please keep the app open, and keep the tablet charged and connected to the internet, so you never miss an order.', '',
+    'To help your team get started, we have prepared short how-to videos (1–3 minutes each):', '', ...custList(all, 'en'), '',
+    'If you have any questions or need help at any time, simply reply to this email or message us on our usual chat. Our team is always happy to help.', '',
+    'Thank you for choosing Local For You. We look forward to supporting your restaurant.', '', 'Kind regards,', 'Local For You Support Team', '', '———', '',
+    `เรียน ทีมร้าน${hi ? ' ' + hi : ''}`, '',
+    'ขอแสดงความยินดีค่ะ 🎉 ทางร้านได้อัปเกรดเป็นระบบสั่งอาหารออนไลน์ใหม่ของ Local For You เรียบร้อยแล้ว และพร้อมใช้งานได้ทันทีค่ะ', '',
+    'ตั้งแต่นี้ไป ออเดอร์ใหม่จะเข้ามาที่แอป Order Inbox บนแท็บเล็ตของร้าน รบกวนเปิดแอปค้างไว้ ชาร์จแบตเตอรี่และเชื่อมต่ออินเทอร์เน็ตไว้เสมอ เพื่อไม่ให้พลาดออเดอร์นะคะ', '',
+    'เพื่อให้ทีมของร้านเริ่มใช้งานได้ง่ายขึ้น เราได้เตรียมวิดีโอสอนการใช้งานสั้นๆ ไว้ให้ (คลิปละ 1–3 นาที):', '', ...custList(all, 'th'), '',
+    'หากมีคำถามหรือต้องการความช่วยเหลือ สามารถตอบกลับอีเมลนี้หรือทักแชทมาได้ตลอดเลยค่ะ ทีมงานยินดีช่วยเหลือเสมอ', '',
+    'ขอบคุณที่ไว้วางใจ Local For You ค่ะ', '', 'ด้วยความเคารพ', 'ทีม Local For You Support'].join('\n');
+}
 function custMsgText(share, name, lang) {
   const all = custClips(share).filter(x => x.u); const hi = String(name || '').trim();
-  const list = all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + (lang === 'th' ? ' นาที' : ' min') + ')' : ''}\n   ${x.u}`);
+  const list = custList(all, lang);
   if (lang === 'th') return [`สวัสดีทีม${hi ? ' ' + hi : ''}`, '',
     'ยินดีต้อนรับสู่ระบบสั่งอาหารออนไลน์ใหม่กับ Local For You! ออเดอร์จะเข้ามาที่แอป Order Inbox บนแท็บเล็ตของร้าน', '',
-    'นี่คือวิดีโอสอนการใช้งานสั้นๆ สำหรับทีมของร้าน (คลิปละ 1–3 นาที):', ...list, '',
+    'นี่คือวิดีโอสอนการใช้งานสั้นๆ สำหรับทีมของร้าน (คลิปละ 1–3 นาที):', '', ...list, '',
     'หากมีคำถาม ตอบกลับข้อความนี้ได้เลย ยินดีช่วยเหลือ', '', 'ขอบคุณ', 'Local For You Support'].join('\n');
   return [`Hi${hi ? ' ' + hi : ''} team,`, '',
     'Welcome to your new online ordering system with Local For You! Orders come into the Order Inbox app on your tablet.', '',
-    'Here are short how-to videos for your team (1–3 minutes each):', ...list, '',
+    'Here are short how-to videos for your team (1–3 minutes each):', '', ...list, '',
     'If you have any questions, just reply to this message. We are happy to help!', '', 'Kind regards,', 'Local For You Support'].join('\n');
 }
 function custMsgCard(share, st) {
@@ -2730,6 +2748,9 @@ function custMsgCard(share, st) {
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><label class="small">ชื่อร้าน <input id="cmname" value="${E(st.custName || '')}" placeholder="เช่น Nisa Thai (เว้นว่างได้)" style="min-width:240px"></label>
       <span class="row" style="gap:4px"><button class="btn s ${lang === 'en' ? 'p' : ''}" data-cmlang="en">🇬🇧 English</button><button class="btn s ${lang === 'th' ? 'p' : ''}" data-cmlang="th">🇹🇭 ภาษาไทย</button></span>
       <button class="btn p" data-cmcopy data-amsh="${E(t)}">📋 Copy ข้อความ${lang === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ'} (${clips.length - miss.length} คลิป)</button></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;padding:8px 10px;background:#EFF6FF;border-radius:10px"><b class="small">📧 อีเมล (ทางการ · อังกฤษ + ไทย ในฉบับเดียว)</b>
+      <button class="btn s p" data-cmmail data-amsh="${E(custEmailText(share, st.custName || ''))}">📋 Copy อีเมล</button><button class="btn s" data-amsh="${E(CUST_SUBJ)}">📋 Copy หัวข้อ</button>
+      <a class="btn s" id="cmgmail" href="${E('https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent(CUST_SUBJ) + '&body=' + encodeURIComponent(custEmailText(share, st.custName || '')))}" target="_blank" rel="noopener">✉️ เปิด Gmail พร้อมข้อความ</a></div>
     <textarea id="cmtext" readonly rows="12" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre;background:#F8FAFC">${E(t)}</textarea>
     ${miss.length ? `<div class="small" style="color:#B45309;margin-top:6px">⚠️ ยังไม่ได้อยู่ในข้อความเพราะยังไม่มีลิงก์ Drive: ${miss.map(x => E(x.g.title)).join(', ')} — ใส่ลิงก์ด้วยปุ่ม ✏️ ใส่ลิงก์ Drive ที่คลิปนั้น</div>` : ''}</div>`;
 }
