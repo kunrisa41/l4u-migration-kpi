@@ -23,7 +23,7 @@ export function detectTz(txt) {
 const parts = (tz, d) => Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).filter(x => x.type !== 'literal').map(x => [x.type, +x.value]));
 const offMin = (tz, d) => { const p = parts(tz, d); return (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(d.getTime() / 1000) * 1000) / 60000; };
 const fromLocal = (tz, y, mo, d, h, mi) => { let g = Date.UTC(y, mo - 1, d, h, mi); for (let i = 0; i < 3; i++) g = Date.UTC(y, mo - 1, d, h, mi) - offMin(tz, new Date(g)) * 60000; return new Date(g); };
-const fmt = (tz, d) => new Intl.DateTimeFormat('th-TH-u-ca-gregory', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d) + ' น.';
+const fmt = (tz, d) => new Intl.DateTimeFormat('th-TH-u-ca-gregory', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d) + ' · ' + new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
 const ymd = (tz, d) => { const p = parts(tz, d); return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`; };
 const parseTime = s => { s = String(s || '').trim().toLowerCase().replace(/\s+/g, ''); let m = s.match(/^(\d{1,2})(?:[:.](\d{2}))?(am|pm|น\.?)?$/); if (!m) return null; let h = +m[1], mi = +(m[2] || 0); if (m[3] === 'pm' && h < 12) h += 12; if (m[3] === 'am' && h === 12) h = 0; return h < 24 && mi < 60 ? [h, mi] : null; };
 const ST = { txt: '', tz: '', why: '', time: '13:00', date: '', dir: 's2t', busy: false };
@@ -47,8 +47,11 @@ export function mountTzTool(host) {
         <div style="flex:1;min-width:220px">${tz ? `<div style="color:#15803D;font-weight:600">✓ ร้านอยู่เขตเวลา ${esc(ZL[tz] || tz)}</div><div class="small muted">หาเจอจาก ${esc(ST.why)}</div>` : (ST.txt ? '<div class="small" style="color:#B91C1C">หาเขตเวลาจากที่อยู่นี้ไม่เจอ — ใส่ที่อยู่เต็มที่มีรัฐ / postcode หรือชื่อเมือง เช่น “Waterloo NSW 2017”</div>' : '<div class="small muted">ระบบหาเขตเวลาให้เองจากรัฐ / postcode / เมือง</div>')}</div></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
         <select id="tzdir"><option value="s2t" ${ST.dir === 's2t' ? 'selected' : ''}>เวลาร้าน → เวลาไทย</option><option value="t2s" ${ST.dir === 't2s' ? 'selected' : ''}>เวลาไทย → เวลาร้าน</option></select>
-        <input type="date" id="tzdate" value="${esc(ST.date)}"> <select id="tztime" style="width:auto;display:inline-block">${(() => { const o = []; for (let m = 0; m < 1440; m += 5) { const v = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); o.push(`<option value="${v}" ${v === ST.time ? 'selected' : ''}>${v}</option>`); } return o.join(''); })()}</select>
-        ${['9:00', '10:00', '11:00', '13:00', '15:00', '16:00'].map(x => `<button class="btn s" data-tzq="${x}">${x}</button>`).join('')}</div>
+        <input type="date" id="tzdate" value="${esc(ST.date)}"> ${(() => { const [h24, mm] = (ST.time || '13:00').split(':').map(Number), ap = h24 >= 12 ? 'PM' : 'AM', h12 = h24 % 12 || 12, m5 = Math.round((mm || 0) / 5) * 5 % 60;
+          return `<select id="tzh" style="width:auto;display:inline-block">${[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(h => `<option value="${h}" ${h === h12 ? 'selected' : ''}>${h}</option>`).join('')}</select> :
+          <select id="tzm" style="width:auto;display:inline-block">${Array.from({ length: 12 }, (_, i) => i * 5).map(m => `<option value="${m}" ${m === m5 ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select>
+          <select id="tzap" style="width:auto;display:inline-block"><option ${ap === 'AM' ? 'selected' : ''}>AM</option><option ${ap === 'PM' ? 'selected' : ''}>PM</option></select>`; })()}
+        </div>
       ${res}</div>`;
     const g = s => host.querySelector(s);
     const setTxt = v => { ST.txt = v; const r = detectTz(v); if (r) { ST.tz = r.tz; ST.why = r.why; } else { ST.tz = ''; ST.why = ''; ST.date = ''; } draw(); };
@@ -57,8 +60,8 @@ export function mountTzTool(host) {
     g('#tzimg').onchange = e => { const f = e.target.files[0]; if (f) readImg(f); };
     g('#tzdir').onchange = e => { ST.dir = e.target.value; draw(); };
     g('#tzdate').onchange = e => { ST.date = e.target.value; draw(); };
-    g('#tztime').onchange = e => { ST.time = e.target.value; draw(); };
-    host.querySelectorAll('[data-tzq]').forEach(b => b.onclick = () => { ST.time = b.dataset.tzq; draw(); });
+    const setT = () => { const h = +g('#tzh').value, m = +g('#tzm').value, pm = g('#tzap').value === 'PM'; ST.time = ((h % 12) + (pm ? 12 : 0)) + ':' + String(m).padStart(2, '0'); draw(); };
+    ['#tzh', '#tzm', '#tzap'].forEach(k => g(k).onchange = setT);
     host.querySelectorAll('[data-tzcp]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.tzcp).then(() => { b.textContent = '✓ คัดลอกแล้ว'; }));
     const ad = host.querySelector('.tzt'); ad.ondragover = e => e.preventDefault(); ad.ondrop = e => { const f = [...e.dataTransfer.files].find(x => /^image\//.test(x.type)); if (f) { e.preventDefault(); readImg(f); } };
   };
