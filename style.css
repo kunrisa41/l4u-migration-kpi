@@ -940,11 +940,11 @@ body.visitor [data-new],body.visitor #hcall,body.visitor .callbtn .btn,body.visi
 #amfas .fasadd{margin-top:12px}#amfas .fasadd summary{cursor:pointer;color:#1D4ED8;font-weight:600}
 .tzt textarea{width:100%}.tzres{margin-top:12px;padding:12px;border-radius:10px;background:#F0FDF4;border:1px solid #86EFAC}.tzbig{font-size:20px;margin:4px 0}
 /* Tools: blue title bar so each tool stands out */
-.tzt > h2, .tqr > .row:first-child, #dnsbox .card > .row:first-child, .emocard > summary { background: #1E40AF; color: #fff; padding: 10px 14px; border-radius: 10px; margin: -4px -4px 12px; }
-.tzt > h2 small, .tqr > .row:first-child h2 small, #dnsbox .card > .row:first-child small, .emocard > summary small, .tqr > .row:first-child h2, #dnsbox .card > .row:first-child h2, .emocard > summary h2 { color: #fff !important; }
-.tzt > h2 small, .tqr > .row:first-child small, #dnsbox .card > .row:first-child small, .emocard > summary small { opacity: .85; font-weight: 400; }
+.tzt > h2, .tqr > .row:first-child, #dnsbox .card > .row:first-child, #prbox .card > .row:first-child, .emocard > summary { background: #1E40AF; color: #fff; padding: 10px 14px; border-radius: 10px; margin: -4px -4px 12px; }
+.tzt > h2 small, .tqr > .row:first-child h2 small, #dnsbox .card > .row:first-child small, #prbox .card > .row:first-child small, #prbox .card > .row:first-child h2, .emocard > summary small, .tqr > .row:first-child h2, #dnsbox .card > .row:first-child h2, .emocard > summary h2 { color: #fff !important; }
+.tzt > h2 small, .tqr > .row:first-child small, #dnsbox .card > .row:first-child small, #prbox .card > .row:first-child small, .emocard > summary small { opacity: .85; font-weight: 400; }
 .tqr > .row:first-child h2 { margin: 0 !important; }
-.tqr > .row:first-child .btn, #dnsbox .card > .row:first-child .btn { background: #fff; color: #1E40AF; border-color: #fff; }
+.tqr > .row:first-child .btn, #dnsbox .card > .row:first-child .btn, #prbox .card > .row:first-child .btn { background: #fff; color: #1E40AF; border-color: #fff; }
 .tzt #tzdir,.tzt #tzdate{width:auto;display:inline-block}.tzt label.btn{display:inline-block;width:auto}
 .tqrrec{margin-top:16px;padding:12px;border:1px solid #BFDBFE;background:#EFF6FF;border-radius:10px}
 
@@ -1029,3 +1029,8 @@ table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
 .prthumb.prbig{width:110px;height:110px}
 .prhint summary{cursor:pointer;color:#B45309;font-weight:600}.prhint[open]{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px 10px;margin-top:4px}
 .prquick{margin-top:10px;background:#F8FAFC}
+
+/* printer box: same look as the other Tools boxes */
+#prbox .card > .row:first-child a.btn { background: #fff; color: #1E40AF; border-color: #fff; }
+#prbox .prquick { border: 1px solid #CBD5E1; border-style: solid; border-radius: 10px; background: #fff; padding: 16px 12px; margin-top: 0; }
+#prbox .prquick.on { border-color: #2563EB; background: #EFF6FF; }
