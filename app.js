@@ -4025,7 +4025,7 @@ function printerCard() {
         ${o.shop_link ? `<a class="btn s" href="${esc(o.shop_link)}" target="_blank" rel="noopener">🛍️ เปิดใน Shop</a>` : ''}
         ${n ? `<button class="btn s" data-prchk="${o.id}">🔄 เช็กตอนนี้</button>` : ''}<button class="btn s" data-predit="${o.id}">✏️ แก้ / ใส่เลขพัสดุ</button>
         ${o.status !== 'Delivered' ? `<button class="btn s" data-prdone="${o.id}">✅ ได้รับแล้ว</button>` : ''}</div></div>`; };
-  box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="flex:1;margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>
+  box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>${content('printer_shop_url') ? `<a class="btn s p" href="${esc(content('printer_shop_url'))}" target="_blank" rel="noopener">🛒 ไปหน้าสั่งเครื่องปริ้น</a>${isMgr() ? '<button class="btn s" id="prurl" title="เปลี่ยนลิงก์">✏️</button>' : ''}` : isMgr() ? '<button class="btn s" id="prurl">🛒 ใส่ลิงก์หน้าสั่งเครื่องปริ้น</button>' : ''}<div style="flex:1"></div>
       ${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"><button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
     <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}</div>
     ${(() => { const q = (S.prQ || '').trim().toLowerCase();
@@ -4039,6 +4039,10 @@ function printerCard() {
   { const ps = [...box.querySelectorAll('[data-bimgsrc]')].map(x => x.dataset.bimgsrc); if (ps.length) blkImgUrls(ps).then(u => box.querySelectorAll('[data-bimgsrc]').forEach(im => { if (u[im.dataset.bimgsrc]) { im.src = u[im.dataset.bimgsrc]; im.parentElement.href = u[im.dataset.bimgsrc]; } })); }
   { const d = box.querySelector('.prmore'); if (d) d.ontoggle = () => { S.prMore = d.open; }; }
   $('#prq').oninput = e => { S.prQ = e.target.value; const pos = e.target.selectionStart; printerCard(); const n = $('#prq'); n.focus(); n.setSelectionRange(pos, pos); };
+  if ($('#prurl')) $('#prurl').onclick = async () => { const u = prompt('วางลิงก์หน้าเว็บที่ใช้สั่งเครื่องปริ้น', content('printer_shop_url') || ''); if (u === null) return;
+    if (u.trim() && !/^https?:\/\//i.test(u.trim())) return toast('ลิงก์ต้องขึ้นต้นด้วย https://', true);
+    const ok = await save(sb.from('content').upsert({ key: 'printer_shop_url', body: u.trim(), updated_at: new Date().toISOString() }, { onConflict: 'key' }), 'บันทึกลิงก์แล้ว');
+    if (ok !== false) { const c = S.content.find(x => x.key === 'printer_shop_url'); if (c) c.body = u.trim(); else S.content.push({ key: 'printer_shop_url', body: u.trim() }); printerCard(); } };
   $('#pradd').onclick = () => prModal(); box.querySelectorAll('[data-predit]').forEach(b => b.onclick = () => prModal(O.find(o => String(o.id) === b.dataset.predit)));
   box.querySelectorAll('[data-prdone]').forEach(b => b.onclick = async () => { await sb.from('printer_orders').update({ status: 'Delivered', delivered_at: new Date().toISOString() }).eq('id', b.dataset.prdone); await prLoad(); printerCard(); });
   box.querySelectorAll('[data-prchk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳ กำลังเช็ก…'; const { error } = await sb.rpc('printer_track_now'); if (error) return toast(error.message, true);
