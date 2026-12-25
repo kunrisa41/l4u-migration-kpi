@@ -3960,6 +3960,9 @@ const PR_ST = { Ordered: ['🧾 สั่งแล้ว รอร้านส�
   OutForDelivery: ['🛵 กำลังนำส่งวันนี้', '#7C3AED'], AvailableForPickup: ['🏤 รอรับที่จุดรับ', '#D97706'], Delivered: ['✅ ส่งถึงแล้ว', '#16A34A'],
   DeliveryFailure: ['⚠️ ส่งไม่สำเร็จ', '#DC2626'], Exception: ['⚠️ มีปัญหาการขนส่ง', '#DC2626'], Expired: ['⌛ ข้อมูลหมดอายุ', '#94A3B8'] };
 const prSt = s => PR_ST[s] || [s || '-', '#64748B'];
+/* carrier locked per country (content printer_carriers, e.g. AU = StarTrack 100335) */
+const prCountry = o => /new zealand|\bNZ\b/i.test(o.ship_to || '') ? 'NZ' : /united kingdom|\bUK\b|england|scotland|wales/i.test(o.ship_to || '') ? 'UK' : /united states|\bUSA\b/i.test(o.ship_to || '') ? 'US' : 'AU';
+const prFc = o => { if (o.carrier_code) return o.carrier_code; try { return (JSON.parse(content('printer_carriers') || '{}')[prCountry(o)] || {}).code || ''; } catch { return ''; } };
 async function prLoad() { const x = await sb.from('printer_orders').select('*').order('created_at', { ascending: false }).limit(300); S.prOrders = x.data || [];
   const k = await sb.rpc('track_key_status'); S.prKey = k.data || {}; }
 function prParse(txt) {
@@ -4010,13 +4013,14 @@ function printerCard() {
   const row = o => { const n = (o.tracking_no || '').replace(/\s+/g, ''); const [lab, col] = o.status === 'Ordered' && n ? ['📦 มีเลขพัสดุแล้ว', '#0EA5E9'] : prSt(o.status);
     const ev = o.track_events || [];
     const latest = o.track_desc ? `📍 <b>${esc(o.track_desc)}</b>${o.track_loc ? ' — ' + esc(o.track_loc) : ''}${o.track_time ? ' <span class="muted">(' + new Date(o.track_time).toLocaleString('th-TH-u-ca-gregory', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' เวลาไทย)</span>' : ''}`
+      : n && /key/i.test(o.track_err || '') ? `<span style="color:#DC2626">⚠️ ${esc(o.track_err)}</span>`
       : n ? `<span class="muted">ℹ️ ยังไม่มีข้อมูลจากขนส่ง — ถ้าหน้า Australia Post อัปเดตแล้ว แคปหน้านั้นแล้วกด ✏️ → Cmd + V</span>` : `<span style="color:#B45309">⏳ ยังไม่มีเลขพัสดุ — ได้เลขแล้วกด ✏️ แล้ว Cmd + V</span>`;
     return `<div class="prrow"><div class="prmain"><div><b>${esc(o.store_name || '(ยังไม่ใส่ชื่อร้าน)')}</b> <span class="prpill" style="background:${col}">${lab}</span></div>
       <div class="small">${latest}</div>${o.eta && o.status !== 'Delivered' ? `<div class="small">🗓️ คาดว่าถึง <b>${esc(o.eta)}</b></div>` : ''}
       <details class="small prdet"><summary>ดูรายละเอียด${ev.length > 1 ? ` · เส้นทางทั้งหมด (${ev.length})` : ''}</summary>
         <div class="muted">สั่งวันที่ ${esc(o.ordered_on || '-')}${o.order_no ? ' · ออเดอร์ #' + esc(o.order_no) : ''}${o.total ? ' · ' + esc(o.total) : ''}${o.product ? ' · ' + esc(o.product.slice(0, 80)) : ''}</div>
         ${o.ship_to ? `<div class="muted">ส่งไปที่: ${esc(o.ship_to)}</div>` : ''}
-        ${n ? `<div>📦 เลขพัสดุ <b>${esc(n)}</b>${o.carrier ? ' · ' + esc(o.carrier) : ''} · <a href="https://auspost.com.au/mypost/track/details/${encodeURIComponent(n)}" target="_blank" rel="noopener">Australia Post</a> · <a href="https://t.17track.net/en#nums=${encodeURIComponent(n)}" target="_blank" rel="noopener">17TRACK</a></div>` : ''}
+        ${n ? `<div>📦 เลขพัสดุ <b>${esc(n)}</b>${o.carrier ? ' · ' + esc(o.carrier) : ''} · <a href="https://auspost.com.au/mypost/track/details/${encodeURIComponent(n)}" target="_blank" rel="noopener">Australia Post</a> · <a href="https://t.17track.net/en#nums=${encodeURIComponent(n)}${prFc(o) ? '&fc=' + prFc(o) : ''}" target="_blank" rel="noopener">17TRACK</a></div>` : ''}
         ${o.track_checked_at ? `<div class="muted">เช็กล่าสุด ${ago(o.track_checked_at)}</div>` : ''}
         ${ev.length ? `<div style="margin-top:4px"><b>เส้นทางพัสดุ</b>${ev.map(e => `<div>• ${e.t ? new Date(e.t).toLocaleString('th-TH') + ' — ' : ''}${esc(e.d || '')}${e.l ? ' (' + esc(e.l) + ')' : ''}</div>`).join('')}</div>` : ''}
         ${o.notes ? `<div class="muted">หมายเหตุ: ${esc(o.notes)}</div>` : ''}
@@ -4048,7 +4052,8 @@ function printerCard() {
   box.querySelectorAll('[data-prchk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳ กำลังเช็ก…'; const { error } = await sb.rpc('printer_track_now'); if (error) return toast(error.message, true);
     setTimeout(async () => { await prLoad(); printerCard(); toast('เช็กแล้ว'); }, 9000); });
   if ($('#prkey')) $('#prkey').onclick = async () => { const k = prompt('วาง API key ของ 17TRACK (Security key จากหน้า API ของ 17TRACK)\nเว้นว่าง = ลบ key', ''); if (k === null) return;
-    const { error } = await sb.rpc('track_key_set', { p_key: k }); if (error) return toast(error.message, true); toast(k.trim() ? 'บันทึก key แล้ว' : 'ลบ key แล้ว'); await prLoad(); printerCard(); };
+    if (k.trim() && (/:\/\/|\s/.test(k.trim()) || k.trim().length < 20)) return toast('อันนี้ไม่ใช่ key — ต้องเป็นตัวอักษร/ตัวเลขยาวๆ ชุดเดียว (Security Key) ไม่ใช่ลิงก์', true);
+    const { error } = await sb.rpc('track_key_set', { p_key: k.trim() }); if (error) return toast(error.message, true); toast(k.trim() ? 'บันทึก key แล้ว' : 'ลบ key แล้ว'); await prLoad(); printerCard(); };
 }
 function prModal(o) {
   const isNew = !o; o = Object.assign({ ordered_on: C.iso(C.today()), images: [] }, o || {}); const files = [], extra = {};
