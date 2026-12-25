@@ -3962,7 +3962,7 @@ const PR_ST = { Ordered: ['🧾 สั่งแล้ว รอร้านส�
 const prSt = s => PR_ST[s] || [s || '-', '#64748B'];
 /* carrier locked per country (content printer_carriers, e.g. AU = StarTrack 100335) */
 const prCountry = o => /new zealand|\bNZ\b/i.test(o.ship_to || '') ? 'NZ' : /united kingdom|\bUK\b|england|scotland|wales/i.test(o.ship_to || '') ? 'UK' : /united states|\bUSA\b/i.test(o.ship_to || '') ? 'US' : 'AU';
-const PR_HINT = [['🇦🇺 ออสเตรเลีย', ['StarTrack (ระบบล็อกไว้แล้ว)', 'Australia Post', 'CouriersPlease', 'Aramex Australia']], ['🇳🇿 นิวซีแลนด์', ['NZ Post', 'CourierPost', 'Aramex New Zealand', 'NZ Couriers']],
+const PR_HINT = [['🇦🇺 ออสเตรเลีย', ['StarTrack', 'Australia Post', 'CouriersPlease', 'Aramex Australia']], ['🇳🇿 นิวซีแลนด์', ['NZ Post', 'CourierPost', 'Aramex New Zealand', 'NZ Couriers']],
   ['🇬🇧 อังกฤษ', ['Royal Mail', 'Parcelforce', 'DPD UK', 'Evri']], ['🇺🇸 อเมริกา', ['USPS', 'UPS', 'FedEx']]];
 const prHint = (n, open) => `<details class="small prhint" ${open ? 'open' : ''}><summary>💡 17TRACK หาไม่เจอ? เปลี่ยนขนส่งตามนี้</summary>
   <ol style="margin:6px 0 6px 18px;padding:0"><li>เปิด <a href="https://t.17track.net/en${n ? '#nums=' + encodeURIComponent(n) : ''}" target="_blank" rel="noopener"><b>17TRACK</b></a>${n ? ' (ใส่เลขพัสดุให้แล้ว)' : ' แล้ววางเลขพัสดุ'}</li>
