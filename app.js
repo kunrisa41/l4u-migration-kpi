@@ -4029,8 +4029,7 @@ function prModal(o) {
   openModal(`<h2>🖨️ ${isNew ? 'เพิ่มออเดอร์เครื่องปริ้น' : 'แก้ออเดอร์เครื่องปริ้น'}</h2>
     <div id="prdrop" class="prdrop"><div style="font-size:18px;font-weight:700">📋 แคปจอ แล้วกด Cmd + V ที่หน้านี้ได้เลย</div>
       <div class="small muted" style="margin-top:4px">วางได้ทั้งรูป (หน้าสั่งซื้อ, QR แอป Shop, หน้า tracking) และข้อความที่ copy มา — วางกี่รูปก็ได้ ระบบอ่านแล้วกรอกให้เอง<br>หรือลากรูปมาวาง / <label style="display:inline;color:#2563EB;cursor:pointer;text-decoration:underline">เลือกไฟล์<input type="file" id="prf" accept="image/*" multiple style="display:none"></label></div><div id="prprev" class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"></div><div id="prmsg" class="small"></div></div>
-    <datalist id="prstores">${S.rests.map(r => `<option value="${esc(r.name)}">`).join('')}</datalist>
-    <label>ร้าน <span class="small muted">(ถ้ายังไม่รู้ เว้นไว้ก่อนได้)</span><input id="pr_store_name" list="prstores" value="${esc(o.store_name || '')}" placeholder="พิมพ์ชื่อร้าน แล้วเลือกจากรายการ"></label>
+    <label>ร้าน <span class="small muted">(ถ้ายังไม่รู้ เว้นไว้ก่อนได้)</span><input id="pr_store_name" autocomplete="off" value="${esc(o.store_name || '')}" placeholder="พิมพ์ชื่อร้าน"></label>
     <div id="prsum" class="prsum"></div>
     <details id="prdet" ${isNew ? '' : 'open'}><summary class="small">✏️ ดู / แก้ข้อมูลที่ระบบอ่านได้ (ปกติไม่ต้องแก้)</summary>
     ${F.filter(([k]) => k !== 'store_name').map(([k, l]) => `<label>${l}<input id="pr_${k}" ${k === 'ordered_on' ? 'type="date"' : ''} value="${esc(o[k] || '')}"></label>`).join('')}</details>
