@@ -3962,6 +3962,13 @@ const PR_ST = { Ordered: ['🧾 สั่งแล้ว รอร้านส�
 const prSt = s => PR_ST[s] || [s || '-', '#64748B'];
 /* carrier locked per country (content printer_carriers, e.g. AU = StarTrack 100335) */
 const prCountry = o => /new zealand|\bNZ\b/i.test(o.ship_to || '') ? 'NZ' : /united kingdom|\bUK\b|england|scotland|wales/i.test(o.ship_to || '') ? 'UK' : /united states|\bUSA\b/i.test(o.ship_to || '') ? 'US' : 'AU';
+const PR_HINT = [['🇦🇺 ออสเตรเลีย', ['StarTrack (ระบบล็อกไว้แล้ว)', 'Australia Post', 'CouriersPlease', 'Aramex Australia']], ['🇳🇿 นิวซีแลนด์', ['NZ Post', 'CourierPost', 'Aramex New Zealand', 'NZ Couriers']],
+  ['🇬🇧 อังกฤษ', ['Royal Mail', 'Parcelforce', 'DPD UK', 'Evri']], ['🇺🇸 อเมริกา', ['USPS', 'UPS', 'FedEx']]];
+const prHint = (n, open) => `<details class="small prhint" ${open ? 'open' : ''}><summary>💡 17TRACK หาไม่เจอ? เปลี่ยนขนส่งตามนี้</summary>
+  <ol style="margin:6px 0 6px 18px;padding:0"><li>เปิด <a href="https://t.17track.net/en${n ? '#nums=' + encodeURIComponent(n) : ''}" target="_blank" rel="noopener"><b>17TRACK</b></a>${n ? ' (ใส่เลขพัสดุให้แล้ว)' : ' แล้ววางเลขพัสดุ'}</li>
+  <li>กดปุ่ม <b>(Auto-detect)</b> ใต้ช่องเลขพัสดุ → พิมพ์ชื่อขนส่ง <b>ให้ครบทั้งคำ</b> → เลือก → กด <b>TRACK</b></li><li>ลองไล่ตามลำดับของประเทศที่ส่ง จนกว่าจะขึ้นเส้นทาง</li>
+  <li>เจอตัวที่ใช้ได้ บอก Claude ให้ล็อกประเทศนั้นไว้ ระบบจะเช็กเองครั้งต่อไป</li></ol>
+  ${PR_HINT.map(([c, L]) => `<div><b>${c}:</b> ${L.map((x, i) => `${i + 1}) ${esc(x)}`).join(' → ')}</div>`).join('')}</details>`;
 const prFc = o => { if (o.carrier_code) return o.carrier_code; try { return (JSON.parse(content('printer_carriers') || '{}')[prCountry(o)] || {}).code || ''; } catch { return ''; } };
 async function prLoad() { const x = await sb.from('printer_orders').select('*').order('created_at', { ascending: false }).limit(300); S.prOrders = x.data || [];
   const k = await sb.rpc('track_key_status'); S.prKey = k.data || {}; }
@@ -4016,7 +4023,7 @@ function printerCard() {
       : n && /key/i.test(o.track_err || '') ? `<span style="color:#DC2626">⚠️ ${esc(o.track_err)}</span>`
       : n ? `<span class="muted">ℹ️ ยังไม่มีข้อมูลจากขนส่ง — ถ้าหน้า Australia Post อัปเดตแล้ว แคปหน้านั้นแล้วกด ✏️ → Cmd + V</span>` : `<span style="color:#B45309">⏳ ยังไม่มีเลขพัสดุ — ได้เลขแล้วกด ✏️ แล้ว Cmd + V</span>`;
     return `<div class="prrow"><div class="prmain"><div><b>${esc(o.store_name || '(ยังไม่ใส่ชื่อร้าน)')}</b> <span class="prpill" style="background:${col}">${lab}</span></div>
-      <div class="small">${latest}</div>${o.eta && o.status !== 'Delivered' ? `<div class="small">🗓️ คาดว่าถึง <b>${esc(o.eta)}</b></div>` : ''}
+      <div class="small">${latest}</div>${n && !o.track_desc ? prHint(n) : ''}${o.eta && o.status !== 'Delivered' ? `<div class="small">🗓️ คาดว่าถึง <b>${esc(o.eta)}</b></div>` : ''}
       <details class="small prdet"><summary>ดูรายละเอียด${ev.length > 1 ? ` · เส้นทางทั้งหมด (${ev.length})` : ''}</summary>
         <div class="muted">สั่งวันที่ ${esc(o.ordered_on || '-')}${o.order_no ? ' · ออเดอร์ #' + esc(o.order_no) : ''}${o.total ? ' · ' + esc(o.total) : ''}${o.product ? ' · ' + esc(o.product.slice(0, 80)) : ''}</div>
         ${o.ship_to ? `<div class="muted">ส่งไปที่: ${esc(o.ship_to)}</div>` : ''}
@@ -4031,7 +4038,7 @@ function printerCard() {
         ${o.status !== 'Delivered' ? `<button class="btn s" data-prdone="${o.id}">✅ ได้รับแล้ว</button>` : ''}</div></div>`; };
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>${content('printer_shop_url') ? `<a class="btn s p" href="${esc(content('printer_shop_url'))}" target="_blank" rel="noopener">🛒 ไปหน้าสั่งเครื่องปริ้น</a>${isMgr() ? '<button class="btn s" id="prurl" title="เปลี่ยนลิงก์">✏️</button>' : ''}` : isMgr() ? '<button class="btn s" id="prurl">🛒 ใส่ลิงก์หน้าสั่งเครื่องปริ้น</button>' : ''}<div style="flex:1"></div>
       ${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"><button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
-    <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}</div>
+    <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}${prHint('')}</div>
     ${(() => { const q = (S.prQ || '').trim().toLowerCase();
       if (q) { const M = O.filter(o => [o.store_name, o.order_no, o.tracking_no, o.ship_to].join(' ').toLowerCase().includes(q));
         return M.length ? M.map(row).join('') : '<p class="muted small" style="margin-top:10px">ไม่พบร้าน / ออเดอร์ที่ค้นหา</p>'; }
