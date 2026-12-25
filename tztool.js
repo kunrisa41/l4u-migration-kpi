@@ -33,7 +33,7 @@ export function mountTzTool(host) {
   const draw = () => { if (drawing) { again = true; return; } drawing = true; try { drawNow(); } finally { drawing = false; } if (again) { again = false; setTimeout(draw, 0); } };
   const drawNow = () => {
     const tz = ST.tz; let res = '';
-    if (tz) { const now = new Date(); if (!ST.date) ST.date = ymd(tz, new Date(now.getTime() + 86400000));
+    if (tz) { const now = new Date(); if (!ST.date) ST.date = ymd(tz, now);
       const t = parseTime(ST.time), [y, mo, d] = ST.date.split('-').map(Number);
       if (t && y) { const from = ST.dir === 's2t' ? tz : TH, to = ST.dir === 's2t' ? TH : tz; const at = fromLocal(from, y, mo, d, t[0], t[1]); const diff = (offMin(tz, at) - offMin(TH, at)) / 60;
         res = `<div class="tzres"><div class="small muted">${ST.dir === 's2t' ? 'เวลาร้าน' : 'เวลาไทย'}: ${esc(fmt(from, at))}</div><div class="tzbig">${ST.dir === 's2t' ? '🇹🇭 เวลาไทย' : '🏪 เวลาร้าน'}: <b>${esc(fmt(to, at))}</b></div>
@@ -47,14 +47,15 @@ export function mountTzTool(host) {
         <div style="flex:1;min-width:220px">${tz ? `<div style="color:#15803D;font-weight:600">✓ ร้านอยู่เขตเวลา ${esc(ZL[tz] || tz)}</div><div class="small muted">หาเจอจาก ${esc(ST.why)}</div>` : (ST.txt ? '<div class="small" style="color:#B91C1C">หาเขตเวลาจากที่อยู่นี้ไม่เจอ — ใส่ที่อยู่เต็มที่มีรัฐ / postcode หรือชื่อเมือง เช่น “Waterloo NSW 2017”</div>' : '<div class="small muted">ระบบหาเขตเวลาให้เองจากรัฐ / postcode / เมือง</div>')}</div></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
         <select id="tzdir"><option value="s2t" ${ST.dir === 's2t' ? 'selected' : ''}>เวลาร้าน → เวลาไทย</option><option value="t2s" ${ST.dir === 't2s' ? 'selected' : ''}>เวลาไทย → เวลาร้าน</option></select>
-        <input type="date" id="tzdate" value="${esc(ST.date)}"> ${(() => { const [h24, mm] = (ST.time || '13:00').split(':').map(Number), ap = h24 >= 12 ? 'PM' : 'AM', h12 = h24 % 12 || 12, m5 = Math.round((mm || 0) / 5) * 5 % 60;
+        ${(() => { const [h24, mm] = (ST.time || '13:00').split(':').map(Number), ap = h24 >= 12 ? 'PM' : 'AM', h12 = h24 % 12 || 12, m5 = Math.round((mm || 0) / 5) * 5 % 60;
           return `<select id="tzh" style="width:auto;display:inline-block">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => `<option value="${h}" ${h === h12 ? 'selected' : ''}>${h}</option>`).join('')}</select> :
           <select id="tzm" style="width:auto;display:inline-block">${Array.from({ length: 12 }, (_, i) => i * 5).map(m => `<option value="${m}" ${m === m5 ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select>
           <select id="tzap" style="width:auto;display:inline-block"><option ${ap === 'AM' ? 'selected' : ''}>AM</option><option ${ap === 'PM' ? 'selected' : ''}>PM</option></select>`; })()}
+        <input type="date" id="tzdate" value="${esc(ST.date || ymd(ST.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, new Date()))}" title="ไม่เลือก = วันนี้">
         </div>
       ${res}</div>`;
     const g = s => host.querySelector(s);
-    const setTxt = v => { ST.txt = v; const r = detectTz(v); if (r) { ST.tz = r.tz; ST.why = r.why; } else { ST.tz = ''; ST.why = ''; ST.date = ''; } draw(); };
+    const setTxt = v => { ST.txt = v; const r = detectTz(v); if (r) { ST.tz = r.tz; ST.why = r.why; } else { ST.tz = ''; ST.why = ''; } draw(); };
     g('#tzad').onchange = e => setTxt(e.target.value);
     g('#tzad').onpaste = e => { const f = [...(e.clipboardData || {}).items || []].find(i => i.kind === 'file'); if (f) { e.preventDefault(); e.stopPropagation(); readImg(f.getAsFile()); } else setTimeout(() => setTxt(g('#tzad').value), 0); };
     g('#tzimg').onchange = e => { const f = e.target.files[0]; if (f) readImg(f); };
