@@ -2035,7 +2035,20 @@ function annCard() {
       <div class="annact"><button class="btn s" data-anncp="${a.id}" title="คัดลอกหัวข้อ + รายละเอียด">📋 คัดลอก</button>${mine ? `<button class="btn s t" data-annack="${a.id}">👍 รับทราบ</button>` : ''}${isMgr() ? `<button class="btn s" data-anned="${a.id}">แก้ไข</button><button class="btn s" data-anndel="${a.id}">ลบ</button>` : ''}</div></div>`;
   };
   return `<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">📢 ประกาศ & อัปเดต <small>${L.length} รายการ · ใหม่สุดอยู่บน · กด 👍 รับทราบ · <span class="annkey ann-none">ยังไม่มีใครกด</span> <span class="annkey ann-some">กดบางคน</span> <span class="annkey ann-all">ครบแล้ว</span></small></h2>${isMgr() ? '<button class="btn s p" id="annnew">+ ประกาศใหม่</button>' : ''}</div>
-    <div class="annbox">${L.map(row).join('') || '<div class="muted small" style="padding:10px">ยังไม่มีประกาศ</div>'}</div></div>`;
+    <div class="annbox">${isMgr() ? '<div id="secbox"></div>' : ''}${L.map(row).join('') || '<div class="muted small" style="padding:10px">ยังไม่มีประกาศ</div>'}</div></div>`;
+}
+/* 🔐 security alerts — Manager only, shown on top of Announcements (filled after the page renders) */
+async function secBox(force) {
+  const box = $('#secbox'); if (!box || !isMgr()) return;
+  if (force || !S.secL || Date.now() - (S.secAt || 0) > 60000) { const { data } = await sb.rpc('sec_alerts_list'); S.secL = data || []; S.secAt = Date.now(); }
+  const b2 = $('#secbox'); if (!b2) return;
+  const L = S.secL.filter(a => !a.ack_at || Date.now() - new Date(a.ack_at) < 7 * C.DAY);
+  const tm = t => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  b2.innerHTML = L.map(a => `<div class="annrow ${a.ack_at ? 'ann-all' : 'ann-none'} secrow"><div class="annd">${tm(a.at)}<div><span class="badge" style="background:#7F1D1D;color:#fff">🔐 ความปลอดภัย</span></div></div>
+    <div class="annb"><b>${esc(a.title || '')}</b>${a.detail ? `<div class="annx">${esc(a.detail)}</div>` : ''}<div class="small muted">ระบบตรวจพบอัตโนมัติ · เห็นเฉพาะ Manager · ถ้าเป็นคนในทีมเองกดรับทราบได้เลย ถ้าไม่ใช่ ให้เปลี่ยนรหัสผ่าน / ปิดบัญชีนั้นใน Team & Logins</div>
+      <div class="annack small">${a.ack_at ? `✅ รับทราบแล้ว: <b>${esc(a.ack_by || '')}</b> <span class="muted">(${tm(a.ack_at)})</span>` : '<span class="annwait">ยังไม่ได้รับทราบ</span>'}</div></div>
+    <div class="annact">${a.ack_at ? '' : `<button class="btn s t" data-secack="${a.id}">👍 รับทราบ</button>`}</div></div>`).join('');
+  b2.querySelectorAll('[data-secack]').forEach(b => b.onclick = async () => { const { error } = await sb.rpc('sec_alert_ack', { p_id: +b.dataset.secack }); if (error) return toast(error.message, true); toast('รับทราบแล้ว 👍'); secBox(true); });
 }
 /* 🏆 Hall of Fame — every week's Star (saved each Friday 16:00) + all-time ranking, on Team Performance */
 async function loadHof() {
@@ -2153,6 +2166,7 @@ function bindAnn() {
   });
   if ($('#annnew')) $('#annnew').onclick = () => annModal(null);
   document.querySelectorAll('[data-anned]').forEach(b => b.onclick = () => annModal(annList().find(x => String(x.id) === b.dataset.anned)));
+  secBox();
   document.querySelectorAll('[data-anndel]').forEach(b => b.onclick = async () => { const L = annList(); const a = L.find(x => String(x.id) === b.dataset.anndel); if (!a || !confirm(`ลบประกาศ "${a.t}"?`)) return;
     await save(sb.from('content').upsert({ key: 'announcements', body: JSON.stringify(L.filter(x => x !== a)), updated_at: new Date().toISOString() }, { onConflict: 'key' }), 'ลบแล้ว'); });
 }
