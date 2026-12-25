@@ -4013,9 +4013,10 @@ function printerCard() {
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="flex:1;margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>
       ${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
     <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}</div>
-    ${act.map(row).join('') || '<p class="muted small" style="margin-top:10px">ยังไม่มีออเดอร์เครื่องปริ้น</p>'}
-    ${old.length ? `<details style="margin-top:8px"><summary class="small">ส่งถึงแล้ว เกิน 14 วัน (${old.length})</summary>${old.map(row).join('')}</details>` : ''}</div>`;
+    ${O.length ? row(O[0]) : '<p class="muted small" style="margin-top:10px">ยังไม่มีออเดอร์เครื่องปริ้น</p>'}
+    ${O.length > 1 ? `<details class="prmore" ${S.prMore ? 'open' : ''}><summary>📂 ออเดอร์อื่นๆ (${O.length - 1})${act.length > 1 ? ` · ยังไม่ถึง ${act.filter(o => o !== O[0] && o.status !== 'Delivered').length}` : ''}</summary>${O.slice(1).map(row).join('')}</details>` : ''}</div>`;
   { const ps = [...box.querySelectorAll('[data-bimgsrc]')].map(x => x.dataset.bimgsrc); if (ps.length) blkImgUrls(ps).then(u => box.querySelectorAll('[data-bimgsrc]').forEach(im => { if (u[im.dataset.bimgsrc]) { im.src = u[im.dataset.bimgsrc]; im.parentElement.href = u[im.dataset.bimgsrc]; } })); }
+  { const d = box.querySelector('.prmore'); if (d) d.ontoggle = () => { S.prMore = d.open; }; }
   $('#pradd').onclick = () => prModal(); box.querySelectorAll('[data-predit]').forEach(b => b.onclick = () => prModal(O.find(o => String(o.id) === b.dataset.predit)));
   box.querySelectorAll('[data-prdone]').forEach(b => b.onclick = async () => { await sb.from('printer_orders').update({ status: 'Delivered', delivered_at: new Date().toISOString() }).eq('id', b.dataset.prdone); await prLoad(); printerCard(); });
   box.querySelectorAll('[data-prchk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳ กำลังเช็ก…'; const { error } = await sb.rpc('printer_track_now'); if (error) return toast(error.message, true);
