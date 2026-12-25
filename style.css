@@ -1034,3 +1034,4 @@ table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
 #prbox .card > .row:first-child a.btn { background: #fff; color: #1E40AF; border-color: #fff; }
 #prbox .prquick { border: 1px solid #CBD5E1; border-style: solid; border-radius: 10px; background: #fff; padding: 16px 12px; margin-top: 0; }
 #prbox .prquick.on { border-color: #2563EB; background: #EFF6FF; }
+.prlinks{gap:14px;align-items:center}.prlinks a{color:#94A3B8;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}.prlinks a:hover{color:#475569;text-decoration:underline}.prlinks a.prdl:hover{color:#DC2626}
