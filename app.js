@@ -4040,8 +4040,11 @@ function printerCard() {
         ${n ? `<button class="btn s" data-prchk="${o.id}">🔄 เช็กตอนนี้</button>` : ''}<button class="btn s" data-predit="${o.id}">✏️ แก้ / ใส่เลขพัสดุ</button>
         ${o.status !== 'Delivered' ? `<button class="btn s" data-prdone="${o.id}">✅ ได้รับแล้ว</button>` : ''}${isMgr() ? `<button class="btn s r" data-prdel="${o.id}" title="ลบออเดอร์นี้">🗑️</button>` : ''}</div></div>`; };
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>${content('printer_shop_url') ? `<a class="btn s p" href="${esc(content('printer_shop_url'))}" target="_blank" rel="noopener">🛒 ไปหน้าสั่งเครื่องปริ้น</a>${isMgr() ? '<button class="btn s" id="prurl" title="เปลี่ยนลิงก์">✏️</button>' : ''}` : isMgr() ? '<button class="btn s" id="prurl">🛒 ใส่ลิงก์หน้าสั่งเครื่องปริ้น</button>' : ''}<div style="flex:1"></div>
-      ${isMgr() ? '<button class="btn s" id="prmail">📧 อ่านอีเมลอัตโนมัติ</button>' : ''}${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"><button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
-    <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้เองทุก 3 ชม. (เปิดดูที่นี่ได้ตลอด)${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}${S.prMail && S.prMail.last_at ? ' · 📧 อ่านอีเมล TechPOS อัตโนมัติอยู่ (ได้เลขพัสดุเองเมื่อร้านส่งของ)' : ''}${prHint('')}</div>
+      ${isMgr() ? '<button class="btn s" id="prmail">📧 อ่านอีเมลอัตโนมัติ</button>' : ''}${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"></div>
+    <div id="prquick" class="prdrop prquick"><div style="font-size:17px;font-weight:700">📋 แคปหน้าออเดอร์ แล้วกด Cmd + V ที่หน้านี้ได้เลย</div>
+      <div class="small muted">ระบบอ่านชื่อร้าน / เลขออเดอร์ / ยอด / ที่อยู่ แล้วบันทึกให้เองทันที — ไม่ต้องกดอะไรต่อ · หรือลากรูปมาวาง / <label style="display:inline;color:#2563EB;cursor:pointer;text-decoration:underline">เลือกไฟล์<input type="file" id="prqf" accept="image/*" multiple style="display:none"></label></div>
+      <div id="prqmsg" class="small" style="margin-top:6px"></div></div>
+    <div class="note small" style="margin-top:8px">หลังจากนั้นทุกอย่างอัตโนมัติ: 📧 อีเมล TechPOS (ส่งไป admin@localforyou.com) → ใส่เลขพัสดุให้เอง → 🚚 เช็ก timeline การส่งทุก 3 ชม.${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}${S.prMail && S.prMail.last_at ? '' : ' · <b>⚠️ ยังไม่ได้ตั้งค่าอ่านอีเมล</b>'}${prHint('')}</div>
     ${(() => { const q = (S.prQ || '').trim().toLowerCase();
       if (q) { const M = O.filter(o => [o.store_name, o.order_no, o.tracking_no, o.ship_to].join(' ').toLowerCase().includes(q));
         return M.length ? M.map(row).join('') : '<p class="muted small" style="margin-top:10px">ไม่พบร้าน / ออเดอร์ที่ค้นหา</p>'; }
@@ -4057,7 +4060,11 @@ function printerCard() {
     if (u.trim() && !/^https?:\/\//i.test(u.trim())) return toast('ลิงก์ต้องขึ้นต้นด้วย https://', true);
     const ok = await save(sb.from('content').upsert({ key: 'printer_shop_url', body: u.trim(), updated_at: new Date().toISOString() }, { onConflict: 'key' }), 'บันทึกลิงก์แล้ว');
     if (ok !== false) { const c = S.content.find(x => x.key === 'printer_shop_url'); if (c) c.body = u.trim(); else S.content.push({ key: 'printer_shop_url', body: u.trim() }); printerCard(); } };
-  $('#pradd').onclick = () => prModal(); box.querySelectorAll('[data-predit]').forEach(b => b.onclick = () => prModal(O.find(o => String(o.id) === b.dataset.predit)));
+  { const q = $('#prquick'); q.ondragover = e => { e.preventDefault(); q.classList.add('on'); }; q.ondragleave = () => q.classList.remove('on');
+    q.ondrop = e => { e.preventDefault(); q.classList.remove('on'); prQuick([...e.dataTransfer.files]); }; $('#prqf').onchange = e => prQuick([...e.target.files]); }
+  if (!window.__prPaste) { window.__prPaste = true; document.addEventListener('paste', e => {
+    if (S.tab !== 'tools' || !$('#prquick') || !$('#modal').classList.contains('hidden') || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
+    const f = [...((e.clipboardData || {}).files || [])].filter(x => /^image\//.test(x.type)); if (f.length) { e.preventDefault(); prQuick(f); } }); } box.querySelectorAll('[data-predit]').forEach(b => b.onclick = () => prModal(O.find(o => String(o.id) === b.dataset.predit)));
   box.querySelectorAll('[data-prdel]').forEach(b => b.onclick = async () => { const o = O.find(x => String(x.id) === b.dataset.prdel); if (!o) return;
     if (!confirm(`ลบออเดอร์ "${o.store_name || 'ยังไม่ใส่ชื่อร้าน'}"${o.order_no ? ' #' + o.order_no : ''} ถาวร? (กู้คืนไม่ได้)`)) return;
     const { error } = await sb.from('printer_orders').delete().eq('id', o.id); if (error) return toast(error.message, true); toast('ลบแล้ว'); await prLoad(); printerCard(); });
@@ -4068,6 +4075,30 @@ function printerCard() {
   if ($('#prkey')) $('#prkey').onclick = async () => { const k = prompt('วาง API key ของ 17TRACK (Security key จากหน้า API ของ 17TRACK)\nเว้นว่าง = ลบ key', ''); if (k === null) return;
     if (k.trim() && (/:\/\/|\s/.test(k.trim()) || k.trim().length < 20)) return toast('อันนี้ไม่ใช่ key — ต้องเป็นตัวอักษร/ตัวเลขยาวๆ ชุดเดียว (Security Key) ไม่ใช่ลิงก์', true);
     const { error } = await sb.rpc('track_key_set', { p_key: k.trim() }); if (error) return toast(error.message, true); toast(k.trim() ? 'บันทึก key แล้ว' : 'ลบ key แล้ว'); await prLoad(); printerCard(); };
+}
+/* paste an order screenshot → read → save straight away (merge by order no / tracking no) */
+async function prQuick(files) {
+  const msg = t => { const m = $('#prqmsg'); if (m) m.innerHTML = t; };
+  for (const f of files) {
+    msg('⏳ กำลังอ่านรูป… (ครั้งแรกอาจใช้ 10–20 วินาที)');
+    const r = await prReadImg(f); const keys = ['store_name', 'order_no', 'total', 'product', 'ship_to', 'tracking_no', 'shop_link'];
+    if (!keys.some(k => r[k]) && !r.status) { msg('⚠️ อ่านข้อมูลจากรูปนี้ไม่ได้ — ลองแคปให้เห็นชื่อร้าน / ที่อยู่ส่ง / ยอด ชัดๆ'); continue; }
+    const path = `printer/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
+    const up = await sb.storage.from('blocker-images').upload(path, f, { contentType: f.type });
+    if (r.tracking_no) r.tracking_no = r.tracking_no.replace(/\s+/g, '').toUpperCase();
+    const O = S.prOrders || [];
+    const hit = (r.order_no && O.find(o => o.order_no === r.order_no)) || (r.tracking_no && O.find(o => (o.tracking_no || '').toUpperCase() === r.tracking_no))
+      || (r.store_name && O.find(o => o.status !== 'Delivered' && !o.tracking_no && (o.store_name || '').toLowerCase() === r.store_name.toLowerCase()));
+    const rec = {}; keys.forEach(k => { if (r[k] && (!hit || !hit[k])) rec[k] = r[k]; });
+    ['status', 'track_desc', 'track_loc', 'eta'].forEach(k => { if (r[k]) rec[k] = r[k]; }); if (r.status === 'Delivered') rec.delivered_at = new Date().toISOString();
+    rec.images = ((hit && hit.images) || []).concat(up.error ? [] : [path]); rec.updated_at = new Date().toISOString();
+    const res = hit ? await sb.from('printer_orders').update(rec).eq('id', hit.id) : await sb.from('printer_orders').insert(Object.assign({ created_by: S.me.code, ordered_on: C.iso(C.today()) }, rec));
+    if (res.error) { msg('⚠️ บันทึกไม่ได้: ' + esc(res.error.message)); continue; }
+    const name = r.store_name || (hit && hit.store_name) || '(ยังไม่รู้ชื่อร้าน — กด ✏️ ใส่ได้)';
+    msg(`✅ ${hit ? 'อัปเดต' : 'บันทึก'}ออเดอร์ <b>${esc(name)}</b> แล้ว${r.order_no ? ' · #' + esc(r.order_no) : ''}${r.total ? ' · ' + esc(r.total) : ''}${r.tracking_no ? ' · 📦 ' + esc(r.tracking_no) : ''}`);
+    if (rec.tracking_no) sb.rpc('printer_track_now').then(() => setTimeout(async () => { await prLoad(); printerCard(); }, 9000));
+    await prLoad(); const keep = $('#prqmsg') ? $('#prqmsg').innerHTML : ''; printerCard(); msg(keep);
+  }
 }
 async function prMailSetup() {
   const { data, error } = await sb.rpc('printer_mail_cfg_get'); if (error || !data) return toast((error && error.message) || 'Manager only', true);
