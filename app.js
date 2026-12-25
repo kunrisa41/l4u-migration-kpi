@@ -4071,14 +4071,13 @@ const KEY_ = '${SB_KEY}';
 const TOKEN_ = '${data.token}';
 function checkTechPOS() {
   const items = [];
-  GmailApp.search('from:shopifyemail.com TechPOS newer_than:21d', 0, 40).forEach(t => t.getMessages().forEach(m => {
-    if (!/shopifyemail\\.com/i.test(m.getFrom())) return;
+  GmailApp.search('from:shopifyemail.com newer_than:30d', 0, 40).forEach(t => t.getMessages().forEach(m => {
+    if (!/shopifyemail\\.com/i.test(m.getFrom()) || !/techpos/i.test(m.getFrom() + ' ' + m.getSubject() + ' ' + m.getPlainBody().slice(0, 3000))) return;
     items.push({ id: m.getId(), subject: m.getSubject(), date: m.getDate().toISOString(), body: m.getPlainBody().slice(0, 8000) });
   }));
-  if (!items.length) return;
   const r = UrlFetchApp.fetch(URL_, { method: 'post', contentType: 'application/json', headers: { apikey: KEY_ },
     payload: JSON.stringify({ p_token: TOKEN_, p: items }), muteHttpExceptions: true });
-  console.log(r.getResponseCode() + ' ' + r.getContentText());
+  console.log('TechPOS emails found: ' + items.length + ' → ' + r.getResponseCode() + ' ' + r.getContentText());
 }
 function setup() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
