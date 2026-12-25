@@ -1026,3 +1026,4 @@ table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
 .prdet summary{cursor:pointer;color:#2563EB}.prdet[open]{background:#F8FAFC;border-radius:8px;padding:6px 8px}
 .prmore{margin-top:8px;border-top:1px solid #e2e8f0;padding-top:8px}.prmore>summary{cursor:pointer;font-weight:600;color:#1E293B}
 .prdonehd{margin:12px 0 0;font-weight:700;color:#16A34A;font-size:13px}
+.prthumb.prbig{width:110px;height:110px}

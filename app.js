@@ -4019,8 +4019,9 @@ function printerCard() {
         ${n ? `<div>📦 เลขพัสดุ <b>${esc(n)}</b>${o.carrier ? ' · ' + esc(o.carrier) : ''} · <a href="https://auspost.com.au/mypost/track/details/${encodeURIComponent(n)}" target="_blank" rel="noopener">Australia Post</a> · <a href="https://t.17track.net/en#nums=${encodeURIComponent(n)}" target="_blank" rel="noopener">17TRACK</a></div>` : ''}
         ${o.track_checked_at ? `<div class="muted">เช็กล่าสุด ${ago(o.track_checked_at)}</div>` : ''}
         ${ev.length ? `<div style="margin-top:4px"><b>เส้นทางพัสดุ</b>${ev.map(e => `<div>• ${e.t ? new Date(e.t).toLocaleString('th-TH') + ' — ' : ''}${esc(e.d || '')}${e.l ? ' (' + esc(e.l) + ')' : ''}</div>`).join('')}</div>` : ''}
-        ${o.notes ? `<div class="muted">หมายเหตุ: ${esc(o.notes)}</div>` : ''}</details></div>
-      <div class="prside">${(o.images || []).map(p => `<a target="_blank" rel="noopener"><img class="prthumb" data-bimgsrc="${esc(p)}" alt=""></a>`).join('')}
+        ${o.notes ? `<div class="muted">หมายเหตุ: ${esc(o.notes)}</div>` : ''}
+        ${(o.images || []).length ? `<div style="margin-top:6px"><b>รูปที่แนบ</b> <span class="muted">(กดที่รูปเพื่อดูขนาดเต็ม)</span><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${o.images.map(p => `<a target="_blank" rel="noopener"><img class="prthumb prbig" data-bimgsrc="${esc(p)}" alt=""></a>`).join('')}</div></div>` : ''}</details></div>
+      <div class="prside">
         ${o.shop_link ? `<a class="btn s" href="${esc(o.shop_link)}" target="_blank" rel="noopener">🛍️ เปิดใน Shop</a>` : ''}
         ${n ? `<button class="btn s" data-prchk="${o.id}">🔄 เช็กตอนนี้</button>` : ''}<button class="btn s" data-predit="${o.id}">✏️ แก้ / ใส่เลขพัสดุ</button>
         ${o.status !== 'Delivered' ? `<button class="btn s" data-prdone="${o.id}">✅ ได้รับแล้ว</button>` : ''}</div></div>`; };
@@ -4070,6 +4071,8 @@ function prModal(o) {
     if (!Object.keys(r).length) { const tk = t.replace(/\s+/g, '').toUpperCase(); if (/^[A-Z0-9]{10,30}$/.test(tk)) r.tracking_no = tk; }
     const got = []; Object.entries(r).forEach(([k, v]) => { const el = $('#pr_' + k); if (el && v) { el.value = v; got.push(k); } });
     $('#prmsg').innerHTML = got.length ? '✅ อ่านจากข้อความได้แล้ว' : '⚠️ ข้อความนี้ไม่มีข้อมูลออเดอร์ / เลขพัสดุ'; sum(); };
+  if ((o.images || []).length) { $('#prprev').innerHTML = o.images.map(p => `<a target="_blank" rel="noopener" title="รูปที่แนบไว้แล้ว"><img class="prthumb prbig" data-bimgsrc="${esc(p)}" alt=""></a>`).join('');
+    blkImgUrls(o.images).then(u => document.querySelectorAll('#prprev [data-bimgsrc]').forEach(im => { if (u[im.dataset.bimgsrc]) { im.src = u[im.dataset.bimgsrc]; im.parentElement.href = u[im.dataset.bimgsrc]; } })); }
   $('#prf').onchange = e => add([...e.target.files]);
   const dz = $('#prdrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('on'); }; dz.ondragleave = () => dz.classList.remove('on');
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove('on'); add([...e.dataTransfer.files]); };
