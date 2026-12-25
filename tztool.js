@@ -48,7 +48,7 @@ export function mountTzTool(host) {
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
         <select id="tzdir"><option value="s2t" ${ST.dir === 's2t' ? 'selected' : ''}>เวลาร้าน → เวลาไทย</option><option value="t2s" ${ST.dir === 't2s' ? 'selected' : ''}>เวลาไทย → เวลาร้าน</option></select>
         <input type="date" id="tzdate" value="${esc(ST.date)}"> ${(() => { const [h24, mm] = (ST.time || '13:00').split(':').map(Number), ap = h24 >= 12 ? 'PM' : 'AM', h12 = h24 % 12 || 12, m5 = Math.round((mm || 0) / 5) * 5 % 60;
-          return `<select id="tzh" style="width:auto;display:inline-block">${[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(h => `<option value="${h}" ${h === h12 ? 'selected' : ''}>${h}</option>`).join('')}</select> :
+          return `<select id="tzh" style="width:auto;display:inline-block">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(h => `<option value="${h}" ${h === h12 ? 'selected' : ''}>${h}</option>`).join('')}</select> :
           <select id="tzm" style="width:auto;display:inline-block">${Array.from({ length: 12 }, (_, i) => i * 5).map(m => `<option value="${m}" ${m === m5 ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}</select>
           <select id="tzap" style="width:auto;display:inline-block"><option ${ap === 'AM' ? 'selected' : ''}>AM</option><option ${ap === 'PM' ? 'selected' : ''}>PM</option></select>`; })()}
         </div>
