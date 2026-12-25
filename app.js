@@ -4063,7 +4063,8 @@ function printerCard() {
     if (S.tab !== 'tools' || !$('#prquick') || !$('#modal').classList.contains('hidden') || /INPUT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
     const f = [...((e.clipboardData || {}).files || [])].filter(x => /^image\//.test(x.type)); if (f.length) { e.preventDefault(); prQuick(f); } }); } box.querySelectorAll('[data-predit]').forEach(b => b.onclick = () => prModal(O.find(o => String(o.id) === b.dataset.predit)));
   box.querySelectorAll('[data-prdel]').forEach(b => b.onclick = async () => { const o = O.find(x => String(x.id) === b.dataset.prdel); if (!o) return;
-    if (!confirm(`ลบออเดอร์ "${o.store_name || 'ยังไม่ใส่ชื่อร้าน'}"${o.order_no ? ' #' + o.order_no : ''} ถาวร? (กู้คืนไม่ได้)`)) return;
+    const t = prompt(`ลบออเดอร์ "${o.store_name || 'ยังไม่ใส่ชื่อร้าน'}"${o.order_no ? ' #' + o.order_no : ''} ถาวร (กู้คืนไม่ได้)\n\nพิมพ์คำว่า DELETE เพื่อยืนยัน`, ''); if (t === null) return;
+    if (t.trim() !== 'DELETE') return toast('ไม่ได้ลบ — ต้องพิมพ์ DELETE (ตัวพิมพ์ใหญ่) ให้ตรง', true);
     const { error } = await sb.from('printer_orders').delete().eq('id', o.id); if (error) return toast(error.message, true); toast('ลบแล้ว'); await prLoad(); printerCard(); });
   box.querySelectorAll('[data-prdone]').forEach(b => b.onclick = async () => { await sb.from('printer_orders').update({ status: 'Delivered', delivered_at: new Date().toISOString() }).eq('id', b.dataset.prdone); await prLoad(); printerCard(); });
   box.querySelectorAll('[data-prchk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳ กำลังเช็ก…'; const { error } = await sb.rpc('printer_track_now'); if (error) return toast(error.message, true);
