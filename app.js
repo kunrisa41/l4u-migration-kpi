@@ -3994,14 +3994,18 @@ function printerCard() {
   const O = S.prOrders, act = O.filter(o => o.status !== 'Delivered' || (o.delivered_at && Date.now() - new Date(o.delivered_at) < 14 * C.DAY)), old = O.filter(o => !act.includes(o));
   const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : Math.round(m / 1440) + ' วันที่แล้ว'; };
   const row = o => { const [lab, col] = prSt(o.status); const n = (o.tracking_no || '').replace(/\s+/g, '');
+    const ev = o.track_events || [];
+    const latest = o.track_desc ? `📍 <b>${esc(o.track_desc)}</b>${o.track_loc ? ' — ' + esc(o.track_loc) : ''}${o.track_time ? ' <span class="muted">(' + new Date(o.track_time).toLocaleString('th-TH') + ')</span>' : ''}`
+      : n ? `<span class="muted">ℹ️ ${esc(o.track_err || 'รอข้อมูลจากขนส่ง')}</span>` : `<span style="color:#B45309">⏳ ยังไม่มีเลขพัสดุ — ได้เลขแล้วกด ✏️ แล้ว Cmd + V</span>`;
     return `<div class="prrow"><div class="prmain"><div><b>${esc(o.store_name || '(ยังไม่ใส่ชื่อร้าน)')}</b> <span class="prpill" style="background:${col}">${lab}</span></div>
-      <div class="small muted">สั่งวันที่ ${esc(o.ordered_on || '')}${o.order_no ? ' · ออเดอร์ #' + esc(o.order_no) : ''}${o.total ? ' · ' + esc(o.total) : ''}${o.product ? ' · ' + esc(o.product.slice(0, 70)) : ''}</div>
-      ${n ? `<div class="small">📦 เลขพัสดุ <b>${esc(n)}</b>${o.carrier ? ' · ' + esc(o.carrier) : ''} · <a href="https://auspost.com.au/mypost/track/details/${encodeURIComponent(n)}" target="_blank" rel="noopener">Australia Post</a> · <a href="https://t.17track.net/en#nums=${encodeURIComponent(n)}" target="_blank" rel="noopener">17TRACK</a></div>`
-        : `<div class="small" style="color:#B45309">⏳ ยังไม่มีเลขพัสดุ — พอร้านส่งของ เปิดแอป Shop ดูเลข แล้วกด ✏️ ใส่เลข หรือแนบรูปหน้า tracking</div>`}
-      ${o.track_desc ? `<div class="small">📍 ล่าสุด: ${esc(o.track_desc)}${o.track_loc ? ' — ' + esc(o.track_loc) : ''}${o.track_time ? ' <span class="muted">(' + new Date(o.track_time).toLocaleString('th-TH') + ')</span>' : ''}</div>` : ''}
-      ${o.track_err && !o.track_desc ? `<div class="small muted">ℹ️ ${esc(o.track_err)}</div>` : ''}
-      ${o.track_checked_at ? `<div class="small muted">เช็กล่าสุด ${ago(o.track_checked_at)}</div>` : ''}
-      ${o.track_events && o.track_events.length > 1 ? `<details class="small"><summary>ดูเส้นทางทั้งหมด (${o.track_events.length})</summary>${o.track_events.map(e => `<div>• ${e.t ? new Date(e.t).toLocaleString('th-TH') + ' — ' : ''}${esc(e.d || '')}${e.l ? ' (' + esc(e.l) + ')' : ''}</div>`).join('')}</details>` : ''}</div>
+      <div class="small">${latest}</div>
+      <details class="small prdet"><summary>ดูรายละเอียด${ev.length > 1 ? ` · เส้นทางทั้งหมด (${ev.length})` : ''}</summary>
+        <div class="muted">สั่งวันที่ ${esc(o.ordered_on || '-')}${o.order_no ? ' · ออเดอร์ #' + esc(o.order_no) : ''}${o.total ? ' · ' + esc(o.total) : ''}${o.product ? ' · ' + esc(o.product.slice(0, 80)) : ''}</div>
+        ${o.ship_to ? `<div class="muted">ส่งไปที่: ${esc(o.ship_to)}</div>` : ''}
+        ${n ? `<div>📦 เลขพัสดุ <b>${esc(n)}</b>${o.carrier ? ' · ' + esc(o.carrier) : ''} · <a href="https://auspost.com.au/mypost/track/details/${encodeURIComponent(n)}" target="_blank" rel="noopener">Australia Post</a> · <a href="https://t.17track.net/en#nums=${encodeURIComponent(n)}" target="_blank" rel="noopener">17TRACK</a></div>` : ''}
+        ${o.track_checked_at ? `<div class="muted">เช็กล่าสุด ${ago(o.track_checked_at)}</div>` : ''}
+        ${ev.length ? `<div style="margin-top:4px"><b>เส้นทางพัสดุ</b>${ev.map(e => `<div>• ${e.t ? new Date(e.t).toLocaleString('th-TH') + ' — ' : ''}${esc(e.d || '')}${e.l ? ' (' + esc(e.l) + ')' : ''}</div>`).join('')}</div>` : ''}
+        ${o.notes ? `<div class="muted">หมายเหตุ: ${esc(o.notes)}</div>` : ''}</details></div>
       <div class="prside">${(o.images || []).map(p => `<a target="_blank" rel="noopener"><img class="prthumb" data-bimgsrc="${esc(p)}" alt=""></a>`).join('')}
         ${o.shop_link ? `<a class="btn s" href="${esc(o.shop_link)}" target="_blank" rel="noopener">🛍️ เปิดใน Shop</a>` : ''}
         ${n ? `<button class="btn s" data-prchk="${o.id}">🔄 เช็กตอนนี้</button>` : ''}<button class="btn s" data-predit="${o.id}">✏️ แก้ / ใส่เลขพัสดุ</button>

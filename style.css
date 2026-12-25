@@ -1023,3 +1023,4 @@ table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
 .prdrop{border:2px dashed #cbd5e1;border-radius:12px;padding:12px;margin:8px 0;text-align:center}.prdrop.on{border-color:#2563EB;background:#EFF6FF}
 .prsum{margin:8px 0;font-size:13px;line-height:1.9}.prchip{display:inline-block;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:999px;padding:0 10px;margin:2px 2px 0 0}
 .prdrop{padding:22px 12px}
+.prdet summary{cursor:pointer;color:#2563EB}.prdet[open]{background:#F8FAFC;border-radius:8px;padding:6px 8px}
