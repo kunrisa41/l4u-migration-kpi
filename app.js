@@ -4009,7 +4009,7 @@ function printerCard() {
   const ago = t => { if (!t) return ''; const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม.ที่แล้ว' : Math.round(m / 1440) + ' วันที่แล้ว'; };
   const row = o => { const n = (o.tracking_no || '').replace(/\s+/g, ''); const [lab, col] = o.status === 'Ordered' && n ? ['📦 มีเลขพัสดุแล้ว', '#0EA5E9'] : prSt(o.status);
     const ev = o.track_events || [];
-    const latest = o.track_desc ? `📍 <b>${esc(o.track_desc)}</b>${o.track_loc ? ' — ' + esc(o.track_loc) : ''}${o.track_time ? ' <span class="muted">(' + new Date(o.track_time).toLocaleString('th-TH') + ')</span>' : ''}`
+    const latest = o.track_desc ? `📍 <b>${esc(o.track_desc)}</b>${o.track_loc ? ' — ' + esc(o.track_loc) : ''}${o.track_time ? ' <span class="muted">(' + new Date(o.track_time).toLocaleString('th-TH-u-ca-gregory', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' เวลาไทย)</span>' : ''}`
       : n ? `<span class="muted">ℹ️ ยังไม่มีข้อมูลจากขนส่ง — ถ้าหน้า Australia Post อัปเดตแล้ว แคปหน้านั้นแล้วกด ✏️ → Cmd + V</span>` : `<span style="color:#B45309">⏳ ยังไม่มีเลขพัสดุ — ได้เลขแล้วกด ✏️ แล้ว Cmd + V</span>`;
     return `<div class="prrow"><div class="prmain"><div><b>${esc(o.store_name || '(ยังไม่ใส่ชื่อร้าน)')}</b> <span class="prpill" style="background:${col}">${lab}</span></div>
       <div class="small">${latest}</div>${o.eta && o.status !== 'Delivered' ? `<div class="small">🗓️ คาดว่าถึง <b>${esc(o.eta)}</b></div>` : ''}
@@ -4025,12 +4025,19 @@ function printerCard() {
         ${n ? `<button class="btn s" data-prchk="${o.id}">🔄 เช็กตอนนี้</button>` : ''}<button class="btn s" data-predit="${o.id}">✏️ แก้ / ใส่เลขพัสดุ</button>
         ${o.status !== 'Delivered' ? `<button class="btn s" data-prdone="${o.id}">✅ ได้รับแล้ว</button>` : ''}</div></div>`; };
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="flex:1;margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>
-      ${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
+      ${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"><button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
     <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}</div>
-    ${O.length ? row(O[0]) : '<p class="muted small" style="margin-top:10px">ยังไม่มีออเดอร์เครื่องปริ้น</p>'}
-    ${O.length > 1 ? `<details class="prmore" ${S.prMore ? 'open' : ''}><summary>📂 ออเดอร์อื่นๆ (${O.length - 1})${act.length > 1 ? ` · ยังไม่ถึง ${act.filter(o => o !== O[0] && o.status !== 'Delivered').length}` : ''}</summary>${O.slice(1).map(row).join('')}</details>` : ''}</div>`;
+    ${(() => { const q = (S.prQ || '').trim().toLowerCase();
+      if (q) { const M = O.filter(o => [o.store_name, o.order_no, o.tracking_no, o.ship_to].join(' ').toLowerCase().includes(q));
+        return M.length ? M.map(row).join('') : '<p class="muted small" style="margin-top:10px">ไม่พบร้าน / ออเดอร์ที่ค้นหา</p>'; }
+      const open = O.filter(o => o.status !== 'Delivered'), done = O.filter(o => o.status === 'Delivered');
+      const top = open[0], rest = open.slice(1);
+      return (top ? row(top) : `<p class="muted small" style="margin-top:10px">${O.length ? '✅ ไม่มีออเดอร์ที่รอของ — ส่งถึงครบแล้ว' : 'ยังไม่มีออเดอร์เครื่องปริ้น'}</p>`)
+        + (rest.length || done.length ? `<details class="prmore" ${S.prMore ? 'open' : ''}><summary>📂 ออเดอร์อื่นๆ</summary>${rest.map(row).join('')}
+          ${done.length ? `<div class="prdonehd">✅ ส่งถึงแล้ว</div>${done.map(row).join('')}` : ''}</details>` : ''); })()}</div>`;
   { const ps = [...box.querySelectorAll('[data-bimgsrc]')].map(x => x.dataset.bimgsrc); if (ps.length) blkImgUrls(ps).then(u => box.querySelectorAll('[data-bimgsrc]').forEach(im => { if (u[im.dataset.bimgsrc]) { im.src = u[im.dataset.bimgsrc]; im.parentElement.href = u[im.dataset.bimgsrc]; } })); }
   { const d = box.querySelector('.prmore'); if (d) d.ontoggle = () => { S.prMore = d.open; }; }
+  $('#prq').oninput = e => { S.prQ = e.target.value; const pos = e.target.selectionStart; printerCard(); const n = $('#prq'); n.focus(); n.setSelectionRange(pos, pos); };
   $('#pradd').onclick = () => prModal(); box.querySelectorAll('[data-predit]').forEach(b => b.onclick = () => prModal(O.find(o => String(o.id) === b.dataset.predit)));
   box.querySelectorAll('[data-prdone]').forEach(b => b.onclick = async () => { await sb.from('printer_orders').update({ status: 'Delivered', delivered_at: new Date().toISOString() }).eq('id', b.dataset.prdone); await prLoad(); printerCard(); });
   box.querySelectorAll('[data-prchk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳ กำลังเช็ก…'; const { error } = await sb.rpc('printer_track_now'); if (error) return toast(error.message, true);
