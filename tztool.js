@@ -47,7 +47,7 @@ export function mountTzTool(host) {
         <div style="flex:1;min-width:220px">${tz ? `<div style="color:#15803D;font-weight:600">✓ ร้านอยู่เขตเวลา ${esc(ZL[tz] || tz)}</div><div class="small muted">หาเจอจาก ${esc(ST.why)}</div>` : (ST.txt ? '<div class="small" style="color:#B91C1C">หาเขตเวลาจากที่อยู่นี้ไม่เจอ — ใส่ที่อยู่เต็มที่มีรัฐ / postcode หรือชื่อเมือง เช่น “Waterloo NSW 2017”</div>' : '<div class="small muted">ระบบหาเขตเวลาให้เองจากรัฐ / postcode / เมือง</div>')}</div></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
         <select id="tzdir"><option value="s2t" ${ST.dir === 's2t' ? 'selected' : ''}>เวลาร้าน → เวลาไทย</option><option value="t2s" ${ST.dir === 't2s' ? 'selected' : ''}>เวลาไทย → เวลาร้าน</option></select>
-        <input type="date" id="tzdate" value="${esc(ST.date)}"> <input id="tztime" value="${esc(ST.time)}" placeholder="13:00 / 4pm" style="width:110px">
+        <input type="date" id="tzdate" value="${esc(ST.date)}"> <select id="tztime" style="width:auto;display:inline-block">${(() => { const o = []; for (let m = 0; m < 1440; m += 5) { const v = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); o.push(`<option value="${v}" ${v === ST.time ? 'selected' : ''}>${v}</option>`); } return o.join(''); })()}</select>
         ${['9:00', '10:00', '11:00', '13:00', '15:00', '16:00'].map(x => `<button class="btn s" data-tzq="${x}">${x}</button>`).join('')}</div>
       ${res}</div>`;
     const g = s => host.querySelector(s);
