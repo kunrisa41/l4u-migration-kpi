@@ -1015,3 +1015,9 @@ table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
 .rppdf .rpphs{font-size:12px;color:#475569;text-align:right}
 .rppdf .rpps{margin:14px 0 6px}.rppdf h3{margin:0 0 4px;font-size:16px;color:#1E293B}.rppdf .rppn{font-size:11px;color:#64748B;margin-bottom:4px}
 .rppdf table.rpt th{position:static;white-space:normal}.rppdf table.rpt{font-size:12px}
+/* Printer orders */
+.prrow{display:flex;gap:12px;justify-content:space-between;border-top:1px solid #e2e8f0;padding:10px 0;margin-top:6px;flex-wrap:wrap}
+.prmain{flex:1;min-width:280px;display:flex;flex-direction:column;gap:3px}.prside{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;max-width:420px}
+.prpill{color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap}
+.prthumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc}
+.prdrop{border:2px dashed #cbd5e1;border-radius:12px;padding:12px;margin:8px 0;text-align:center}.prdrop.on{border-color:#2563EB;background:#EFF6FF}
