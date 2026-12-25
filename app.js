@@ -3971,7 +3971,7 @@ const prHint = (n, open) => `<details class="small prhint" ${open ? 'open' : ''}
   ${PR_HINT.map(([c, L]) => `<div><b>${c}:</b> ${L.map((x, i) => `${i + 1}) ${esc(x)}`).join(' → ')}</div>`).join('')}</details>`;
 const prFc = o => { if (o.carrier_code) return o.carrier_code; try { return (JSON.parse(content('printer_carriers') || '{}')[prCountry(o)] || {}).code || ''; } catch { return ''; } };
 async function prLoad() { const x = await sb.from('printer_orders').select('*').order('created_at', { ascending: false }).limit(300); S.prOrders = x.data || [];
-  const k = await sb.rpc('track_key_status'); S.prKey = k.data || {}; }
+  const k = await sb.rpc('track_key_status'); S.prKey = k.data || {}; const m = await sb.rpc('printer_mail_status'); S.prMail = m.data || {}; }
 function prParse(txt) {
   const L = txt.split(/\n/).map(s => s.trim()).filter(Boolean), out = {};
   const ti = L.findIndex(l => /tracking\s*(number|no)/i.test(l));
@@ -4037,8 +4037,8 @@ function printerCard() {
         ${n ? `<button class="btn s" data-prchk="${o.id}">🔄 เช็กตอนนี้</button>` : ''}<button class="btn s" data-predit="${o.id}">✏️ แก้ / ใส่เลขพัสดุ</button>
         ${o.status !== 'Delivered' ? `<button class="btn s" data-prdone="${o.id}">✅ ได้รับแล้ว</button>` : ''}</div></div>`; };
   box.innerHTML = `<div class="card"><div class="row" style="align-items:center;gap:8px"><h2 style="margin:0">🖨️ สั่งเครื่องปริ้น — ติดตามการจัดส่ง</h2>${content('printer_shop_url') ? `<a class="btn s p" href="${esc(content('printer_shop_url'))}" target="_blank" rel="noopener">🛒 ไปหน้าสั่งเครื่องปริ้น</a>${isMgr() ? '<button class="btn s" id="prurl" title="เปลี่ยนลิงก์">✏️</button>' : ''}` : isMgr() ? '<button class="btn s" id="prurl">🛒 ใส่ลิงก์หน้าสั่งเครื่องปริ้น</button>' : ''}<div style="flex:1"></div>
-      ${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"><button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
-    <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}${prHint('')}</div>
+      ${isMgr() ? '<button class="btn s" id="prmail">📧 อ่านอีเมลอัตโนมัติ</button>' : ''}${isMgr() ? `<button class="btn s" id="prkey">🔑 17TRACK key ${S.prKey.set ? '✅' : '❌ ยังไม่ใส่'}</button>` : ''}<input id="prq" placeholder="🔎 ค้นหาชื่อร้าน / เลขพัสดุ" value="${esc(S.prQ || '')}" style="width:240px"><button class="btn p" id="pradd">+ เพิ่มออเดอร์ (แนบ screenshot)</button></div>
+    <div class="note small" style="margin-top:8px">แนบ screenshot หน้าที่สั่ง + รูป QR ของแอป Shop → ระบบอ่านเลขออเดอร์ / ยอด / ที่อยู่ / เลขพัสดุให้เอง · พอมีเลขพัสดุ ระบบเช็กสถานะให้ทุก 3 ชม. และแจ้งเข้า Google Chat เมื่อสถานะเปลี่ยน${S.prKey.set ? '' : ' · <b>⚠️ ยังไม่ได้ใส่ 17TRACK key ระบบจึงยังเช็กสถานะเองไม่ได้</b>'}${S.prMail && S.prMail.last_at ? ' · 📧 อ่านอีเมล TechPOS อัตโนมัติอยู่ (ได้เลขพัสดุเองเมื่อร้านส่งของ)' : ''}${prHint('')}</div>
     ${(() => { const q = (S.prQ || '').trim().toLowerCase();
       if (q) { const M = O.filter(o => [o.store_name, o.order_no, o.tracking_no, o.ship_to].join(' ').toLowerCase().includes(q));
         return M.length ? M.map(row).join('') : '<p class="muted small" style="margin-top:10px">ไม่พบร้าน / ออเดอร์ที่ค้นหา</p>'; }
@@ -4058,9 +4058,47 @@ function printerCard() {
   box.querySelectorAll('[data-prdone]').forEach(b => b.onclick = async () => { await sb.from('printer_orders').update({ status: 'Delivered', delivered_at: new Date().toISOString() }).eq('id', b.dataset.prdone); await prLoad(); printerCard(); });
   box.querySelectorAll('[data-prchk]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳ กำลังเช็ก…'; const { error } = await sb.rpc('printer_track_now'); if (error) return toast(error.message, true);
     setTimeout(async () => { await prLoad(); printerCard(); toast('เช็กแล้ว'); }, 9000); });
+  if ($('#prmail')) $('#prmail').onclick = () => prMailSetup();
   if ($('#prkey')) $('#prkey').onclick = async () => { const k = prompt('วาง API key ของ 17TRACK (Security key จากหน้า API ของ 17TRACK)\nเว้นว่าง = ลบ key', ''); if (k === null) return;
     if (k.trim() && (/:\/\/|\s/.test(k.trim()) || k.trim().length < 20)) return toast('อันนี้ไม่ใช่ key — ต้องเป็นตัวอักษร/ตัวเลขยาวๆ ชุดเดียว (Security Key) ไม่ใช่ลิงก์', true);
     const { error } = await sb.rpc('track_key_set', { p_key: k.trim() }); if (error) return toast(error.message, true); toast(k.trim() ? 'บันทึก key แล้ว' : 'ลบ key แล้ว'); await prLoad(); printerCard(); };
+}
+async function prMailSetup() {
+  const { data, error } = await sb.rpc('printer_mail_cfg_get'); if (error || !data) return toast((error && error.message) || 'Manager only', true);
+  const code = `// L4U — read TechPOS (Shopify) emails → printer tracking in Migration Tracker. Runs every 15 minutes.
+const URL_ = 'https://fpmlikgwjijgylszeiba.supabase.co/rest/v1/rpc/printer_mail_ingest';
+const KEY_ = '${SB_KEY}';
+const TOKEN_ = '${data.token}';
+function checkTechPOS() {
+  const items = [];
+  GmailApp.search('from:shopifyemail.com TechPOS newer_than:21d', 0, 40).forEach(t => t.getMessages().forEach(m => {
+    if (!/shopifyemail\\.com/i.test(m.getFrom())) return;
+    items.push({ id: m.getId(), subject: m.getSubject(), date: m.getDate().toISOString(), body: m.getPlainBody().slice(0, 8000) });
+  }));
+  if (!items.length) return;
+  const r = UrlFetchApp.fetch(URL_, { method: 'post', contentType: 'application/json', headers: { apikey: KEY_ },
+    payload: JSON.stringify({ p_token: TOKEN_, p: items }), muteHttpExceptions: true });
+  console.log(r.getResponseCode() + ' ' + r.getContentText());
+}
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('checkTechPOS').timeBased().everyMinutes(15).create();
+  checkTechPOS();
+}`;
+  openModal(`<h2>📧 ให้ระบบอ่านเลขพัสดุจากอีเมล TechPOS อัตโนมัติ</h2>
+    <div class="note small">${data.last_at ? `✅ ใช้งานอยู่ — อ่านอีเมลล่าสุด ${new Date(data.last_at).toLocaleString('th-TH-u-ca-gregory')}` : '⏳ ยังไม่ได้ติดตั้ง'}</div>
+    <ol class="small" style="line-height:1.9;padding-left:18px">
+      <li>เปิด Chrome ด้วยบัญชี Gmail <b>ที่ได้รับอีเมลจาก TechPOS</b> (อีเมลที่ใส่ตอนสั่งแบบ guest)</li>
+      <li>ไปที่ <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener"><b>script.google.com → New project</b></a></li>
+      <li>ลบโค้ดเดิมในหน้านั้นออกให้หมด แล้วกดปุ่ม <b>📋 Copy โค้ด</b> ด้านล่าง → วาง (Cmd + V) → กด 💾 Save</li>
+      <li>ด้านบน ช่องเลือกฟังก์ชัน เลือก <b>setup</b> แล้วกด <b>▶ Run</b> <b>ครั้งเดียว</b></li>
+      <li>Google จะถามสิทธิ์ → กด Review permissions → เลือกบัญชี → (ถ้าขึ้น "Google hasn't verified this app" กด Advanced → Go to … ) → Allow</li>
+      <li>เสร็จแล้ว ปิดได้เลย — ระบบจะอ่านอีเมลเองทุก 15 นาที กลับมาเปิดหน้านี้จะเห็น ✅ ใช้งานอยู่</li></ol>
+    <div class="small muted">ระบบอ่านแค่อีเมลจาก TechPOS (Shopify) เท่านั้น · เจอ "Order #…" จะจับคู่กับออเดอร์ที่วางไว้ (ถ้าไม่มี จะสร้างให้) · เจอเลขพัสดุจะใส่ให้แล้วเริ่มติดตามทันที · โค้ดนี้มีรหัสเฉพาะของทีม อย่าส่งต่อ</div>
+    <textarea readonly style="width:100%;height:140px;font-family:monospace;font-size:11px;margin-top:8px">${esc(code)}</textarea>
+    <div class="row" style="justify-content:flex-end;gap:8px;margin-top:10px"><button class="btn" id="pmx">ปิด</button><button class="btn p" id="pmcp">📋 Copy โค้ด</button></div>`);
+  $('#pmx').onclick = closeModal;
+  $('#pmcp').onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Copy แล้ว — ไปวางใน script.google.com'); } catch { toast('Copy ไม่ได้ — คลิกในกล่องแล้วกด Cmd+A, Cmd+C', true); } };
 }
 function prModal(o) {
   const isNew = !o; o = Object.assign({ ordered_on: C.iso(C.today()), images: [] }, o || {}); const files = [], extra = {};
