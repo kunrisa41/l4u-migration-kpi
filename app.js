@@ -4023,20 +4023,31 @@ function prModal(o) {
   const isNew = !o; o = Object.assign({ ordered_on: C.iso(C.today()), images: [] }, o || {}); const files = [];
   const F = [['store_name', 'ร้าน'], ['ordered_on', 'วันที่สั่ง'], ['order_no', 'เลขออเดอร์'], ['product', 'สินค้า'], ['total', 'ยอด'], ['ship_to', 'ส่งไปที่'], ['tracking_no', 'เลขพัสดุ (tracking)'], ['shop_link', 'ลิงก์จาก QR แอป Shop'], ['notes', 'หมายเหตุ']];
   openModal(`<h2>🖨️ ${isNew ? 'เพิ่มออเดอร์เครื่องปริ้น' : 'แก้ออเดอร์เครื่องปริ้น'}</h2>
-    <div id="prdrop" class="prdrop">📎 ลากรูปมาวาง / กด Cmd+V วางรูป / <label style="display:inline;color:#2563EB;cursor:pointer;text-decoration:underline">เลือกไฟล์<input type="file" id="prf" accept="image/*" multiple style="display:none"></label>
-      <div class="small muted">แนบ screenshot หน้าสั่งซื้อ, รูป QR แอป Shop, หรือหน้า tracking — ระบบอ่านแล้วเติมช่องด้านล่างให้</div><div id="prprev" class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"></div><div id="prmsg" class="small"></div></div>
+    <div id="prdrop" class="prdrop"><div style="font-size:18px;font-weight:700">📋 แคปจอ แล้วกด Cmd + V ที่หน้านี้ได้เลย</div>
+      <div class="small muted" style="margin-top:4px">วางได้ทั้งรูป (หน้าสั่งซื้อ, QR แอป Shop, หน้า tracking) และข้อความที่ copy มา — วางกี่รูปก็ได้ ระบบอ่านแล้วกรอกให้เอง<br>หรือลากรูปมาวาง / <label style="display:inline;color:#2563EB;cursor:pointer;text-decoration:underline">เลือกไฟล์<input type="file" id="prf" accept="image/*" multiple style="display:none"></label></div><div id="prprev" class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"></div><div id="prmsg" class="small"></div></div>
     <datalist id="prstores">${S.rests.map(r => `<option value="${esc(r.name)}">`).join('')}</datalist>
-    ${F.map(([k, l]) => `<label>${l}<input id="pr_${k}" ${k === 'store_name' ? 'list="prstores"' : ''} ${k === 'ordered_on' ? 'type="date"' : ''} value="${esc(o[k] || '')}"></label>`).join('')}
+    <label>ร้าน <span class="small muted">(ถ้ายังไม่รู้ เว้นไว้ก่อนได้)</span><input id="pr_store_name" list="prstores" value="${esc(o.store_name || '')}" placeholder="พิมพ์ชื่อร้าน แล้วเลือกจากรายการ"></label>
+    <div id="prsum" class="prsum"></div>
+    <details id="prdet" ${isNew ? '' : 'open'}><summary class="small">✏️ ดู / แก้ข้อมูลที่ระบบอ่านได้ (ปกติไม่ต้องแก้)</summary>
+    ${F.filter(([k]) => k !== 'store_name').map(([k, l]) => `<label>${l}<input id="pr_${k}" ${k === 'ordered_on' ? 'type="date"' : ''} value="${esc(o[k] || '')}"></label>`).join('')}</details>
     <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">${!isNew && isMgr() ? '<button class="btn r" id="prdel">ลบ</button><div style="flex:1"></div>' : ''}<button class="btn" id="prx">ยกเลิก</button><button class="btn p" id="prsave">บันทึก</button></div>`);
   const add = async list => { for (const f of list) { if (!/^image\//.test(f.type)) continue; files.push(f);
       const im = document.createElement('img'); im.src = URL.createObjectURL(f); im.className = 'prthumb'; $('#prprev').appendChild(im);
       $('#prmsg').textContent = '⏳ กำลังอ่านรูป… (ครั้งแรกอาจใช้ 10–20 วินาที)'; const r = await prReadImg(f); const got = [];
       Object.entries(r).forEach(([k, v]) => { const el = $('#pr_' + k); if (el && v && (!el.value || k === 'tracking_no')) { el.value = v; got.push({ shop_link: 'QR', tracking_no: 'เลขพัสดุ', order_no: 'เลขออเดอร์', total: 'ยอด', product: 'สินค้า', ship_to: 'ที่อยู่' }[k] || k); } });
-      $('#prmsg').innerHTML = got.length ? '✅ อ่านได้: ' + got.join(', ') + ' — ตรวจแล้วแก้ได้' : '⚠️ อ่านข้อมูลจากรูปนี้ไม่ได้ — ใส่เองได้'; } };
+      $('#prmsg').innerHTML = got.length ? '✅ อ่านได้: ' + got.join(', ') : '⚠️ อ่านข้อมูลจากรูปนี้ไม่ได้ — ลองแคปให้ชัดขึ้น หรือกด ✏️ ใส่เอง'; sum(); } };
+  const sum = () => { const v = k => ($('#pr_' + k) || {}).value; const it = [['order_no', 'ออเดอร์ #'], ['total', 'ยอด '], ['product', ''], ['ship_to', '📍 '], ['tracking_no', '📦 เลขพัสดุ '], ['shop_link', '🛍️ ลิงก์ Shop ']].filter(([k]) => v(k));
+    $('#prsum').innerHTML = it.length ? '<b>ข้อมูลที่ได้:</b> ' + it.map(([k, l]) => `<span class="prchip">${esc(l + (k === 'shop_link' ? '✓' : String(v(k)).slice(0, 60)))}</span>`).join(' ') : ''; };
+  sum();
+  const addText = t => { const r = prParse(t); const u = (t.match(/https?:\/\/\S+/) || [])[0]; if (u) r.shop_link = u;
+    if (!Object.keys(r).length) { const tk = t.replace(/\s+/g, '').toUpperCase(); if (/^[A-Z0-9]{10,30}$/.test(tk)) r.tracking_no = tk; }
+    const got = []; Object.entries(r).forEach(([k, v]) => { const el = $('#pr_' + k); if (el && v) { el.value = v; got.push(k); } });
+    $('#prmsg').innerHTML = got.length ? '✅ อ่านจากข้อความได้แล้ว' : '⚠️ ข้อความนี้ไม่มีข้อมูลออเดอร์ / เลขพัสดุ'; sum(); };
   $('#prf').onchange = e => add([...e.target.files]);
   const dz = $('#prdrop'); dz.ondragover = e => { e.preventDefault(); dz.classList.add('on'); }; dz.ondragleave = () => dz.classList.remove('on');
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove('on'); add([...e.dataTransfer.files]); };
-  const paste = e => { const f = [...(e.clipboardData || {}).files || []]; if (f.length) { e.preventDefault(); add(f); } }; document.addEventListener('paste', paste);
+  const paste = e => { const cd = e.clipboardData || {}; const f = [...cd.files || []]; if (f.length) { e.preventDefault(); add(f); return; }
+    const t = cd.getData && cd.getData('text'); if (t && !(e.target && e.target.tagName === 'INPUT')) { e.preventDefault(); addText(t); } }; document.addEventListener('paste', paste);
   const close = () => { document.removeEventListener('paste', paste); closeModal(); };
   $('#prx').onclick = close;
   if ($('#prdel')) $('#prdel').onclick = async () => { if (!confirm('ลบออเดอร์นี้ถาวร?')) return; await sb.from('printer_orders').delete().eq('id', o.id); close(); await prLoad(); printerCard(); };
