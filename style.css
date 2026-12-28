@@ -1035,3 +1035,6 @@ table.rpt tr.rptot td{font-weight:700;background:#F1F5F9}
 #prbox .prquick { border: 1px solid #CBD5E1; border-style: solid; border-radius: 10px; background: #fff; padding: 16px 12px; margin-top: 0; }
 #prbox .prquick.on { border-color: #2563EB; background: #EFF6FF; }
 .prlinks{gap:14px;align-items:center}.prlinks a{color:#94A3B8;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}.prlinks a:hover{color:#475569;text-decoration:underline}.prlinks a.prdl:hover{color:#DC2626}
+/* next queue list (Building Process) */
+.nqcard{padding:6px 10px;overflow:auto}.nqt{width:100%;border-collapse:collapse;font-size:13px}.nqt th{text-align:left;color:#64748B;font-weight:600;padding:6px 8px;border-bottom:1px solid #e2e8f0}
+.nqt td{padding:7px 8px;border-bottom:1px solid #f1f5f9;vertical-align:top}.nqtag{display:inline-block;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;margin:1px 2px 1px 0}.nqdone td{opacity:.55}
