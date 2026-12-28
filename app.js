@@ -2878,12 +2878,25 @@ function bindTicks() {
   if ($('#tkall')) $('#tkall').onclick = () => { const v = {}; FLOW_KEYS().forEach(k => v[k] = true); S.fTk = { store: S.flowStore, v }; apply(); saveTicks(); };
 }
 function flowImgs() { try { return JSON.parse(content('flow_images') || '{}'); } catch { return {}; } }
+function flowVideoCard(fv, url) {
+  const ch = fv.chapters || []; const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const firstA = (ch.find(c => c[1] === 'a') || [0])[0];
+  const list = (kind) => ch.filter(c => c[1] === kind).map(c => `<button class="fvch" data-fvt="${c[0]}"><b>${mm(c[0])}</b> ${esc(c[2])}</button>`).join('');
+  return `<div class="card fvcard"><div class="row" style="align-items:center;gap:8px"><h3 style="margin:0;flex:1">🎬 ดูวิดีโอตัวอย่าง: สร้างร้าน + ตรวจด้วย Recorder <small class="muted">${esc(fv.title || '')}</small></h3>
+    <span class="fvtag m">🛠 MANUAL BUILD 0:00–${mm(firstA)}</span><span class="fvtag a">🤖 AUDIT ${mm(firstA)}–จบ</span></div>
+    <div class="fvwrap"><video id="fvvid" controls preload="metadata" playsinline src="${url}"></video>
+    <div class="fvlist"><div class="fvh m">🛠 Manual build — สร้างร้านเอง</div>${list('m')}<div class="fvh a">🤖 Audit — LFY Recorder ตรวจ + แก้</div>${list('a')}</div></div>
+    <div class="small muted">กดหัวข้อทางขวาเพื่อข้ามไปช่วงนั้น · ข้อมูลลูกค้าในหน้า Stripe / รายการออเดอร์ถูกเบลอแล้ว · สำหรับทีมภายในเท่านั้น</div></div>`;
+}
 async function viewFlow() {
   const imgs = flowImgs(); const paths = Object.values(imgs).filter(Boolean);
   let urls = {};
   if (paths.length) { const { data } = await sb.storage.from('tools').createSignedUrls(paths, 3600); (data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
   const it = content('monday_it');
-  $('#main').innerHTML = `${wordingCard()}<div class="card flowhead"><div class="row" style="align-items:center"><div style="flex:1"><div class="small" style="font-weight:700;letter-spacing:.06em;color:#FCA5A5">ON-CALL CLIENT ONBOARDING</div>
+  let fv = null; try { fv = JSON.parse(content('live_flow_video') || 'null'); } catch { fv = null; }
+  let fvUrl = '';
+  if (fv && fv.path) { const { data } = await sb.storage.from('tools').createSignedUrl(fv.path, 3600 * 6); fvUrl = (data && data.signedUrl) || ''; }
+  $('#main').innerHTML = `${wordingCard()}${fvUrl ? flowVideoCard(fv, fvUrl) : ''}<div class="card flowhead"><div class="row" style="align-items:center"><div style="flex:1"><div class="small" style="font-weight:700;letter-spacing:.06em;color:#FCA5A5">ON-CALL CLIENT ONBOARDING</div>
       <h2 style="margin:2px 0;color:#fff;font-size:20px"><img src="img/app-icon.png" alt="" style="width:30px;height:30px;vertical-align:middle;margin-right:6px">LIVE PROJECT FLOW <small style="color:#CBD5E1">ขั้นตอนพาร้านเปิดระบบขณะอยู่ในสาย</small></h2>
       <div style="color:#E2E8F0">🚀 เป้าหมายจบสาย: <b>หน้ารับออเดอร์เปิดค้าง + เครื่องปริ้น Test print สำเร็จ + รับ Test order ได้</b></div></div>
       <button class="btn r" data-new="live">🔴 Record LIVE</button></div>
@@ -4187,4 +4200,10 @@ function prModal(o) {
     if (res.error) { b.disabled = false; b.textContent = 'บันทึก'; return toast(res.error.message, true); }
     close(); toast('บันทึกแล้ว'); if (rec.tracking_no && rec.tracking_no !== o.tracking_no) sb.rpc('printer_track_now').then(() => setTimeout(async () => { await prLoad(); printerCard(); }, 9000));
     await prLoad(); printerCard(); };
+}
+if (!window.__fvBound) { window.__fvBound = true;
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fvt]'); if (!b) return; const v = document.getElementById('fvvid'); if (!v) return;
+    v.currentTime = +b.dataset.fvt; v.play().catch(() => {}); v.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  document.addEventListener('timeupdate', e => { if (e.target.id !== 'fvvid') return; const t = e.target.currentTime; let on = null;
+    document.querySelectorAll('[data-fvt]').forEach(b => { if (+b.dataset.fvt <= t) on = b; b.classList.remove('on'); }); if (on) on.classList.add('on'); }, true);
 }
