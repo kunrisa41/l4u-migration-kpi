@@ -2746,7 +2746,8 @@ function credSide(c, all) {
 
 /* For customer: one message to copy and send to the store — introduction + every customer how-to clip (new clips are added automatically) */
 const AMIGO_YT_PLAYLIST = 'https://www.youtube.com/playlist?list=PLY99iIOarqZ8';
-function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: g.yt || (share && share.get && share.get(g.id)) })); }
+function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: g.yt || (share && share.get && share.get(g.id)) }))
+  .sort((a, b) => (a.g.id === 'restaurant-backend' ? 1 : 0) - (b.g.id === 'restaurant-backend' ? 1 : 0)); }
 function custList(all, lang) { return all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + (lang === 'th' ? ' นาที' : ' min') + ')' : ''}\n   ${x.u}`).flatMap((l, i) => i ? ['', l] : [l]); }
 const CUST_SUBJ = 'Welcome to your new Local For You ordering system · ยินดีต้อนรับสู่ระบบสั่งอาหารใหม่';
 /* formal email: English first, then Thai */
