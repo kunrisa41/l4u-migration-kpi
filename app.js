@@ -1977,13 +1977,19 @@ function viewRun() {
 window.addEventListener('hashchange', () => { if (/^#(run|blk|tab)=/.test(location.hash) && S.me) render(); });
 function recLog() {
   const runs = S.runs || []; const q = (S.rlQ || '').toLowerCase();
-  const list = runs.filter(r => !q || r.store_name.toLowerCase().includes(q)).slice(0, q ? 300 : 10);
+  /* show only the latest run per store (runs are already newest-first) so the same store isn't listed many times */
+  const seenStore = new Set();
+  const list = runs.filter(r => !q || r.store_name.toLowerCase().includes(q))
+    .filter(r => { const k = rkey(r.store_name); if (seenStore.has(k)) return false; seenStore.add(k); return true; })
+    .slice(0, q ? 300 : 10);
   const pctB = v => v === null || v === undefined ? '<span class="muted">–</span>' : `<b style="color:${v >= 100 ? 'var(--goodT)' : v >= 90 ? 'var(--warnT)' : 'var(--badT)'}">${v}%</b>`;
   const row = r => { const bad = (r.checks || []).filter(c => (c.status === 'FAIL' || c.status === 'REVIEW') && !hideCheck(c)); const open = S.rlOpen === r.id;
+    const fails = bad.filter(c => c.status === 'FAIL').length; const reviews = bad.length - fails;   /* FAIL = ต้องแก้จริง · REVIEW = แค่ให้คนตรวจเอง (ไม่ลดคะแนน) */
+    const resBadge = (fails || r.items_need_fixing) ? badge('ต้องแก้', 'bad') : reviews ? badge('ตรวจเอง ' + reviews, 'warn') : badge('✓ ผ่าน', 'good');
     const groups = {}; bad.forEach(c => { (groups[c.area || 'อื่นๆ'] = groups[c.area || 'อื่นๆ'] || []).push(c); });
     return `<tr class="clk" data-rl="${r.id}"><td class="small">${fmtDT(r.created_at)}</td><td><b>${esc(r.store_name)}</b></td><td class="small">${esc(r.mode || '')}</td><td class="small"><b>${esc(opName(r.operator))}</b>${recVerTag(r.version, r.created_at)}</td>
       <td class="num">${pctB(r.menu_percent)}${r.items_need_fixing ? `<div class="small">ต้องแก้ ${r.items_need_fixing}</div>` : ''}</td><td class="num">${pctB(r.backend_percent)}${bad.length ? `<div class="small">${bad.length} จุด</div>` : ''}</td><td class="num">${pctB(r.overall_percent)}</td>
-      <td>${bad.length || r.items_need_fixing ? badge('ต้องแก้', 'bad') : badge('✓ ผ่าน', 'good')}${pdfOf(r) ? ' <span title="มี PDF">📄</span>' : ''}</td><td class="small">${open ? '▲' : '▼'}</td></tr>
+      <td>${resBadge}${pdfOf(r) ? ' <span title="มี PDF">📄</span>' : ''}</td><td class="small">${open ? '▲' : '▼'}</td></tr>
       ${open ? `<tr><td colspan="9" style="background:#F8FAFC">${bad.length ? Object.entries(groups).map(([g, l]) => `<div class="sec" style="margin-top:6px">${esc(g)} (${l.length})</div><table class="small issues"><thead><tr><th></th><th>รายการ</th><th>OLD / ต้องเป็น</th><th>NEW ตอนนี้</th><th>ต้องทำ</th></tr></thead><tbody>
         ${l.slice(0, 80).map(c => `<tr><td>${c.status === 'FAIL' ? '❌' : '❓'}</td><td><b>${esc(c.field)}</b></td><td>${esc(String(c.old || '').replace(/\s*\(\+\s*Check@gmail\.com\)/i, ''))}</td><td>${ckNew(c)}</td><td>${ckAct(c)}</td></tr>`).join('')}</tbody></table>`).join('')
         : '<p class="small" style="color:var(--goodT)">✅ หลังบ้านตรงทุกจุดที่ตรวจ</p>'}${menuIssuesHtml(r)}
@@ -1992,7 +1998,7 @@ function recLog() {
       <input id="rlq" placeholder="ค้นหาชื่อร้าน" value="${esc(S.rlQ || '')}" style="width:220px"></div>
     <div class="tw" style="margin-top:10px"><table><thead><tr><th>วันที่</th><th>ร้าน</th><th>โหมด</th><th>โดย</th><th class="num">เมนู</th><th class="num">หลังบ้าน</th><th class="num">รวม</th><th>ผล</th><th></th></tr></thead><tbody>
     ${list.map(row).join('') || '<tr><td colspan="9" class="muted">ยังไม่มีผลตรวจ — ใช้ LFY Recorder V18.29 แล้วผลและ PDF จะขึ้นที่นี่เอง</td></tr>'}</tbody></table></div>
-    <div class="small muted" style="margin-top:6px">${q ? `พบ ${list.length} รายการ` : `แสดง ${list.length} รายการล่าสุด${runs.length > 10 ? ` จากทั้งหมด ${runs.length} · พิมพ์ชื่อร้านในช่องค้นหาเพื่อหาร้านอื่น` : ''}`}</div></div>`;
+    <div class="small muted" style="margin-top:6px">${q ? `พบ ${list.length} ร้าน (รันล่าสุดต่อร้าน)` : `แสดง ${list.length} ร้านล่าสุด (รันล่าสุดของแต่ละร้าน)${runs.length > 10 ? ` · พิมพ์ชื่อร้านในช่องค้นหาเพื่อหาร้านอื่น` : ''}`}</div></div>`;
 }
 function bindRecLog() {
   document.querySelectorAll('#main [data-dl]').forEach(b => b.onclick = e => { e.stopPropagation(); openReport(b.dataset.dl); });
