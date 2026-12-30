@@ -2492,7 +2492,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         <div class="seg"><button class="${mode === 'video' ? 'on' : ''}" data-amode="${g.id}" data-v="video">🎬 วิดีโอ</button><button class="${mode === 'doc' ? 'on' : ''}" data-amode="${g.id}" data-v="doc">📄 เอกสาร</button></div>
         ${mode === 'doc' ? `<button class="btn s" data-amprint="${g.id}">🖨️ พิมพ์ / PDF</button>` : ''}</div>
         ${mode === 'video' ? `<video class="amvid" id="amv-${g.id}" data-amvid="${esc(g.video)}" controls preload="metadata" playsinline></video>
-          <div class="small muted" style="margin-top:6px">ในวิดีโอมีคำอธิบายภาษาอังกฤษทุกขั้น · ถ้าอยากอ่านทีละขั้นเป็นภาษาไทยพร้อมรูป กด 📄 เอกสาร</div>`
+          <div class="row" style="margin-top:6px;gap:8px;align-items:center"><button class="btn s p" data-amdl data-amdlname="${esc(g.title)}">⬇️ ดาวน์โหลด (ชื่อวิดีโอ)</button><span class="small muted">ชื่อไฟล์จะเป็น "${esc(g.title)}.mp4" พร้อมอัปขึ้น YouTube · ในวิดีโอมีคำอธิบายภาษาอังกฤษทุกขั้น</span></div>`
           : `<div class="amtoc">${g.sections.map(sec => `<a href="#" data-amto="${g.id}-${sec.from}">${esc(sec.t)}</a>`).join('')}</div>${doc}`}</div>`; };
     const docCard = d => { const lang = st['doc-' + d.id] || 'th';
       return `<div class="card amguide aud-${d.aud || 'internal'}" id="amg-${d.id}">${audBar(d)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">${d.icon} ${esc(d.title)} <small>${esc(d.sub)}</small></h2>
@@ -2500,7 +2500,8 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a>` : ''}</div>
         ${d.callout ? `<div class="amcallout">${d.callout}</div>` : ''}
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
-          <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video></div>` : ''}
+          <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video>
+          <div class="row" style="margin-top:6px;gap:8px;align-items:center"><button class="btn s p" data-amdl data-amdlname="${esc(d.videoTitle || d.title || 'video')}">⬇️ ดาวน์โหลด (ชื่อวิดีโอ)</button><span class="small muted">ชื่อไฟล์จะเป็น "${esc(d.videoTitle || d.title || 'video')}.mp4"</span></div></div>` : ''}
         ${(() => { const exs = (d.extras || []).map((x, xi) => { const P = x.pages.map(p => Array.isArray(p) ? p : ['', p]); const k = 'ex-' + d.id + '-' + xi; const cur = Math.min(+(st[k] || 0), P.length - 1);
           const show = x.tabs ? [P[cur]] : P;
           return `<div class="amextra"><div class="row" style="align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 4px"><h3 class="amsec" style="flex:1;margin:0">${esc(x.title)} <small>เพิ่ม ${esc(x.added)}</small></h3>
@@ -2636,6 +2637,15 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
     getUrls([...new Set(els.map(e => e.dataset.amimg || e.dataset.amvid || e.dataset.amopen))]).then(U => els.forEach(e => { const u = U[e.dataset.amimg || e.dataset.amvid || e.dataset.amopen]; if (!u) return; if (e.tagName === 'A') { e.href = u; return; }
       if (e.tagName === 'IMG') { e.src = u; e.onclick = () => window.open(u, '_blank'); } else e.src = u; })).catch(() => { });
+    /* download a clip with the video's TITLE as the file name (for uploading to YouTube) */
+    el.querySelectorAll('[data-amdl]').forEach(b => { const orig = b.innerHTML; b.onclick = async () => {
+      const vid = (b.closest('.amguide, .amdocvid') || b.parentElement.parentElement).querySelector('video.amvid'); const src = vid && vid.getAttribute('src');
+      if (!src) { alert('วิดีโอยังโหลดไม่เสร็จ รอสักครู่แล้วลองใหม่'); return; }
+      const name = (b.dataset.amdlname || 'video').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() + '.mp4';
+      b.disabled = true; b.innerHTML = '⏳ กำลังเตรียมไฟล์...';
+      try { const r = await fetch(src); const blob = await r.blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); b.innerHTML = '✅ ดาวน์โหลดแล้ว'; }
+      catch (err) { b.innerHTML = orig; alert('ดาวน์โหลดไม่สำเร็จ ลองใหม่อีกครั้ง'); return; }
+      finally { b.disabled = false; setTimeout(() => { b.innerHTML = orig; }, 2500); } }; });
     const vq = el.querySelector('#vlq'); if (vq) vq.oninput = e => { st.libQ = e.target.value; const pos = e.target.selectionStart; const y = window.scrollY; draw(); window.scrollTo(0, y); const n = el.querySelector('#vlq'); n.focus(); n.setSelectionRange(pos, pos); };
     el.querySelectorAll('[data-vllv]').forEach(b => b.onclick = () => { st.libLv = b.dataset.vllv; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-vlplay]').forEach(b => b.onclick = () => { const id = b.dataset.vlplay; st.libOpen = st.libOpen === id ? null : id; const d = b.closest('details'); if (d) st.libOpenMod = d.dataset.vlmod; const y = window.scrollY; draw(); window.scrollTo(0, y); });
