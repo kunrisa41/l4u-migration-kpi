@@ -926,6 +926,7 @@ export const AMIGO_GUIDES = [
 "title": "How to Set Busy Mode",
 "sub": "ร้านยุ่ง ออเดอร์เยอะ → เพิ่มเวลาเตรียมอาหารชั่วคราว ลูกค้าเห็นเวลารับ/ส่งที่นานขึ้น · มีเสียงบรรยาย (ตัวอย่าง: Siam Orchid)",
 "video": "amigo/busy-mode/video-c1.mp4",
+"yt": "https://youtu.be/At-QTUUo5Y0",
 "mins": 1,
 "sections": [
 {
@@ -984,6 +985,7 @@ export const AMIGO_GUIDES = [
 "title": "How to Use Your Restaurant Admin (Backend)",
 "sub": "สำหรับส่งร้าน · พาดูหลังบ้านทั้งหมด: ยอดขาย · รายงาน · เมนู · โปรโมชัน · เวลาเปิด-ปิด · การจ่ายเงิน · แก้เว็บไซต์",
 "video": "amigo/restaurant-backend/video-c1.mp4",
+"yt": "https://youtu.be/5YYYEe7JJ8s",
 "mins": 3,
 "sections": [
 {
@@ -2020,6 +2022,7 @@ export const AMIGO_GUIDES = [
 "title": "How to Mark a Dish Sold Out (Order Inbox)",
 "sub": "สำหรับส่งร้าน · ตั้งเมนูหมด / เปิดขายอีกครั้งจากแท็บเล็ต: Menu → Show items → กดสวิตช์ In Stock / Out of Stock",
 "video": "amigo/sold-out/video-c1.mp4",
+"yt": "https://youtu.be/YmXfTlY_uko",
 "mins": 1,
 "sections": [
 {
@@ -2088,6 +2091,7 @@ export const AMIGO_GUIDES = [
 "title": "Connect a Receipt Printer (Order Inbox)",
 "sub": "สำหรับส่งร้าน · เชื่อมเครื่องปริ้นใบเสร็จกับแอป Order Inbox: Printer settings → Allow → เลือกเครื่องปริ้น → ขนาดกระดาษ → Test print → ปริ้นออเดอร์",
 "video": "amigo/printer-connect/video-c1.mp4",
+"yt": "https://youtu.be/c2AIMivK9cM",
 "mins": 2,
 "sections": [
 {
@@ -2197,6 +2201,7 @@ export const AMIGO_GUIDES = [
 "title": "Delivery Orders with FIRST (3rd-party Delivery)",
 "sub": "สำหรับส่งร้าน · ร้านจะเห็นอะไรเมื่อมีออเดอร์ Delivery ผ่าน FIRST: รับออเดอร์ · เวลาเตรียม · คนขับ · สถานะ · ถ้า FIRST ยกเลิก",
 "video": "amigo/first-delivery/video-c1.mp4",
+"yt": "https://youtu.be/BZ-6oFlKeGM",
 "mins": 3,
 "sections": [
 {
@@ -2478,11 +2483,12 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
   if (el && !el.__amsh) { el.__amsh = true; el.addEventListener('click', async e => { const b = e.target.closest('[data-amsh]'); if (!b) return;
     try { await navigator.clipboard.writeText(b.dataset.amsh); const o = b.dataset.lbl || (b.dataset.lbl = b.innerHTML); b.innerHTML = '✓ คัดลอกแล้ว'; b.classList.add('amcopied'); setTimeout(() => { b.innerHTML = o; b.classList.remove('amcopied'); }, 1500); } catch (err) { prompt('คัดลอก', b.dataset.amsh); } }); }
   const draw = () => {
-    const audBar = g => { if (st.pub) return ''; const cust = g.aud === 'customer'; const u = share && share.get(g.id);
+    const audBar = g => { if (st.pub) return ''; const cust = g.aud === 'customer'; const manual = share && share.get(g.id); const u = g.yt || manual; const isYt = !!u && /youtu\.?be/.test(u); const src = isYt ? 'YouTube' : 'Drive';
       return `<div class="audbar ${cust ? 'cust' : 'int'}"><span class="audtag">${cust ? '🤝 FOR CUSTOMER · ส่งให้ร้านได้' : '🔒 INTERNAL · ทีมใช้ตั้งค่า ห้ามส่งให้ร้าน'}</span>
-        ${u ? `<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">▶ เปิดวิดีโอใน Drive${cust ? '' : ' (เฉพาะทีม)'}</a><button class="btn s ${cust ? 'p' : ''}" data-amsh="${esc(u)}">🔗 Copy ลิงก์${cust ? 'ส่งร้าน' : ' (ภายใน)'}</button>`
-          : `<span class="small">ยังไม่มีลิงก์ Drive</span>`}
-        ${share && share.mgr ? `<button class="btn s" data-amshset="${esc(g.id)}">✏️ ${u ? 'แก้' : 'ใส่'}ลิงก์ Drive</button>` : ''}</div>`; };
+        ${u ? `<a class="btn s" href="${esc(u)}" target="_blank" rel="noopener">▶ เปิดใน ${src}${cust ? '' : ' (เฉพาะทีม)'}</a><button class="btn s ${cust ? 'p' : ''}" data-amsh="${esc(u)}">🔗 Copy ลิงก์${cust ? 'ส่งร้าน' : ' (ภายใน)'}${isYt ? ' (YouTube)' : ''}</button>`
+          : `<span class="small">ยังไม่มีลิงก์</span>`}
+        ${g.yt && manual ? `<a class="btn s" href="${esc(manual)}" target="_blank" rel="noopener" title="ลิงก์ Drive ที่ตั้งไว้เอง">Drive</a>` : ''}
+        ${share && share.mgr ? `<button class="btn s" data-amshset="${esc(g.id)}">✏️ ${manual ? 'แก้' : 'ใส่'}ลิงก์ Drive</button>` : ''}</div>`; };
     const guide = g => { const mode = st[g.id] || 'video';
       const step = s => `<div class="amstep" id="amst-${g.id}-${s.n}"><div class="amnum">${s.n}</div><div class="ambody"><div class="amt">${esc(s.t)}</div><div class="amd">${esc(s.d)}</div>
         <div class="amen">${esc(s.en)} — ${esc(s.ed)}</div>
@@ -2687,7 +2693,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       share.creds(pw).then(r => { st.creds = r || []; }).catch(x => { st.credErr = String(x.message || x); }).finally(() => { st.credLoading = false; draw(); }); });
     el.querySelectorAll('[data-amaud]').forEach(b => b.onclick = () => { st.aud = b.dataset.amaud; draw(); });
     el.querySelectorAll('[data-amshset]').forEach(b => b.onclick = async () => { const id = b.dataset.amshset; const v = prompt('วางลิงก์ Google Drive ของวิดีโอนี้ (ตั้งค่า Anyone with the link → Viewer แล้ว) · เว้นว่าง = ลบลิงก์', share.get(id) || ''); if (v === null) return;
-      if (v.trim() && !/^https:\/\/(drive|docs)\.google\.com\//.test(v.trim())) return alert('ต้องเป็นลิงก์ Google Drive'); await share.set(id, v.trim()); const y = window.scrollY; draw(); window.scrollTo(0, y); });
+      if (v.trim() && !/^https:\/\/((drive|docs)\.google\.com\/|(www\.)?youtu)/.test(v.trim())) return alert('ต้องเป็นลิงก์ Google Drive หรือ YouTube'); await share.set(id, v.trim()); const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amlang]').forEach(b => b.onclick = () => { st['doc-' + b.dataset.amlang] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amex]').forEach(b => b.onclick = () => { st[b.dataset.amex] = +b.dataset.i; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     el.querySelectorAll('[data-amode]').forEach(b => b.onclick = () => { st[b.dataset.amode] = b.dataset.v; const y = window.scrollY; draw(); window.scrollTo(0, y); });
@@ -2739,7 +2745,8 @@ function credSide(c, all) {
 }
 
 /* For customer: one message to copy and send to the store — introduction + every customer how-to clip (new clips are added automatically) */
-function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: share && share.get && share.get(g.id) })); }
+const AMIGO_YT_PLAYLIST = 'https://www.youtube.com/playlist?list=PLY99iIOarqZ8';
+function custClips(share) { return AMIGO_GUIDES.filter(g => g.aud === 'customer').map(g => ({ g, u: g.yt || (share && share.get && share.get(g.id)) })); }
 function custList(all, lang) { return all.map((x, i) => `${i + 1}. ${x.g.title}${x.g.mins ? ' (' + x.g.mins + (lang === 'th' ? ' นาที' : ' min') + ')' : ''}\n   ${x.u}`).flatMap((l, i) => i ? ['', l] : [l]); }
 const CUST_SUBJ = 'Welcome to your new Local For You ordering system · ยินดีต้อนรับสู่ระบบสั่งอาหารใหม่';
 /* formal email: English first, then Thai */
@@ -2749,12 +2756,14 @@ function custEmailText(share, name) {
     'Congratulations! 🎉 Your restaurant has been successfully upgraded to the new Local For You online ordering system, and everything is ready to use.', '',
     'From now on, new orders will arrive in the Order Inbox app on your restaurant\'s tablet. Please keep the app open, and keep the tablet charged and connected to the internet, so you never miss an order.', '',
     'To help your team get started, we have prepared short how-to videos (1–3 minutes each):', '', ...custList(all, 'en'), '',
+    `▶ Watch them all in one place: ${AMIGO_YT_PLAYLIST}`, '',
     'If you have any questions or need help at any time, simply reply to this email or message us on our usual chat. Our team is always happy to help.', '',
     'Thank you for choosing Local For You. We look forward to supporting your restaurant.', '', 'Kind regards,', 'Local For You Support Team', '', '———', '',
     `เรียน ทีมร้าน${hi ? ' ' + hi : ''}`, '',
     'ขอแสดงความยินดีค่ะ 🎉 ทางร้านได้อัปเกรดเป็นระบบสั่งอาหารออนไลน์ใหม่ของ Local For You เรียบร้อยแล้ว และพร้อมใช้งานได้ทันทีค่ะ', '',
     'ตั้งแต่นี้ไป ออเดอร์ใหม่จะเข้ามาที่แอป Order Inbox บนแท็บเล็ตของร้าน รบกวนเปิดแอปค้างไว้ ชาร์จแบตเตอรี่และเชื่อมต่ออินเทอร์เน็ตไว้เสมอ เพื่อไม่ให้พลาดออเดอร์นะคะ', '',
     'เพื่อให้ทีมของร้านเริ่มใช้งานได้ง่ายขึ้น เราได้เตรียมวิดีโอสอนการใช้งานสั้นๆ ไว้ให้ (คลิปละ 1–3 นาที):', '', ...custList(all, 'th'), '',
+    `▶ ดูคลิปทั้งหมดรวมที่เดียว: ${AMIGO_YT_PLAYLIST}`, '',
     'หากมีคำถามหรือต้องการความช่วยเหลือ สามารถตอบกลับอีเมลนี้หรือทักแชทมาได้ตลอดเลยค่ะ ทีมงานยินดีช่วยเหลือเสมอ', '',
     'ขอบคุณที่ไว้วางใจ Local For You ค่ะ', '', 'ด้วยความเคารพ', 'ทีม Local For You Support'].join('\n');
 }
@@ -2786,7 +2795,8 @@ Local For You Support`
 };
 function custMsgText(share, name, lang) {
   const all = custClips(share).filter(x => x.u); const hi = String(name || '').trim();
-  const clips = custList(all, lang).join('\n'); const nameTok = hi ? ' ' + hi : '';
+  const pl = (lang === 'th' ? '▶ ดูคลิปทั้งหมดรวมที่เดียว: ' : '▶ Watch them all in one place: ') + AMIGO_YT_PLAYLIST;
+  const clips = custList(all, lang).join('\n') + '\n\n' + pl; const nameTok = hi ? ' ' + hi : '';
   const tpl = (share && share.tpl && share.tpl('cust_' + lang)) || CUST_DEF[lang];
   return tpl.replace(/{name}/g, nameTok).replace(/{clips}/g, clips);
 }
