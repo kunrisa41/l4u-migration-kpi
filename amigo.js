@@ -2491,7 +2491,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
       return `<div class="card amguide aud-${g.aud || 'internal'}" id="amg-${g.id}">${audBar(g)}<div class="row" style="align-items:center;gap:10px;flex-wrap:wrap"><h2 style="flex:1;margin:0">📘 ${esc(g.title)} <small>${esc(g.sub)} · ${g.steps.length} ขั้นตอน · วิดีโอ ${g.mins} นาที</small></h2>
         <div class="seg"><button class="${mode === 'video' ? 'on' : ''}" data-amode="${g.id}" data-v="video">🎬 วิดีโอ</button><button class="${mode === 'doc' ? 'on' : ''}" data-amode="${g.id}" data-v="doc">📄 เอกสาร</button></div>
         ${mode === 'doc' ? `<button class="btn s" data-amprint="${g.id}">🖨️ พิมพ์ / PDF</button>` : ''}</div>
-        ${mode === 'video' ? `<video class="amvid" id="amv-${g.id}" data-amvid="${esc(g.video)}" controls preload="metadata" playsinline></video>
+        ${mode === 'video' ? `<video class="amvid" id="amv-${g.id}" data-amvid="${esc(g.video)}" controls controlsList="nodownload" disablePictureInPicture preload="metadata" playsinline></video>
           <div class="row" style="margin-top:6px;gap:8px;align-items:center"><button class="btn s p" data-amdl data-amdlname="${esc(g.title)}">⬇️ ดาวน์โหลด (ชื่อวิดีโอ)</button><span class="small muted">ชื่อไฟล์จะเป็น "${esc(g.title)}.mp4" พร้อมอัปขึ้น YouTube · ในวิดีโอมีคำอธิบายภาษาอังกฤษทุกขั้น</span></div>`
           : `<div class="amtoc">${g.sections.map(sec => `<a href="#" data-amto="${g.id}-${sec.from}">${esc(sec.t)}</a>`).join('')}</div>${doc}`}</div>`; };
     const docCard = d => { const lang = st['doc-' + d.id] || 'th';
@@ -2500,7 +2500,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
         <a class="btn s" data-amopen="${esc(d.img[lang])}" href="#" target="_blank" rel="noopener">🔍 เปิดเต็มจอ / ดาวน์โหลด</a>` : ''}</div>
         ${d.callout ? `<div class="amcallout">${d.callout}</div>` : ''}
         ${d.video ? `<div class="amdocvid"><div class="small" style="margin:4px 0 6px"><b>🎬 ${esc(d.videoTitle || 'วิดีโอ')}</b>${d.guide ? ` · <a href="#" data-amto-guide="${esc(d.guide)}">📘 ดูแบบทีละขั้น (ภาษาไทย)</a>` : ''}</div>
-          <video class="amvid" data-amvid="${esc(d.video)}" controls preload="metadata" playsinline></video>
+          <video class="amvid" data-amvid="${esc(d.video)}" controls controlsList="nodownload" disablePictureInPicture preload="metadata" playsinline></video>
           <div class="row" style="margin-top:6px;gap:8px;align-items:center"><button class="btn s p" data-amdl data-amdlname="${esc(d.videoTitle || d.title || 'video')}">⬇️ ดาวน์โหลด (ชื่อวิดีโอ)</button><span class="small muted">ชื่อไฟล์จะเป็น "${esc(d.videoTitle || d.title || 'video')}.mp4"</span></div></div>` : ''}
         ${(() => { const exs = (d.extras || []).map((x, xi) => { const P = x.pages.map(p => Array.isArray(p) ? p : ['', p]); const k = 'ex-' + d.id + '-' + xi; const cur = Math.min(+(st[k] || 0), P.length - 1);
           const show = x.tabs ? [P[cur]] : P;
