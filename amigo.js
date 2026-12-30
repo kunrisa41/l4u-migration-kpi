@@ -2637,7 +2637,7 @@ export function mountGuides(el, getUrls, st = {}, getLib, share) {
     el.querySelectorAll('[data-cmtplcancel]').forEach(b => b.onclick = () => { st.cmEdit = null; rdraw(); });
     el.querySelectorAll('[data-cmtplsave]').forEach(b => b.onclick = async () => { const ta = el.querySelector('#cmtpl'); if (!ta || !share || !share.saveTpl) return; const ok = await share.saveTpl('cust_' + b.dataset.cmtplsave, ta.value); if (ok) { st.cmEdit = null; rdraw(); } });
     el.querySelectorAll('[data-cmtplreset]').forEach(b => b.onclick = async () => { if (!share || !share.delTpl) return; if (!confirm('คืนค่าข้อความเริ่มต้น?')) return; const ok = await share.delTpl('cust_' + b.dataset.cmtplreset); if (ok) { st.cmEdit = null; rdraw(); } });
-    { const ids = ['upcontact', 'upstore', 'upsender', 'upsite']; ids.forEach(id => { const n = el.querySelector('#' + id); if (n) n.oninput = () => { st[id] = n.value; const t = upgMsgText(st, st.upLang || 'th', share); const ta = el.querySelector('#uptext'); if (ta) ta.value = t; el.querySelectorAll('[data-upcopy]').forEach(b => b.dataset.amsh = t); }; }); }
+    { const ids = ['upcontact', 'upstore', 'upsender', 'upsite', 'upemail']; ids.forEach(id => { const n = el.querySelector('#' + id); if (n) n.oninput = () => { st[id] = n.value; const t = upgMsgText(st, st.upLang || 'th', share); const ta = el.querySelector('#uptext'); if (ta) ta.value = t; el.querySelectorAll('[data-upcopy]').forEach(b => b.dataset.amsh = t); }; }); }
     el.querySelectorAll('[data-cmlang]').forEach(b => b.onclick = () => { st.custLang = b.dataset.cmlang; const y = window.scrollY; draw(); window.scrollTo(0, y); });
     { const n = el.querySelector('#cmname'); if (n) n.oninput = () => { st.custName = n.value; const t = custMsgText(share, n.value, st.custLang || 'en'); const ta = el.querySelector('#cmtext'); if (ta) ta.value = t; el.querySelectorAll('[data-cmcopy]').forEach(b => b.dataset.amsh = t); const m = custEmailText(share, n.value); el.querySelectorAll('[data-cmmail]').forEach(b => b.dataset.amsh = m); const g = el.querySelector('#cmgmail'); if (g) g.href = 'https://mail.google.com/mail/?view=cm&fs=1&su=' + encodeURIComponent(CUST_SUBJ) + '&body=' + encodeURIComponent(m); }; }
     const els = [...el.querySelectorAll('[data-amimg],[data-amvid],[data-amopen]')];
@@ -2823,6 +2823,7 @@ function custMsgCard(share, st) {
 
 /* 📣 Upgrade invitation message (TH / EN) — copy and send to the store, shown above Building Process */
 const UPG_IOS = 'https://apps.apple.com/th/app/order-inbox-orders/id6813492152?l=th';
+const UPG_PASS = 'Localeats@1';
 const UPG_DEF = {
   th: `สวัสดีค่ะ {hon}{contact} 😊 {sender}จากทีมอัปเกรดระบบนะคะ
 มีข่าวดีมาบอกค่ะ ร้าน {store} ได้คิวอัปเกรดเป็นระบบและเว็บไซต์ใหม่แล้วนะคะ ✨
@@ -2835,6 +2836,10 @@ const UPG_DEF = {
 📲 ถ้าสะดวก โหลดแอปรับออเดอร์ "Order Inbox" ลงเครื่องที่ร้านใช้รับออเดอร์ไว้ก่อนได้เลยนะคะ
 Android: {play}
 iPhone/iPad: {ios}
+
+🔑 ข้อมูลเข้าสู่ระบบใหม่ของร้านค่ะ
+Username (อีเมล): {user}
+Password: {pass}
 
 ขอบคุณมากนะคะ 🙏`,
   en: `Hi {contact} 😊 It's {sender} from the system upgrade team!
@@ -2849,12 +2854,22 @@ Which day and time this week suits you and the restaurant? 😊
 Android: {play}
 iPhone/iPad: {ios}
 
+🔑 Your new system login:
+Username (email): {user}
+Password: {pass}
+
 Thanks so much 🙏`
 };
 function upgMsgText(st, lang, share) {
-  const h = st.upHon || 'พี่', c = (st.upcontact || '').trim(), n = (st.upstore || '').trim(), me = (st.upsender || '').trim(), site = (st.upsite || '').trim();
+  const h = st.upHon || 'พี่', c = (st.upcontact || '').trim(), n = (st.upstore || '').trim(), me = (st.upsender || '').trim(), site = (st.upsite || '').trim(), email = (st.upemail || '').trim();
   const tpl = (share && share.tpl && share.tpl('upg_' + lang)) || UPG_DEF[lang];
-  return tpl.replace(/{hon}/g, h).replace(/{contact}/g, c || '....').replace(/{store}/g, n || '.......').replace(/{sender}/g, me || (lang === 'en' ? 'Aom' : 'ออม')).replace(/{site}/g, site || '....').replace(/{play}/g, FA_PLAY).replace(/{ios}/g, UPG_IOS);
+  let out = tpl.replace(/{hon}/g, h).replace(/{contact}/g, c || '....').replace(/{store}/g, n || '.......').replace(/{sender}/g, me || (lang === 'en' ? 'Aom' : 'ออม')).replace(/{site}/g, site || '....').replace(/{play}/g, FA_PLAY).replace(/{ios}/g, UPG_IOS).replace(/{user}/g, email || '....').replace(/{pass}/g, UPG_PASS);
+  if (!out.includes(UPG_PASS)) { // old saved template without a login section — add it at the bottom
+    const blk = lang === 'th' ? `🔑 ข้อมูลเข้าสู่ระบบใหม่ของร้านค่ะ\nUsername (อีเมล): ${email || '....'}\nPassword: ${UPG_PASS}` : `🔑 Your new system login:\nUsername (email): ${email || '....'}\nPassword: ${UPG_PASS}`;
+    const thanks = lang === 'th' ? 'ขอบคุณมากนะคะ 🙏' : 'Thanks so much 🙏';
+    out = out.includes(thanks) ? out.replace(thanks, blk + '\n\n' + thanks) : out + '\n\n' + blk;
+  }
+  return out;
 }
 function upgMsgCard(st, share) {
   const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2862,12 +2877,13 @@ function upgMsgCard(st, share) {
   const canEdit = !!(share && share.mgr && share.saveTpl);
   if (st.upEdit === lang && canEdit) { const raw = (share.tpl && share.tpl('upg_' + lang)) || UPG_DEF[lang];
     return `<div class="card" style="border:2px solid #2563EB"><h2 style="margin:0 0 4px">✏️ แก้ไขข้อความอัปเกรด (${lang === 'th' ? 'ไทย' : 'อังกฤษ'})</h2>
-      <div class="small muted" style="margin-bottom:6px">ใช้ตัวแปรได้: <code>{contact}</code> ชื่อผู้ติดต่อ · <code>{store}</code> ชื่อร้าน · <code>{sender}</code> ชื่อคนส่ง · <code>{hon}</code> คำเรียก (พี่/คุณ) · <code>{site}</code> ลิงก์เว็บ · <code>{play}</code>/<code>{ios}</code> ลิงก์แอป</div>
+      <div class="small muted" style="margin-bottom:6px">ใช้ตัวแปรได้: <code>{contact}</code> ชื่อผู้ติดต่อ · <code>{store}</code> ชื่อร้าน · <code>{sender}</code> ชื่อคนส่ง · <code>{hon}</code> คำเรียก (พี่/คุณ) · <code>{site}</code> ลิงก์เว็บ · <code>{play}</code>/<code>{ios}</code> ลิงก์แอป · <code>{user}</code> อีเมล/Username · <code>{pass}</code> Password (Localeats@1)</div>
       <textarea id="uptpl" rows="16" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap">${E(raw)}</textarea>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn p" data-uptplsave="${lang}">💾 บันทึก</button><button class="btn" data-uptplcancel="1">ยกเลิก</button><button class="btn s" data-uptplreset="${lang}" style="margin-left:auto">↺ คืนค่าเริ่มต้น</button></div></div>`; }
   const f = (id, lab, ph, w) => `<div class="small"><div style="font-weight:700;margin-bottom:2px">${lab}</div><input id="${id}" value="${E(st[id] || '')}" placeholder="${ph}" style="width:${w}px"></div>`;
   return `<div class="card" style="border:2px solid #2563EB"><h2 style="margin:0 0 4px">📣 ข้อความแจ้งเตือนอัปเกรดระบบ <small>ส่งร้านเพื่อนัดวันอัปเกรด · ใส่ชื่อแล้ว Copy ไปวางได้เลย</small></h2>
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">${`<div class="small"><div style="font-weight:700;margin-bottom:2px">เรียกว่า</div><span class="row" style="gap:4px"><button class="btn s ${(st.upHon || 'พี่') === 'พี่' ? 'p' : ''}" data-uphon="พี่">พี่</button><button class="btn s ${st.upHon === 'คุณ' ? 'p' : ''}" data-uphon="คุณ">คุณ</button></span></div>` + f('upcontact', 'ชื่อผู้ติดต่อ', 'เช่น นิสา', 150)}${f('upstore', 'ชื่อร้าน', 'เช่น Nisa Thai', 200)}${f('upsender', 'ชื่อคนส่ง', 'ออม / Aom', 110)}${f('upsite', 'ลิงก์ New Website looks', 'https://…', 260)}</div>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">${`<div class="small"><div style="font-weight:700;margin-bottom:2px">เรียกว่า</div><span class="row" style="gap:4px"><button class="btn s ${(st.upHon || 'พี่') === 'พี่' ? 'p' : ''}" data-uphon="พี่">พี่</button><button class="btn s ${st.upHon === 'คุณ' ? 'p' : ''}" data-uphon="คุณ">คุณ</button></span></div>` + f('upcontact', 'ชื่อผู้ติดต่อ', 'เช่น นิสา', 150)}${f('upstore', 'ชื่อร้าน', 'เช่น Nisa Thai', 200)}${f('upsender', 'ชื่อคนส่ง', 'ออม / Aom', 110)}${f('upsite', 'ลิงก์ New Website looks', 'https://…', 260)}${f('upemail', 'อีเมลเข้าระบบร้าน (Username)', 'name@example.com', 240)}</div>
+    <div class="small muted" style="margin:-2px 0 6px">🔑 Password จะเป็น <b>${UPG_PASS}</b> เสมอ (ใส่ให้อัตโนมัติท้ายข้อความ)</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><button class="btn s ${lang === 'th' ? 'p' : ''}" data-uplang="th">🇹🇭 ภาษาไทย</button><button class="btn s ${lang === 'en' ? 'p' : ''}" data-uplang="en">🇬🇧 English</button>
       <button class="btn p" data-upcopy data-amsh="${E(t)}">📋 Copy ข้อความ${lang === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ'}</button>${canEdit ? `<button class="btn s" data-uptpledit="${lang}">✏️ แก้ไขข้อความ</button>` : ''}</div>
     <textarea id="uptext" readonly rows="14" style="width:100%;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#F8FAFC">${E(t)}</textarea></div>`;
