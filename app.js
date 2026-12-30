@@ -536,8 +536,8 @@ function toolsEditor() {
 }
 
 // ---------------- shell ----------------
-const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['amigo', '🍽️ Food Amigo'], ['tools', '🧰 Tools'], ['audit', 'Audit Reports'],
-  ['blockers', 'ปัญหา & Followup'], ['howto', '🎬 CW How to'], ['hbank', '⏳ Hour Bank'], ['perf', 'Team Performance'], ['report', '📑 Report'], ['health', '🌱 Health Check']];
+const STAFF_TABS = [['home', 'Dashboard & Calendar'], ['tools', '🧰 Tools'], ['amigo', '🍽️ Food Amigo'], ['audit', 'Audit Reports'],
+  ['blockers', 'ปัญหา & Followup'], ['hbank', '⏳ Hour Bank'], ['perf', 'Team Performance'], ['report', '📑 Report'], ['howto', '🎬 CW How to'], ['health', '🌱 Health Check']];
 const KPI_TABS = [['score', '⭐ Scorecard & ประเมินเดือน'], ['tracker', 'รายชื่อร้าน'], ['settings', 'KPI Settings'], ['team', 'Team & Logins'], ['chlog', '📜 Log การแก้ไข'], ['alog', '🕵️ Log การเข้าใช้'], ['gcal', '🔔 Calendar & Chat'], ['hres', '🌱 Health Check ผล'], ['fy27', '🎯 เป้าหมาย FY2027']];
 const VIEWS = { run: () => viewRun(), howto: () => viewHowto(), tools: () => viewTools(), home: () => viewHome(), tracker: () => viewTracker(), prelive: () => viewPrelive(), flow: () => viewFlow(), blockers: () => viewBlockers(), daily: () => viewDaily(),
   perf: () => viewPerf(), audit: () => viewAudit(), report: () => viewReport(), amigo: () => viewAmigo(), health: () => viewHealth(), hbank: () => viewHbank(), hres: () => viewHealthRes(), fy27: () => viewFy27(), score: () => viewScore(), feedback: () => viewFeedback(), gcal: () => viewGcal(), chlog: () => viewChlog(), alog: () => viewAlog(), dash: () => viewDash(), weekly: () => viewWeekly(), indiv: () => viewIndiv(), settings: () => viewSettings(), team: () => viewTeam() };
